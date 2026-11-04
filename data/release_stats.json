@@ -1,64 +1,64 @@
 {
-  "egov_snapshot": "2026-10-20",
-  "as_of": "20261021",
-  "laws": 8981,
-  "external_edges": 625399,
-  "external_cross_law_edges": 530444,
-  "external_self_edges": 94955,
-  "law_to_law_pairs": 70774,
-  "article_links": 456647,
-  "pre_amendment_edges": 13056,
+  "egov_snapshot": "2026-11-03",
+  "as_of": "20261104",
+  "laws": 8984,
+  "external_edges": 625689,
+  "external_cross_law_edges": 530727,
+  "external_self_edges": 94962,
+  "law_to_law_pairs": 70882,
+  "article_links": 456941,
+  "pre_amendment_edges": 13073,
   "edges_by_rel": {
-    "CITES": 1422820,
-    "DELEGATES_TO": 67763,
-    "REFERS_TO_ATTACHMENT": 37506,
+    "CITES": 1423611,
+    "DELEGATES_TO": 67800,
+    "REFERS_TO_ATTACHMENT": 37516,
     "AMENDS": 118
   },
   "external_by_via": {
-    "defined_abbrev": 246691,
-    "canonical": 140937,
+    "defined_abbrev": 246680,
+    "canonical": 141159,
     "enum_carryover": 91737,
-    "same_as_last": 61725,
-    "promulgation": 56002,
-    "prefix_stripped": 17776,
-    "anaphora_family": 4978,
+    "same_as_last": 61738,
+    "promulgation": 56047,
+    "prefix_stripped": 17794,
+    "anaphora_family": 4976,
     "alias": 2672,
-    "amended_self": 1319,
+    "amended_self": 1324,
     "suffix": 695,
     "old_name": 582,
     "division_carry": 285
   },
-  "pending_versions": 1486,
-  "egov_law_versions": 10468,
+  "pending_versions": 1346,
+  "egov_law_versions": 10331,
   "nodes": {
-    "laws": 8981,
-    "hierarchy": 26685,
-    "articles": 243501,
-    "paragraphs": 504821,
-    "items": 516595,
-    "suppl_articles": 240682,
-    "suppl_paragraphs": 327257,
-    "attachments": 21590
+    "laws": 8984,
+    "hierarchy": 26707,
+    "articles": 243578,
+    "paragraphs": 505031,
+    "items": 516681,
+    "suppl_articles": 240950,
+    "suppl_paragraphs": 327677,
+    "attachments": 21593
   },
   "resolution": {
     "internal": [
-      302257,
-      324813
+      302321,
+      324879
     ],
     "external": [
-      673188,
-      818710
+      673628,
+      819170
     ],
     "referential": [
-      488210,
-      529367
+      488831,
+      529993
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 25347,
-    "amending_law": 44452,
-    "amend_suppl": 295901,
-    "self": 123428
+    "pre_amendment": 25357,
+    "amending_law": 44459,
+    "amend_suppl": 295953,
+    "self": 123448
   },
   "top_cited_laws": [
     [
@@ -71,7 +71,7 @@
     ],
     [
       "独立行政法人通則法",
-      562
+      563
     ],
     [
       "児童福祉法",
@@ -87,7 +87,7 @@
     ],
     [
       "民法",
-      451
+      453
     ],
     [
       "市町村の合併の特例に関する法律",
