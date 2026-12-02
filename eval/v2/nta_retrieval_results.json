@@ -10,21 +10,21 @@
       "queries": 1186,
       "recall@1": 0.1037,
       "recall@5": 0.2336,
-      "recall@10": 0.3044,
+      "recall@10": 0.3052,
       "recall@20": 0.3879,
       "recall@50": 0.4983,
       "mrr@50": 0.1707,
-      "sec_per_query": 0.122
+      "sec_per_query": 0.117
     },
     "bm25+graph": {
       "queries": 1186,
-      "recall@1": 0.2926,
-      "recall@5": 0.4435,
+      "recall@1": 0.2917,
+      "recall@5": 0.4444,
       "recall@10": 0.5067,
-      "recall@20": 0.5506,
-      "recall@50": 0.6003,
-      "mrr@50": 0.3607,
-      "sec_per_query": 0.129
+      "recall@20": 0.5497,
+      "recall@50": 0.5995,
+      "mrr@50": 0.36,
+      "sec_per_query": 0.122
     }
   }
 }

@@ -1,69 +1,69 @@
 {
-  "egov_snapshot": "2026-11-03",
-  "as_of": "20261104",
-  "laws": 8984,
-  "external_edges": 625689,
-  "external_cross_law_edges": 530727,
-  "external_self_edges": 94962,
-  "law_to_law_pairs": 70882,
-  "article_links": 456941,
-  "pre_amendment_edges": 13073,
+  "egov_snapshot": "2026-12-01",
+  "as_of": "20261202",
+  "laws": 8996,
+  "external_edges": 626524,
+  "external_cross_law_edges": 531418,
+  "external_self_edges": 95106,
+  "law_to_law_pairs": 70952,
+  "article_links": 457552,
+  "pre_amendment_edges": 13081,
   "edges_by_rel": {
-    "CITES": 1423611,
-    "DELEGATES_TO": 67800,
-    "REFERS_TO_ATTACHMENT": 37516,
+    "CITES": 1425515,
+    "DELEGATES_TO": 67873,
+    "REFERS_TO_ATTACHMENT": 37542,
     "AMENDS": 118
   },
   "external_by_via": {
-    "defined_abbrev": 246680,
-    "canonical": 141159,
-    "enum_carryover": 91737,
-    "same_as_last": 61738,
-    "promulgation": 56047,
-    "prefix_stripped": 17794,
+    "defined_abbrev": 246890,
+    "canonical": 141429,
+    "enum_carryover": 91881,
+    "same_as_last": 61831,
+    "promulgation": 56137,
+    "prefix_stripped": 17823,
     "anaphora_family": 4976,
-    "alias": 2672,
+    "alias": 2673,
     "amended_self": 1324,
-    "suffix": 695,
-    "old_name": 582,
+    "suffix": 696,
+    "old_name": 579,
     "division_carry": 285
   },
-  "pending_versions": 1346,
-  "egov_law_versions": 10331,
+  "pending_versions": 1319,
+  "egov_law_versions": 10316,
   "nodes": {
-    "laws": 8984,
-    "hierarchy": 26707,
-    "articles": 243578,
-    "paragraphs": 505031,
-    "items": 516681,
-    "suppl_articles": 240950,
-    "suppl_paragraphs": 327677,
-    "attachments": 21593
+    "laws": 8996,
+    "hierarchy": 26717,
+    "articles": 243787,
+    "paragraphs": 505651,
+    "items": 517304,
+    "suppl_articles": 241226,
+    "suppl_paragraphs": 328041,
+    "attachments": 21600
   },
   "resolution": {
     "internal": [
-      302321,
-      324879
+      302706,
+      325301
     ],
     "external": [
-      673628,
-      819170
+      674495,
+      819986
     ],
     "referential": [
-      488831,
-      529993
+      489482,
+      530712
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 25357,
-    "amending_law": 44459,
-    "amend_suppl": 295953,
-    "self": 123448
+    "pre_amendment": 25362,
+    "amending_law": 44504,
+    "amend_suppl": 296269,
+    "self": 123597
   },
   "top_cited_laws": [
     [
       "地方自治法",
-      1251
+      1254
     ],
     [
       "会社法",
@@ -79,11 +79,11 @@
     ],
     [
       "行政手続法",
-      476
+      478
     ],
     [
       "金融商品取引法",
-      453
+      454
     ],
     [
       "民法",
