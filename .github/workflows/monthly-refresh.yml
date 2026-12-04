@@ -9,8 +9,9 @@ name: monthly refresh
 
 on:
   schedule:
-    - cron: "0 18 1 * *"   # 1st of every month, 18:00 UTC (03:00 JST on the 2nd)
-    - cron: "0 18 3 * *"   # retry on the 3rd in case e-Gov was down; no-op if already published
+    # Not on the hour: GitHub delays or drops scheduled runs queued at :00 (the 2026-12 run started 21 h late).
+    - cron: "17 18 1 * *"   # 1st of every month, 18:17 UTC (03:17 JST on the 2nd)
+    - cron: "17 18 3 * *"   # retry on the 3rd in case e-Gov was down; no-op if already published
   workflow_dispatch:
     inputs:
       force:
@@ -38,6 +39,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e . huggingface_hub pytest
+      - name: check the Hugging Face token (an expired one fails here, not after the build)
+        run: python tools/check_hf_token.py
       - name: fetch e-Gov
         run: jlawcite fetch --output work/raw --no-backup
       - name: build graph
@@ -71,7 +74,8 @@ jobs:
           cp work/release/nta_retrieval_results.json eval/v2/nta_retrieval_results.json
           python tools/build_explorer.py
           python tools/render_docs.py
-          python -m pytest -q tests/test_render_docs.py
+          # the whole suite: pushes by this workflow do not trigger ci.yml
+          python -m pytest -q
       - name: publish to Hugging Face
         # the dataset card is built from the DATA_CARD.md rendered in the previous step
         run: |

@@ -3,7 +3,8 @@
 Covers the v3.2 structure and resolution rules in one place: Article-less
 provisions, branch chapters/items, per-block 附則 scopes, kind-aware
 attachment ids, defined abbreviations (以下「法」という。), bare/同法 tokens,
-enumeration carryover, 同条 antecedents, 前号, pending versions.
+enumeration carryover, 同条 antecedents (also when the antecedent's law is
+outside the corpus), 前号, pending versions.
 """
 import json
 import sys
@@ -84,6 +85,17 @@ ORD_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <Article Num="3">
         <ArticleTitle>第三条</ArticleTitle>
         <Paragraph Num="1"><ParagraphSentence><Sentence>テスト法第一章（総則）（第一条（目的）を除く。）及び第二章（雑則）（第三条を除く。）の規定は、第二条の処分については、適用しない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="4">
+        <ArticleTitle>第四条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>旧法第二条第一項第一号に掲げる業務に関し同条第二項の規定により締結している協定及び同項第二号の規定による契約については、なお従前の例による。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>架空事業団法（昭和五十年法律第九十九号）第一条の規定は、同条第一項の認可について準用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>この政令の施行前に旧法令の規定によりした処分は、新法令の相当規定によりした処分とみなし、共同法人及び旧法人についても、同様とする。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="5">
+        <ArticleTitle>第五条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>テスト法第二条第一項第一号に掲げる者は、テスト法第一条の規定にかかわらず、同項第二号に掲げる者とみなす。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>テスト法第二条第一項の規定の適用については、同項第一号中「テスト法第三条第二項」とあるのは「テスト法第三条第一項」と、同項第二号中「者」とあるのは「法人」とする。</Sentence></ParagraphSentence></Paragraph>
       </Article>
     </MainProvision>
   </LawBody>
@@ -199,6 +211,40 @@ def test_same_article_skips_paragraph_antecedents(out):
     src = f"{ORD_ID}_a2_p2"
     assert cites[(src, f"{ORD_ID}_a1")]["extracted_from"] in ("INTERNAL_PAT", "REFERENTIAL/同条")
     assert (src, f"{ORD_ID}_a2") not in cites
+
+
+def test_antecedent_outside_the_corpus_gives_no_target(out):
+    """「旧法第二条第一項第一号…同条第二項…同項第二号」: 同条/同項 mean the old law's
+    第二条, not the source's own article; same after a law that is not in the corpus."""
+    _, cites, _, _ = out
+    for src in (f"{ORD_ID}_a4_p1", f"{ORD_ID}_a4_p2"):
+        assert [t for (s, t) in cites if s == src] == []
+
+
+def test_same_paragraph_skips_citations_without_a_paragraph(out):
+    """「テスト法第二条第一項第一号…テスト法第一条…同項第二号」: 同項 is 第二条第一項,
+    not the paragraph-less 第一条 (which made it fall back to the source's own paragraph)."""
+    _, cites, _, _ = out
+    src = f"{ORD_ID}_a5_p1"
+    assert cites[(src, f"{ACT_ID}_a2_p1_i2")]["extracted_from"] == "REFERENTIAL/同項"
+    assert (src, src) not in cites
+
+
+def test_quoted_citations_are_not_antecedents(out):
+    """読み替え: 「同項第一号中「テスト法第三条第二項」とあるのは「…第三条第一項」と、同項第二号中」 —
+    the second 同項 is still 第二条第一項, not the 第三条第一項 inside the quotation."""
+    _, cites, _, _ = out
+    src = f"{ORD_ID}_a5_p2"
+    assert cites[(src, f"{ACT_ID}_a2_p1_i2")]["extracted_from"] == "REFERENTIAL/同項"
+    assert (src, f"{ACT_ID}_a3_p1_i2") not in cites and (src, f"{ACT_ID}_a3_p2_i2") not in cites
+    targets = {t for (s_, t) in cites if s_ == src}
+    assert f"{ORD_ID}_a5_p2" not in targets
+
+
+def test_law_tokens_inside_longer_words_are_not_references(out):
+    """旧法令・新法令 (laws and orders), 共同法人・旧法人 (corporations) are not 旧法/新法/同法."""
+    _, cites, _, _ = out
+    assert [t for (s, t) in cites if s == f"{ORD_ID}_a4_p3"] == []
 
 
 def test_adjacent_articles():
