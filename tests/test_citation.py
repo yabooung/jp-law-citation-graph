@@ -5,6 +5,7 @@ from jlawcite.citation import (
     extract_delegations,
     extract_external,
     extract_internal,
+    extract_referential,
     parse_eda,
 )
 
@@ -83,6 +84,21 @@ def test_extract_all_separates():
 
 
 # ---------- Phase 4: attachment refs ----------
+def test_referential_law_tokens_need_a_word_boundary():
+    """旧法令 (laws and orders), 旧法人 / 共同法人 (a corporation), 旧法定納期限 and the
+    title 旧令による共済組合等… contain 旧法 / 新法 / 同法 / 旧令 without citing a law."""
+    def kinds(text):
+        return [r.kind for r in extract_referential(text)]
+    assert kinds("旧法令の規定により新法令の相当規定") == []
+    assert kinds("旧法人及び新法人並びに弁護士・外国法事務弁護士共同法人") == []
+    assert kinds("旧法定納期限が到来した関税") == []
+    assert kinds("旧令による共済組合等からの年金受給者のための特別措置法の規定") == []
+    assert kinds("旧法の規定及び新法の規定並びに同法の規定") == ["旧法", "新法", "同法"]
+    assert kinds("旧令の規定により新令の規定") == ["旧令", "新令"]
+    assert kinds("同条約が効力を生ずる日及び同条例で定める事項") == []
+    assert kinds("同条の規定及び同条第二項") == ["同条", "同条"]
+
+
 def test_attachment_ref_basic():
     refs = extract_attachment_refs("別表第1に掲げる")
     assert len(refs) == 1

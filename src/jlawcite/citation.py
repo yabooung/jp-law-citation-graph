@@ -69,10 +69,16 @@ NAKED_LAW_PAT = re.compile(
     + _LOCATOR
 )
 
+# 同法/新法/旧法 inside a longer word are not law references: 旧法令・新法令 (the
+# amended laws *and* orders), 旧法人・新法人・共同法人 (a corporation), 旧法定納期限,
+# 同法務局. Likewise 旧令 opening 旧令による共済組合等… / 旧令特別措置法 / 旧令共済組合,
+# and 同条約 / 同条例 (the same treaty / ordinance, neither in the corpus) are not 同条.
+_NOT_A_LAW_TOKEN = r"(?![令人定律務])"
 REFERENTIAL_PAT = re.compile(
-    r"(前条|次条|同条|同項|同号|本条|本項|前項|次項|前号|次号|前各号|各号"
-    r"|同法|同令|同規則|同条例"          # same-law context refs (v2.1)
-    r"|新法|旧法|新令|旧令|新規則|旧規則"  # amendment context refs (v2.1)
+    r"(前条|次条|同条(?![約例])|同項|同号|本条|本項|前項|次項|前号|次号|前各号|各号"
+    rf"|同法{_NOT_A_LAW_TOKEN}|同令|同規則"                  # same-law context refs (v2.1)
+    rf"|新法{_NOT_A_LAW_TOKEN}|旧法{_NOT_A_LAW_TOKEN}"       # amendment context refs (v2.1)
+    r"|新令|旧令(?!による共済|特別措置法|共済組合)|新規則|旧規則"
     r"|本法|本令|本規則)"                  # this-law refs (v2.1)
 )
 

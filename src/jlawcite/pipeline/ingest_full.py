@@ -518,6 +518,9 @@ def main():
         # Explicit citations in this text, for 同条/同項/同号 antecedents:
         # (span_end, scope, art_path, pnum, item_path, names_article)
         # names_article is False for 前項/次項/同項 — 同条 skips those.
+        # scope ("X", reason) marks a citation of a law outside the corpus
+        # (旧法第N条, an amending act, an unresolved name): it is still the
+        # antecedent of a following 同条/同項/同号, which then has no target.
         explicit: list[tuple] = []
         # (span_end, outcome) of external citations, for enumeration carryover
         # into following bare 第N条 (「会社法第十条、第十一条」). outcome is the
@@ -540,12 +543,16 @@ def main():
             if skip:
                 cites_stats[f"external_{skip}"] = cites_stats.get(f"external_{skip}", 0) + 1
                 ext_anchors.append((er.span[1], skip, er.suppl))
+                explicit.append((er.span[1], ("X", skip), er.article_path, er.paragraph,
+                                 er.item_path, True))
                 continue
             if resolved is None or resolved.law_id not in known_law_ids:
                 # (old-name CSV mappings can point at laws absent from the corpus)
                 cites_stats["external_unresolved_law"] += 1
                 note_unresolved("external_law", rec, er.span, er.raw, law_name=er.law_name_raw)
                 ext_anchors.append((er.span[1], _UNRESOLVED_LAW, er.suppl))
+                explicit.append((er.span[1], ("X", _UNRESOLVED_LAW), er.article_path, er.paragraph,
+                                 er.item_path, True))
                 continue
             cites_stats["by_via"][resolved.via] = cites_stats["by_via"].get(resolved.via, 0) + 1
             last_external_law_id = resolved.law_id
@@ -607,11 +614,15 @@ def main():
             if carry in _OUT_OF_SCOPE:
                 cites_stats[f"external_{carry}"] += 1
                 ext_anchors.append((ir.span[1], carry, suppl))
+                explicit.append((ir.span[1], ("X", carry), ir.article_path, ir.paragraph,
+                                 ir.item_path, True))
                 continue
             if carry == _UNRESOLVED_LAW:
                 cites_stats["external_unresolved_law"] += 1
                 note_unresolved("external_law", rec, ir.span, ir.raw, law_name="(enum carryover)")
                 ext_anchors.append((ir.span[1], carry, suppl))
+                explicit.append((ir.span[1], ("X", carry), ir.article_path, ir.paragraph,
+                                 ir.item_path, True))
                 continue
             if carry and carry != _SELF:
                 # Enumerated continuation of an external citation.
@@ -725,6 +736,7 @@ def main():
         if src_art_path:
             explicit.sort()
             ctx = law_contexts.get((src_law_id, src_skey))
+            quoted = _quote_spans(text)
             for ref in extract_referential(text, mask_spans=spans):
                 if ref.kind in _SELF_OR_MODIFIER:
                     # 本条/本項 (self) and 各号 (「次の各号」「第一項各号」 modifier)
@@ -732,7 +744,7 @@ def main():
                     continue
                 targets = _resolve_referential_ref(
                     ref, explicit, own_scope, src_art_path, src_pnum, src_item_path,
-                    ctx, article_index)
+                    ctx, article_index, quoted)
                 if targets is None:
                     resolved = resolve_referential(
                         ref.kind, src_law_id, src_skey, src_art_path, src_pnum,
@@ -742,8 +754,15 @@ def main():
                     )
                     targets = [(resolved.target_id, resolved.fallback_level)] if resolved else []
                 if not targets:
+                    reason = getattr(targets, "reason", None)
+                    if reason in _OUT_OF_SCOPE:
+                        # 「旧法第十条…同条第二項」: out of scope like its antecedent
+                        key = f"referential_{reason}"
+                        cites_stats[key] = cites_stats.get(key, 0) + 1
+                        continue
                     cites_stats["referential_unresolved"] += 1
-                    note_unresolved("referential", rec, ref.span, ref.raw)
+                    note_unresolved("referential", rec, ref.span, ref.raw,
+                                    **({"antecedent": reason} if reason else {}))
                     continue
                 for tgt_id, fb in targets:
                     cites_edges.append({
@@ -831,26 +850,68 @@ def _build_family_index(name_to_id: dict[str, str]) -> dict[str, dict[str, str]]
 _SELF_OR_MODIFIER = {"本条", "本項", "本法", "本令", "本規則", "各号"}
 
 
+class _OutsideCorpus(list):
+    """No targets, because the antecedent of 同条/同項/同号 is a citation of a
+    law outside the corpus. `reason` is that citation's skip reason
+    (_OUT_OF_SCOPE member) or _UNRESOLVED_LAW."""
+
+    def __init__(self, reason: str):
+        super().__init__()
+        self.reason = reason
+
+
+def _quote_spans(text: str) -> list[tuple[int, int]]:
+    """Outermost 「…」 spans. Unbalanced brackets are ignored."""
+    if "「" not in text:
+        return []
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch == "「":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "」" and depth:
+            depth -= 1
+            if depth == 0:
+                out.append((start, i + 1))
+    return out
+
+
 def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
-                             src_item_path, ctx, index) -> list[tuple[str, str]] | None:
+                             src_item_path, ctx, index,
+                             quoted: list[tuple[int, int]] = ()) -> list[tuple[str, str]] | None:
     """Structural referential tokens. Returns [(target_id, fallback_level)]
     ([] = unresolved), or None when the token is not handled here (law-level
     tokens like 同法/新法 go to resolve_referential).
 
     同条/同項/同号 refer to the nearest preceding explicit citation in the same
     text (「第十条…同条第二項」); without one they fall back to the source's
-    own article / paragraph. 前条/次条/前項/次項/前号/次号 navigate the
-    source's own 本則 or 附則 block. A trailing locator (同条第二項) narrows
+    own article / paragraph. If that citation names a law outside the corpus
+    the result is an empty _OutsideCorpus carrying the reason. Citations inside
+    a 「…」 quotation are not antecedents of a token outside it.
+    前条/次条/前項/次項/前号/次号 navigate the source's own 本則 or 附則 block. A trailing locator (同条第二項) narrows
     the target. Resolved 同条/同項 become antecedents for later tokens.
     """
     kind = ref.kind
     before = [e for e in explicit if e[0] <= ref.span[0]]
+    if quoted and not any(s <= ref.span[0] < e for s, e in quoted):
+        # 読み替え: in 「第五条第二項中「第三条第一項」とあるのは「第四条第一項」と、同項中…」
+        # the quoted citations are text being replaced, not antecedents of 同項.
+        before = [b for b in before if not any(s < b[0] <= e for s, e in quoted)]
     prev = before[-1] if before else None
     # 同条 means the last *article* named: in 「第二十五条…準用する。この場合に
     # おいて、前項…同条第二項」 the antecedent is 第二十五条, not 前項's article.
     prev_article = next((e for e in reversed(before) if e[5]), None)
 
     def resolve(scope, art, pnum, item):
+        if scope and scope[0] == "X":
+            # The antecedent names a law outside the corpus. Keep the chain
+            # (「旧法第十条…同条第二項…同項第三号」) and report no target, instead
+            # of falling back to the source's own article.
+            explicit.append((ref.span[1], scope, art, pnum, item,
+                             kind in ("同条", "前条", "次条")))
+            explicit.sort()
+            return _OutsideCorpus(scope[1])
         hit = _resolve_target(index, scope, art, pnum, item)
         if hit:
             explicit.append((ref.span[1], scope, art, pnum, item,
@@ -863,8 +924,11 @@ def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
                       else (own_scope, src_art_path))
         return resolve(scope, art, ref.paragraph, ref.item_path)
     if kind == "同項":
-        if prev and prev[3] is not None:
-            return resolve(prev[1], prev[2], prev[3], ref.item_path)
+        # 同項 means the last *paragraph* named: in 「A法第三条第二項第四号…A法第九条各号…
+        # （同項第二号」 the antecedent is 第三条第二項, not the paragraph-less 第九条.
+        prev_para = next((e for e in reversed(before) if e[3] is not None), None)
+        if prev_para:
+            return resolve(prev_para[1], prev_para[2], prev_para[3], ref.item_path)
         if src_pnum is None:
             return []
         return resolve(own_scope, src_art_path, src_pnum, ref.item_path)

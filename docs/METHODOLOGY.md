@@ -53,8 +53,13 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    `第百八十五条から第百八十七条まで` keep the first law and its 附則 scope when only connectors,
    parentheses or `第N項` stand between the parts.
 5. **Relative references.** `同条` → the last *article* cited in the text (or the source article if
-   none); `同項`/`同号` likewise. `前条`/`次条` must be numerically adjacent (excerpted 附則 skip
-   articles). `前号`/`前各号` use the item list.
+   none); `同項` → the last citation that names a *paragraph* (or the source paragraph if none);
+   `同号` likewise. If that citation names a law outside the corpus (`旧法第N条`, an amending act, a
+   name that did not resolve), the `同条`/`同項`/`同号` after it has no target either. A citation
+   inside a `「…」` quotation (読み替え: `第五条中「第三条第一項」とあるのは…と、同条第二項中`) is not an
+   antecedent of a token outside the quotation. `前条`/`次条` must be numerically adjacent (excerpted
+   附則 skip articles). `前号`/`前各号` use the item list. `旧法`/`新法`/`同法`/`同条` inside a longer
+   word (`旧法令`, `新法人`, `共同法人`, `同条約`) are not references.
 6. **Scopes.** Lookups never mix 本則 and 附則. Citations inside amending-law 附則 blocks are
    flagged `INTERNAL_PAT/amend_suppl` (confidence 0.4) and excluded from the KPIs.
 
@@ -62,8 +67,8 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 
 ### Resolution rates
 The numerators and denominators are in `jp_cites_stats.json`. Excluded from the denominators:
-- 旧法 / 改正前 references: <!--v:excl.pre_amendment-->25,362<!--/v-->
-- 改正法 references: <!--v:excl.amending_law-->44,504<!--/v-->
+- 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->25,362<!--/v-->
+- 改正法 references (likewise): <!--v:excl.amending_law-->44,504<!--/v-->
 - citations inside amending-law 附則: <!--v:excl.amend_suppl-->296,269<!--/v-->
 - self and modifier tokens (本条, 各号): <!--v:excl.self-->123,597<!--/v-->
 
@@ -105,10 +110,16 @@ found and fixed were:
 - joint-ministry 法令番号 (運輸省・建設省令) not parsed
 - titles ending in `…に関する省令` cut to a bare token
 - `同法` pointing at a cabinet order
+- `同条`/`同項` after a citation of a law outside the corpus (`旧法第N条`, an amending act) falling back
+  to the source's own article (v2.5.1)
+- `同項` skipping to the source's own paragraph when the nearest citation names no paragraph, and
+  `同条`/`同項` taking a citation quoted in a 読み替え as antecedent (v2.5.1)
+- `旧法令`, `新法人`, `共同法人`, `同条約` read as `旧法`, `新法`, `同法`, `同条` (v2.5.1)
 
 Remaining error types:
 - article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`)
-- `同条` after a reference to an amending act
+- `同項` after a bare `第N項` of the same article (bare paragraphs are not extracted, so it falls back
+  to the source's own paragraph)
 
 The blind, multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md) is the way to
 turn these into validated figures.

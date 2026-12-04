@@ -1,6 +1,46 @@
 # Changelog
 
-## Unreleased
+## v2.5.1 — 2026-12-04
+
+Resolver fixes found by checking 30 random edges of the 2026-12-01 snapshot against the e-Gov text
+(26 correct, 2 wrong, 2 undecidable); both wrong edges are fixed here, together with the rule families
+behind them. Measured by building the 2026-09-27 snapshot with v2.5.0 and with this version:
+**CITES 1,418,223 → 1,403,760 (−1.0%)**: 22,282 edges removed, 7,819 added. Other edge types unchanged.
+
+- **`同条`/`同項`/`同号` after a citation of a law outside the corpus have no target.** In
+  「旧法第二条第一項…同条第二項」 or 「○○法の一部を改正する法律（…）附則第三条…同条」 the antecedent was not
+  recorded, so the token fell back to the citing article itself. The antecedent is now kept; when it is
+  out of scope (`pre_amendment`, `amending_law`) the follow-up is excluded from the resolution rate like
+  the antecedent, otherwise it counts as unresolved.
+- **`同項` takes the nearest citation that names a paragraph** (「第三条第二項…第五条…同項」 → 第三条第二項).
+  Before, a paragraph-less citation in between sent it to the citing paragraph.
+- **Citations quoted in a 読み替え are not antecedents.** In 「第五条第一項中「第三条第二項」とあるのは…と、
+  同条第二項中」 the 同条 is 第五条, not the quoted 第三条. A token inside the same quotation still sees them.
+- **Law tokens inside longer words are not references**: `旧法令`/`新法令`, `旧法人`/`新法人`/`共同法人`,
+  `旧法定…`, `同法務局`, `旧令による共済組合等…`/`旧令特別措置法`, `同条約`/`同条例`. The excluded following
+  characters were chosen from a corpus count (新法+令 1,247, 新法+人 1,231, 旧法+人 1,085, 旧法+令 772,
+  共同法人 313, 同条+約 120).
+- Edges by rule, v2.5.0 → v2.5.1 on that snapshot: removed 同条 12,176 · 同項 8,857 · 旧法 701 · 新法 343 ·
+  旧令 132 · 同法 73; added 同条 5,254 · 同項 2,565. Random samples were read against the text at
+  each step: 78 removed edges, all wrong; of 24 added edges in the final diff, 22 correct, 1 unclear and
+  1 wrong. The wrong one is a known remaining error: `同項` after a bare 「第N項」 of the same article falls
+  back to the citing paragraph (bare paragraphs are not extracted; before, it took a quoted citation).
+- **The relative-reference rate goes down, because wrong edges used to count as resolved**: 486,940 /
+  527,858 (92.2%) → 461,909 / 514,120 (89.8%); 6,275 + 4,788 follow-ups move to the excluded
+  `pre_amendment` / `amending_law` counts in `release_stats.json`. The numbers in the docs change at the
+  next monthly refresh (they are generated from `/data`, which this release does not rebuild).
+- Retrieval benchmark on the same snapshot: BM25 unchanged (Recall@10 0.3052); BM25+graph Recall@10
+  0.5059 → 0.5042, MRR@50 0.3593 → 0.3564 — inside the regression gate (−0.02). `jlawcite validate`
+  V01–V11 pass.
+- Hugging Face snapshots up to 2026-12-01 were built with v2.5.0; the next published snapshot uses the fix.
+- Monthly refresh: **the Hugging Face token is checked first** (`tools/check_hf_token.py`: valid, can
+  read the dataset repo, has write access) — on 2026-11-01 and 11-03 the run failed with an expired token
+  only after the full build. The schedule moves off the top of the hour (18:17 UTC; the 12-01 run started
+  21 hours late), and the full test suite runs before the commit to `main`, since commits made by the
+  workflow do not trigger `tests`.
+- `dist/` and `build/` are ignored.
+
+Also in this release (on `main` since 2026-10-21):
 
 - **The two `.jsonl.gz` edge files are on Hugging Face only** (`jlawcite download --data DIR`, or the
   dataset's `data/`, tagged per snapshot). Git stores a compressed file in full on every change, so
