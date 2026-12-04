@@ -1,77 +1,77 @@
 {
-  "egov_snapshot": "2026-12-01",
-  "as_of": "20261202",
-  "laws": 8996,
-  "external_edges": 626524,
-  "external_cross_law_edges": 531418,
-  "external_self_edges": 95106,
-  "law_to_law_pairs": 70952,
-  "article_links": 457552,
+  "egov_snapshot": "2026-12-03",
+  "as_of": "20261204",
+  "laws": 8997,
+  "external_edges": 626612,
+  "external_cross_law_edges": 531484,
+  "external_self_edges": 95128,
+  "law_to_law_pairs": 70970,
+  "article_links": 457616,
   "pre_amendment_edges": 13081,
   "edges_by_rel": {
-    "CITES": 1425515,
-    "DELEGATES_TO": 67873,
-    "REFERS_TO_ATTACHMENT": 37542,
+    "CITES": 1411116,
+    "DELEGATES_TO": 67881,
+    "REFERS_TO_ATTACHMENT": 37545,
     "AMENDS": 118
   },
   "external_by_via": {
-    "defined_abbrev": 246890,
-    "canonical": 141429,
-    "enum_carryover": 91881,
-    "same_as_last": 61831,
-    "promulgation": 56137,
+    "defined_abbrev": 246902,
+    "canonical": 141461,
+    "enum_carryover": 91886,
+    "same_as_last": 61840,
+    "promulgation": 56154,
     "prefix_stripped": 17823,
-    "anaphora_family": 4976,
+    "anaphora_family": 4989,
     "alias": 2673,
     "amended_self": 1324,
     "suffix": 696,
     "old_name": 579,
     "division_carry": 285
   },
-  "pending_versions": 1319,
-  "egov_law_versions": 10316,
+  "pending_versions": 1327,
+  "egov_law_versions": 10325,
   "nodes": {
-    "laws": 8996,
-    "hierarchy": 26717,
-    "articles": 243787,
-    "paragraphs": 505651,
-    "items": 517304,
-    "suppl_articles": 241226,
-    "suppl_paragraphs": 328041,
+    "laws": 8997,
+    "hierarchy": 26727,
+    "articles": 243835,
+    "paragraphs": 505791,
+    "items": 517396,
+    "suppl_articles": 241257,
+    "suppl_paragraphs": 328088,
     "attachments": 21600
   },
   "resolution": {
     "internal": [
-      302706,
-      325301
+      302759,
+      325356
     ],
     "external": [
-      674495,
-      819986
+      674584,
+      820087
     ],
     "referential": [
-      489482,
-      530712
+      464085,
+      516628
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 25362,
-    "amending_law": 44504,
-    "amend_suppl": 296269,
-    "self": 123597
+    "pre_amendment": 31644,
+    "amending_law": 49324,
+    "amend_suppl": 296274,
+    "self": 123612
   },
   "top_cited_laws": [
     [
       "地方自治法",
-      1254
+      1255
     ],
     [
       "会社法",
-      650
+      651
     ],
     [
       "独立行政法人通則法",
-      563
+      564
     ],
     [
       "児童福祉法",

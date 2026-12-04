@@ -14,17 +14,17 @@
       "recall@20": 0.3879,
       "recall@50": 0.4983,
       "mrr@50": 0.1707,
-      "sec_per_query": 0.117
+      "sec_per_query": 0.102
     },
     "bm25+graph": {
       "queries": 1186,
-      "recall@1": 0.2917,
-      "recall@5": 0.4444,
-      "recall@10": 0.5067,
+      "recall@1": 0.2884,
+      "recall@5": 0.4427,
+      "recall@10": 0.5051,
       "recall@20": 0.5497,
       "recall@50": 0.5995,
-      "mrr@50": 0.36,
-      "sec_per_query": 0.122
+      "mrr@50": 0.3574,
+      "sec_per_query": 0.108
     }
   }
 }
