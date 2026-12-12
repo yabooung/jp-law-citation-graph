@@ -2,8 +2,8 @@
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
-  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2026-12-03<!--/v-->**.
-- **As-of date <!--v:as_of-->2026-12-04<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
+  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2026-12-11<!--/v-->**.
+- **As-of date <!--v:as_of-->2026-12-12<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
   later 施行日 are listed in `pending_versions.csv`.
 - Japanese statutes are not subject to copyright (Copyright Act Art. 13). e-Gov law data is provided
   for reuse with source attribution.
@@ -11,8 +11,8 @@
   edited; attribution required).
 
 ## Scope
-- **Included:** national statutes in force: 法律 <!--v:type:法律-->2,102<!--/v--> · 政令 <!--v:type:政令-->2,314<!--/v--> · 府省令 <!--v:type:府省令-->4,104<!--/v--> · 規則 <!--v:type:規則-->410<!--/v--> ·
-  勅令 <!--v:type:勅令-->66<!--/v--> · 憲法 <!--v:type:憲法-->1<!--/v--> = **<!--v:laws-->8,997<!--/v--> laws** (from <!--v:law_versions-->10,325<!--/v--> e-Gov law versions).
+- **Included:** national statutes in force: 法律 <!--v:type:法律-->2,103<!--/v--> · 政令 <!--v:type:政令-->2,315<!--/v--> · 府省令 <!--v:type:府省令-->4,108<!--/v--> · 規則 <!--v:type:規則-->410<!--/v--> ·
+  勅令 <!--v:type:勅令-->66<!--/v--> · 憲法 <!--v:type:憲法-->1<!--/v--> = **<!--v:laws-->9,003<!--/v--> laws** (from <!--v:law_versions-->10,315<!--/v--> e-Gov law versions).
 - **Excluded:** local ordinances (条例), case law (判例), 通達, the text of repealed laws and of
   amending acts (一部改正法), and treaties as nodes. Citations *to* these exist in the text but have
   no target node.
@@ -20,13 +20,13 @@
 ## Graph (full build)
 | Nodes | count | | Edges | count |
 |---|---:|---|---|---:|
-| Law | <!--v:nodes.laws-->8,997<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,884,694<!--/v--> |
-| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,727<!--/v--> | | CITES | <!--v:cites-->1,411,116<!--/v--> |
-| Article | <!--v:nodes.articles-->243,835<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->67,881<!--/v--> |
-| Paragraph | <!--v:nodes.paragraphs-->505,791<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->37,545<!--/v--> |
-| Item | <!--v:nodes.items-->517,396<!--/v--> | | AMENDS | <!--v:amends-->118<!--/v--> |
-| 附則 article / paragraph | <!--v:nodes.suppl_articles-->241,257<!--/v--> / <!--v:nodes.suppl_paragraphs-->328,088<!--/v--> | | | |
-| Attachment (別表・様式…) | <!--v:nodes.attachments-->21,600<!--/v--> | | | |
+| Law | <!--v:nodes.laws-->9,003<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,886,094<!--/v--> |
+| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,751<!--/v--> | | CITES | <!--v:cites-->1,416,342<!--/v--> |
+| Article | <!--v:nodes.articles-->244,050<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->67,961<!--/v--> |
+| Paragraph | <!--v:nodes.paragraphs-->506,227<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->37,581<!--/v--> |
+| Item | <!--v:nodes.items-->517,924<!--/v--> | | AMENDS | <!--v:amends-->119<!--/v--> |
+| 附則 article / paragraph | <!--v:nodes.suppl_articles-->241,345<!--/v--> / <!--v:nodes.suppl_paragraphs-->328,176<!--/v--> | | | |
+| Attachment (別表・様式…) | <!--v:nodes.attachments-->21,621<!--/v--> | | | |
 
 Node ids are stable and readable: `129AC0000000089_a709` (民法第七百九条), `…_a10-2_p3_i12-2`
 (第十条の二第三項第十二号の二), `…_asup-sp1-2` (附則第二条), `…_at-style-1` (様式第一).
@@ -37,11 +37,11 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 
 | File | Rows | Notes |
 |---|---:|---|
-| `laws.csv` | <!--v:laws-->8,997<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
-| `cites_edges.jsonl.gz` | <!--v:ext_edges-->626,612<!--/v--> | citations of a named law (<!--v:ext_cross-->531,484<!--/v--> to another law, <!--v:ext_self-->95,128<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
-| `cites_law_to_law.csv` | <!--v:pairs-->70,970<!--/v--> | distinct src_law → tgt_law pairs with counts |
-| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,516,660<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
-| `pending_versions.csv` | <!--v:pending-->1,327<!--/v--> | upcoming amendments (<!--v:pending_laws-->721<!--/v--> laws) |
+| `laws.csv` | <!--v:laws-->9,003<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
+| `cites_edges.jsonl.gz` | <!--v:ext_edges-->638,214<!--/v--> | citations of a named law (<!--v:ext_cross-->543,161<!--/v--> to another law, <!--v:ext_self-->95,053<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
+| `cites_law_to_law.csv` | <!--v:pairs-->71,032<!--/v--> | distinct src_law → tgt_law pairs with counts |
+| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,522,003<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `pending_versions.csv` | <!--v:pending-->1,311<!--/v--> | upcoming amendments (<!--v:pending_laws-->723<!--/v--> laws) |
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
 
@@ -59,7 +59,7 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `INTERNAL_PAT/amend_suppl` | `第N条` inside an amending law's 附則 (**low confidence 0.4**) |
 
 Edges whose citation names the pre-amendment text (「旧○○法第N条」, 「改正前の○○法」) carry
-`version: "pre_amendment"` and confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->13,081<!--/v--> edges).
+`version: "pre_amendment"` and confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->12,966<!--/v--> edges).
 
 ## Quality
 - **Integrity:** 11 validation checks pass: id format, CONTAINS is a tree, no dangling edges,
@@ -68,9 +68,9 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
 
   | | resolved / extracted | rate |
   |---|---:|---:|
-  | same-law citations | <!--v:res.internal.k-->302,759<!--/v--> / <!--v:res.internal.n-->325,356<!--/v--> | <!--v:res.internal-->93.1%<!--/v--> |
-  | cross-law citations | <!--v:res.external.k-->674,584<!--/v--> / <!--v:res.external.n-->820,087<!--/v--> | <!--v:res.external-->82.3%<!--/v--> |
-  | relative references | <!--v:res.referential.k-->464,085<!--/v--> / <!--v:res.referential.n-->516,628<!--/v--> | <!--v:res.referential-->89.8%<!--/v--> |
+  | same-law citations | <!--v:res.internal.k-->300,341<!--/v--> / <!--v:res.internal.n-->310,378<!--/v--> | <!--v:res.internal-->96.8%<!--/v--> |
+  | cross-law citations | <!--v:res.external.k-->689,264<!--/v--> / <!--v:res.external.n-->841,022<!--/v--> | <!--v:res.external-->82.0%<!--/v--> |
+  | relative references | <!--v:res.referential.k-->465,090<!--/v--> / <!--v:res.referential.n-->516,924<!--/v--> | <!--v:res.referential-->90.0%<!--/v--> |
 
 - **Precision (preliminary):** see [docs/METHODOLOGY.md](docs/METHODOLOGY.md). About 98% across the
   rules that carry 86% of the edges, from small hand-checked samples that were not blind.

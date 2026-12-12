@@ -94,16 +94,16 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 
 ### Resolution rates
 The numerators and denominators are in `jp_cites_stats.json`. Excluded from the denominators:
-- 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->31,644<!--/v-->
-- 改正法 references (likewise): <!--v:excl.amending_law-->49,324<!--/v-->
-- citations inside amending-law 附則: <!--v:excl.amend_suppl-->296,274<!--/v-->
-- self and modifier tokens (本条, 各号): <!--v:excl.self-->123,612<!--/v-->
+- 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->31,861<!--/v-->
+- 改正法 references (likewise): <!--v:excl.amending_law-->49,707<!--/v-->
+- citations inside amending-law 附則: <!--v:excl.amend_suppl-->290,623<!--/v-->
+- self and modifier tokens (本条, 各号): <!--v:excl.self-->123,706<!--/v-->
 
 | | rate |
 |---|---:|
-| same-law | <!--v:res.internal-->93.1%<!--/v--> |
-| cross-law | <!--v:res.external-->82.3%<!--/v--> |
-| relative | <!--v:res.referential-->89.8%<!--/v--> |
+| same-law | <!--v:res.internal-->96.8%<!--/v--> |
+| cross-law | <!--v:res.external-->82.0%<!--/v--> |
+| relative | <!--v:res.referential-->90.0%<!--/v--> |
 
 ### Precision (preliminary)
 Edges were drawn at random per resolution rule and checked against the source text and the target
@@ -128,7 +128,7 @@ re-sampled.
 | `INTERNAL_PAT/carry_fallback` | 2,804 | 29/30 ² | 97% (83–99) — confidence 0.7 |
 | `INTERNAL_PAT/amend_suppl` | 106,323 | 4/10 | 40% (17–69) — excluded from KPIs, confidence 0.4 |
 
-¹ Right law in all 20; 3 (canonical) and 5 (prefix_stripped) cite the pre-amendment text (「旧○○法」「改正前の○○法」). Those <!--v:pre_amendment_edges-->13,081<!--/v--> edges carry `version: "pre_amendment"` and confidence 0.7 because only the current version is in the graph.
+¹ Right law in all 20; 3 (canonical) and 5 (prefix_stripped) cite the pre-amendment text (「旧○○法」「改正前の○○法」). Those <!--v:pre_amendment_edges-->12,966<!--/v--> edges carry `version: "pre_amendment"` and confidence 0.7 because only the current version is in the graph.
 
 ² Drawn from the 2026-12-10 bundle (v2.6.0). The wrong edge was a carry cut short by a parenthetical
 holding eight citations (地方税法 「法人税法第六十八条（…）、第六十九条、第六十九条の二」), fixed before release.

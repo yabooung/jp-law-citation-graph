@@ -8,7 +8,7 @@
 
 Every Japanese law in force is parsed from official [e-Gov](https://laws.e-gov.go.jp/) XML down
 to article (条), paragraph (項) and item (号), and citations in the text are resolved to the provision
-they point at: <!--v:res.internal-->93.1%<!--/v--> of same-law and <!--v:res.external-->82.3%<!--/v--> of cross-law citations, with the unresolved ones listed.
+they point at: <!--v:res.internal-->96.8%<!--/v--> of same-law and <!--v:res.external-->82.0%<!--/v--> of cross-law citations, with the unresolved ones listed.
 The result ships as data files, a single-file explorer, a `jlawcite` command-line tool
 that looks up and searches provisions without embeddings, and an MCP server for LLMs.
 
@@ -16,14 +16,14 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 
 <sub>[`explorer.html`](https://github.com/yabooung/jp-law-citation-graph/blob/main/explorer.html): pick a law and see what it cites (green) and what cites it (yellow).</sub>
 
-## At a glance (v2.5, e-Gov snapshot <!--v:snapshot-->2026-12-03<!--/v-->)
+## At a glance (v2.5, e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v-->)
 
 | | |
 |---|---|
-| **Laws** | <!--v:laws-->8,997<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-04<!--/v-->, plus **<!--v:pending-->1,327<!--/v--> upcoming amendments** (施行日 + amending law) |
-| **Graph** | <!--v:nodes_m-->1.89M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.41M<!--/v--> citation edges · <!--v:delegates-->67,881<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,545<!--/v--> 別表/様式 references |
-| **Law → law network** | <!--v:pairs-->70,970<!--/v--> distinct pairs · <!--v:article_links-->457,616<!--/v--> distinct article-level links between laws |
-| **Citation resolution** | same-law <!--v:res.internal-->93.1%<!--/v--> · cross-law <!--v:res.external-->82.3%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->89.8%<!--/v--> |
+| **Laws** | <!--v:laws-->9,003<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-12<!--/v-->, plus **<!--v:pending-->1,311<!--/v--> upcoming amendments** (施行日 + amending law) |
+| **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.42M<!--/v--> citation edges · <!--v:delegates-->67,961<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,581<!--/v--> 別表/様式 references |
+| **Law → law network** | <!--v:pairs-->71,032<!--/v--> distinct pairs · <!--v:article_links-->465,714<!--/v--> distinct article-level links between laws |
+| **Citation resolution** | same-law <!--v:res.internal-->96.8%<!--/v--> · cross-law <!--v:res.external-->82.0%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->90.0%<!--/v--> |
 | **Precision** | ≈98% on hand-checked samples of the rules covering 86% of edges (preliminary, see below) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
@@ -35,8 +35,8 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 |---|---|---|
 | Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
 | Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
-| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->457,616<!--/v-->** |
-| Law → law pairs | 55,651 | **<!--v:pairs-->70,970<!--/v-->** |
+| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->465,714<!--/v-->** |
+| Law → law pairs | 55,651 | **<!--v:pairs-->71,032<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
 | Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; 5 error classes found and fixed |
@@ -126,10 +126,10 @@ specific articles. The question is the query, and hits are counted at the articl
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.104<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.305<!--/v--> | <!--v:ret.bm25.recall@20-->0.388<!--/v--> | <!--v:ret.bm25.recall@50-->0.498<!--/v--> | <!--v:ret.bm25.mrr@50-->0.171<!--/v--> | <!--v:ret.bm25.s-->0.10<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.288<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.443<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.505<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.550<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.600<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.357<!--/v-->** | <!--v:ret.bm25+graph.s-->0.11<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.103<!--/v--> | <!--v:ret.bm25.recall@5-->0.233<!--/v--> | <!--v:ret.bm25.recall@10-->0.306<!--/v--> | <!--v:ret.bm25.recall@20-->0.388<!--/v--> | <!--v:ret.bm25.recall@50-->0.498<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.289<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.443<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.505<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.551<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.600<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.358<!--/v-->** | <!--v:ret.bm25+graph.s-->0.15<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-03<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 The one-hop expansion adds the articles that the top hits cite. A retrieved 施行令 paragraph pulls
 up the parent-act article it implements. Both rows use no embeddings; they are a baseline for dense
@@ -195,7 +195,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
   version = {2.6.0},
   year    = {2026},
-  note    = {e-Gov 2026-12-03 snapshot},
+  note    = {e-Gov 2026-12-11 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}
 }
 ```
