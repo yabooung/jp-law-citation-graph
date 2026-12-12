@@ -15,6 +15,7 @@ from jlawcite.pipeline import ingest_full
 
 ACT_ID = "999AC0000000010"
 ORD_ID = "999CO0000000010"
+SAMPLE_ID = "999AC0000000020"   # a second Act, named only inside a 読み替え quotation
 
 ACT_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Law>
@@ -44,6 +45,10 @@ ACT_XML = """<?xml version="1.0" encoding="UTF-8"?>
           <ArticleTitle>第三条</ArticleTitle>
           <Paragraph Num="1"><ParagraphSentence><Sentence>本文。</Sentence></ParagraphSentence></Paragraph>
           <Paragraph Num="2"><ParagraphSentence><Sentence>前項の規定は、別表第一及び様式第一に掲げる者に適用する。</Sentence></ParagraphSentence></Paragraph>
+        </Article>
+        <Article Num="7">
+          <ArticleTitle>第七条</ArticleTitle>
+          <Paragraph Num="1"><ParagraphSentence><Sentence>届出。</Sentence></ParagraphSentence></Paragraph>
         </Article>
       </Chapter>
     </MainProvision>
@@ -96,6 +101,37 @@ ORD_XML = """<?xml version="1.0" encoding="UTF-8"?>
         <ArticleTitle>第五条</ArticleTitle>
         <Paragraph Num="1"><ParagraphSentence><Sentence>テスト法第二条第一項第一号に掲げる者は、テスト法第一条の規定にかかわらず、同項第二号に掲げる者とみなす。</Sentence></ParagraphSentence></Paragraph>
         <Paragraph Num="2"><ParagraphSentence><Sentence>テスト法第二条第一項の規定の適用については、同項第一号中「テスト法第三条第二項」とあるのは「テスト法第三条第一項」と、同項第二号中「者」とあるのは「法人」とする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>テスト法第二条第一項の規定の適用については、同項中「者」とあるのは「見本法第一条に規定する者」と、同法第三条中「者」とあるのは「法人」とする。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="6">
+        <ArticleTitle>第六条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>テスト法第一条（テスト法第二条第一項において準用する場合を含む。）、第三条第二項及び第七条の規定は、この政令について適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>テスト法第一条の規定による届出は、第七条に規定する者がする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>テスト法第一条の規定を適用する。第七条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="4"><ParagraphSentence><Sentence>テスト法第一条（テスト法第二条第一項において準用する場合を含む。）、第六条第一項の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="5"><ParagraphSentence><Sentence>テスト法第一条の規定は、架空規則（千九百六十四年規則第十三号）第七条の規定による届出について適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="6"><ParagraphSentence><Sentence>次の表の上欄に掲げる基準は、下欄の規定による。</Sentence></ParagraphSentence>
+          <Item Num="1"><ItemTitle>一</ItemTitle><ItemSentence><Column><Sentence>テスト法第一条に掲げる事項について従うべき基準</Sentence></Column><Column><Sentence>第六条第一項</Sentence></Column></ItemSentence></Item>
+          <Item Num="2"><ItemTitle>二</ItemTitle><ItemSentence><Column><Sentence>テスト法</Sentence></Column><Column><Sentence>第七条</Sentence></Column></ItemSentence></Item>
+        </Paragraph>
+        <Paragraph Num="7"><ParagraphSentence><Sentence>テスト法第一条の届出については、この省令第六条第二項及び第三項の規定を適用する。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+    </MainProvision>
+  </LawBody>
+</Law>
+"""
+
+SAMPLE_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<Law>
+  <LawNum>令和二年法律第二十号</LawNum>
+  <LawBody>
+    <LawTitle>見本法</LawTitle>
+    <MainProvision>
+      <Article Num="1"><ArticleTitle>第一条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>目的。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="3"><ArticleTitle>第三条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>届出。</Sentence></ParagraphSentence></Paragraph>
       </Article>
     </MainProvision>
   </LawBody>
@@ -110,11 +146,12 @@ def _write(base, dirname, xml):
 
 
 @pytest.fixture(scope="module")
-def out(tmp_path_factory):
+def parsed_dir(tmp_path_factory):
     base = tmp_path_factory.mktemp("raw")
     _write(base, f"{ACT_ID}_20200401_000000000000000", ACT_XML)
     _write(base, f"{ACT_ID}_20990101_508AC0000000001", ACT_XML)   # pending version
     _write(base, f"{ORD_ID}_20200401_000000000000000", ORD_XML)
+    _write(base, f"{SAMPLE_ID}_20200401_000000000000000", SAMPLE_XML)
     out_dir = tmp_path_factory.mktemp("parsed")
     argv = sys.argv
     sys.argv = ["ingest_full", "--input", str(base), "--output", str(out_dir),
@@ -123,7 +160,13 @@ def out(tmp_path_factory):
         ingest_full.main()
     finally:
         sys.argv = argv
-    nodes = {n["id"]: n for n in map(json.loads, (out_dir / "jp_nodes.jsonl").open(encoding="utf-8"))}
+    return out_dir
+
+
+@pytest.fixture(scope="module")
+def out(parsed_dir):
+    out_dir = parsed_dir
+    nodes ={n["id"]: n for n in map(json.loads, (out_dir / "jp_nodes.jsonl").open(encoding="utf-8"))}
     cites = [json.loads(l) for l in (out_dir / "jp_cites_edges.jsonl").open(encoding="utf-8")]
     attaches = [json.loads(l) for l in (out_dir / "jp_attaches_edges.jsonl").open(encoding="utf-8")]
     pending = [json.loads(l) for l in (out_dir / "jp_pending_versions.jsonl").open(encoding="utf-8")]
@@ -241,6 +284,16 @@ def test_quoted_citations_are_not_antecedents(out):
     assert f"{ORD_ID}_a5_p2" not in targets
 
 
+def test_same_law_skips_laws_named_inside_a_quotation(out):
+    """「…同項中「者」とあるのは「見本法第一条に規定する者」と、同法第三条中…」: 同法
+    outside the quotation is テスト法, not 見本法 named inside it (v3.4)."""
+    _, cites, _, _ = out
+    src = f"{ORD_ID}_a5_p3"
+    assert (src, f"{ACT_ID}_a3") in cites
+    assert (src, f"{SAMPLE_ID}_a3") not in cites
+    assert (src, f"{SAMPLE_ID}_a1") in cites          # the quoted citation itself is kept
+
+
 def test_law_tokens_inside_longer_words_are_not_references(out):
     """旧法令・新法令 (laws and orders), 共同法人・旧法人 (corporations) are not 旧法/新法/同法."""
     _, cites, _, _ = out
@@ -272,3 +325,132 @@ def test_pre_amendment_prefix_detection():
     assert not _names_pre_amendment("改正後の消防法", "消防法")
     assert not _names_pre_amendment("旧令による共済組合等からの年金受給者のための特別措置法",
                                     "旧令による共済組合等からの年金受給者のための特別措置法")
+
+
+def test_carry_skips_citations_inside_a_parenthetical(out):
+    """「テスト法第一条（テスト法第二条第一項において準用する場合を含む。）、第三条第二項」:
+    the enumeration continues テスト法 past the parenthetical (v3.4)."""
+    _, cites, _, _ = out
+    src = f"{ORD_ID}_a6_p1"
+    assert cites[(src, f"{ACT_ID}_a3_p2")]["extracted_from"] == "INTERNAL_PAT/enum_carryover"
+    assert cites[(src, f"{ACT_ID}_a7")]["extracted_from"] == "INTERNAL_PAT/enum_carryover"
+    assert (src, f"{ORD_ID}_a3") not in cites
+
+
+def test_fallback_to_law_cited_earlier_in_the_sentence(out):
+    """「テスト法第一条の規定による届出は、第七条に規定する者」: this order has no 第七条,
+    テスト法 (cited earlier in the same sentence) does → lower-confidence edge (v3.4).
+    A sentence boundary (。) stops the fallback."""
+    _, cites, _, _ = out
+    e = cites[(f"{ORD_ID}_a6_p2", f"{ACT_ID}_a7")]
+    assert e["extracted_from"] == "INTERNAL_PAT/carry_fallback" and e["confidence"] == 0.7
+    assert (f"{ORD_ID}_a6_p3", f"{ACT_ID}_a7") not in cites
+
+
+def test_export_counts_fallback_edges_as_cross_law(parsed_dir, tmp_path):
+    """The release export puts carry_fallback edges (another law's article) in cites_edges /
+    cites_law_to_law like enum_carryover; before, they were only in cites_all_edges (v3.4)."""
+    import gzip
+    from jlawcite.pipeline import export_release
+    export_release.main(["--parsed", str(parsed_dir), "--csv", str(tmp_path / "none.csv"),
+                         "--snapshot", str(tmp_path / "none.json"), "--out", str(tmp_path)])
+    with gzip.open(tmp_path / "cites_edges.jsonl.gz", "rt", encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f]
+    assert any(r["via"] == "carry_fallback" and r["confidence"] == 0.7
+               and (r["src_node"], r["tgt_node"]) == (f"{ORD_ID}_a6_p2", f"{ACT_ID}_a7") for r in rows)
+
+
+def test_carry_yields_when_only_this_law_has_the_paragraph(out):
+    """Past a parenthetical, 第六条第一項 stays in this order: テスト法 has no 第六条 (v3.4)."""
+    _, cites, _, _ = out
+    assert (f"{ORD_ID}_a6_p4", f"{ORD_ID}_a6_p1") in cites
+    assert not any(s == f"{ORD_ID}_a6_p4" and t.startswith(f"{ACT_ID}_a6") for s, t in cites)
+
+
+def test_no_fallback_after_an_unparsed_law_name(out):
+    """「架空規則（千九百六十四年規則第十三号）第七条」: the article is that law's, so the
+    fallback to テスト法 (cited earlier in the sentence) must not fire (v3.4)."""
+    _, cites, _, _ = out
+    assert (f"{ORD_ID}_a6_p5", f"{ACT_ID}_a7") not in cites
+    from jlawcite.pipeline.ingest_full import _after_unparsed_law_name
+    t = "施行規則（平成十五年財務省、環境省令第一号）第二十九条"
+    assert _after_unparsed_law_name(t, t.index("第二十九条"))
+    t = "テスト法第一条（同法第二条において準用する場合を含む。）、第七条"
+    assert not _after_unparsed_law_name(t, t.index("第七条"))
+
+
+def test_table_columns_split_by_a_line_break(out):
+    """Item columns are joined with a newline. 「…従うべき基準<newline>第六条第一項」 is a
+    heading plus this order's own article; 「テスト法<newline>第七条」 still cites テスト法 (v3.4)."""
+    _, cites, _, _ = out
+    assert (f"{ORD_ID}_a6_p6_i1", f"{ORD_ID}_a6_p1") in cites
+    assert (f"{ORD_ID}_a6_p6_i2", f"{ACT_ID}_a7") in cites
+
+
+def test_fallback_guards():
+    """The fallback to the law cited last in the sentence does not fire for
+    「第N条の規定による改正後の…」; inside a 読み替え quotation it takes the law whose
+    text is read differently (v3.4)."""
+    from jlawcite.pipeline.ingest_full import _fallback_law
+    t = "高齢者の医療の確保に関する法律第四十八条に規定する者」と、「第五条の規定による改正後の同法"
+    a = [(t.index("に規定する者"), "LAW_A", False)]
+    k = t.index("第五条")
+    assert _fallback_law(t, k, a, k + 3) is None
+    t = ("法人税法第七十二条第一項第二号中「法人税の額」とあるのは「法人税の額並びに"
+         "租税特別措置法第六十八条の二の規定により控除されるべき額並びに第六十九条第一項")
+    a = [(t.index("中「"), "HOJIN", False), (t.index("の規定により控除"), "SOTOKU", False)]
+    assert _fallback_law(t, t.index("第六十九条"), a) == "HOJIN"
+    t = "法人税法第七十二条第一項及び租税特別措置法第六十八条の二並びに第六十九条第一項"
+    a = [(t.index("及び"), "HOJIN", False), (t.index("並びに"), "SOTOKU", False)]
+    assert _fallback_law(t, t.index("第六十九条"), a) == "SOTOKU"
+
+
+def test_carry_through_pre_1946_connectors():
+    """「商業登記法第二条乃至第五条」, 「…第十一条及第二十二条」: old-style connectors (v3.4)."""
+    from jlawcite.citation import ENUM_GAP_PAT
+    for gap in ("乃至", "及", "、第七条乃至", "並ニ", "若ハ", "又ハ"):
+        assert ENUM_GAP_PAT.match(gap.replace("第七条", "")), gap
+    assert not ENUM_GAP_PAT.match("の規定により")
+
+
+def test_law_naming_itself(out):
+    """「この省令第六条第二項」 cites this order's own paragraph, not a law named
+    「…この省令」 (v3.4). (The bare 「第三項」 after it is not extracted: known limit.)"""
+    _, cites, _, _ = out
+    assert (f"{ORD_ID}_a6_p7", f"{ORD_ID}_a6_p2") in cites
+
+
+def test_more_resolver_guards():
+    """v3.4: 同法 outside a quotation skips laws named inside it; an article right
+    after an unparsed name's promulgation/definition parenthetical or 条約 is not
+    this law's; a subitem letter after 第N号 does not break an enumeration."""
+    from jlawcite.pipeline.ingest_full import _after_unparsed_law_name, _enum_carry
+    t = "告示（平成十五年厚生労働省告示第百九十六号）第六十三条"
+    assert _after_unparsed_law_name(t, t.index("第六十三条"))
+    t = "整理等に関する法律（以下「整理法」という。）第二条"
+    assert _after_unparsed_law_name(t, t.index("第二条"))
+    t = "条約第六条"
+    assert _after_unparsed_law_name(t, t.index("第六条"))
+    t = "この法律（以下「新法」という。）第六条第一項"
+    assert not _after_unparsed_law_name(t, t.index("第六条"))
+    t = "改正後の農業協同組合法施行規則（次項において「新規則」という。）第九十八条の二"
+    assert not _after_unparsed_law_name(t, t.index("第九十八条"), "農業協同組合法施行規則")
+    assert _after_unparsed_law_name(t, t.index("第九十八条"), "農業協同組合法")
+    t = "法第十条（同法（昭和二十年法律第一号）第二条において準用する場合を含む。）第五条"
+    assert not _after_unparsed_law_name(t, t.rindex("第五条"))
+    t = "国税通則法第十九条第四項第二号ハ（修正申告）又は第二十八条第二項第三号ハ"
+    a = [(t.index("ハ（"), "TSUSOKU", False)]
+    assert _enum_carry(t, t.index("第二十八条"), a)[0] == "TSUSOKU"
+    t = "旧法第三条ハ、第五条ノ規定ニ依リ"
+    a = [(t.index("ハ、"), "OLD", False)]
+    assert _enum_carry(t, t.index("第五条"), a)[0] is None
+    # Citations inside a closed parenthetical do not use up the look-back:
+    # 「法人税法第六十八条（租税特別措置法第一条、…第十条の規定…）、第六十九条」.
+    inner = "、".join(f"第{n}条" for n in "一二三四五六七八九十")
+    t = f"法人税法第六十八条（租税特別措置法{inner}の規定により読み替えて適用する場合を含む。）、第六十九条"
+    a = [(t.index("（"), "HOJIN", False)]
+    p = t.index("租税特別措置法")
+    for n in "一二三四五六七八九十":
+        m = t.index(f"第{n}条", p)
+        a.append((m + len(f"第{n}条"), "SOZEI", False))
+    assert _enum_carry(t, t.rindex("第六十九条"), a)[0] == "HOJIN"

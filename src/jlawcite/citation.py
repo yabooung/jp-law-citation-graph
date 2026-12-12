@@ -17,22 +17,26 @@ from .numerals import NUMERAL_RE, kanji_to_int
 
 # ---------- Patterns ----------
 _NUM = NUMERAL_RE
+# Branch number: の二 / pre-1946 ノ二 (「第四十九条ノ三」, v3.4); 「第三条の一部」 is not one.
+_EDA = rf"[のノ]{_NUM}(?!部)"
+# Subitem letters after 第N号 (「第二号ハ」).
+_IROHA = "イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセス"
 
 # Shared article-locator tail: 第N条(のM)*(第N項)?(第N号(のM)*)?
 # Named groups: art, eda, para, item, item_eda. Optional leading 附則 (suppl).
 _LOCATOR = (
     rf"(?P<suppl>附則)?"
     rf"第(?P<art>{_NUM})条"
-    rf"(?P<eda>(?:の{_NUM})*)"
+    rf"(?P<eda>(?:{_EDA})*)"
     rf"(?:第(?P<para>{_NUM})項)?"
-    rf"(?:第(?P<item>{_NUM})号(?P<item_eda>(?:の{_NUM})*))?"
+    rf"(?:第(?P<item>{_NUM})号(?P<item_eda>(?:{_EDA})*))?"
 )
 
 INTERNAL_PAT = re.compile(_LOCATOR)
 
 # 附則第N項 — paragraphs of an Article-less 附則 (synthetic article '0').
 SUPPL_PARA_PAT = re.compile(
-    rf"附則第(?P<para>{_NUM})項(?:第(?P<item>{_NUM})号(?P<item_eda>(?:の{_NUM})*))?"
+    rf"附則第(?P<para>{_NUM})項(?:第(?P<item>{_NUM})号(?P<item_eda>(?:{_EDA})*))?"
 )
 
 LAW_NAME_PAT = (
@@ -87,8 +91,10 @@ REFERENTIAL_PAT = re.compile(
 # 「第百八十五条から第百八十七条まで」, 「第十条（責任準備金）及び第十一条」.
 _PAREN2 = r"（[^（）]*(?:（[^（）]*(?:（[^（）]*）[^（）]*)*）[^（）]*)*）"
 ENUM_GAP_PAT = re.compile(
-    rf"^(?:{_PAREN2}|、|及び|並びに|又は|若しくは|から|まで|\s"
-    rf"|第{_NUM}(?:項|号(?:の{_NUM})*|編|章|節|款|目)"   # 第十条第二項及び第三項、第十一条
+    rf"^(?:[{_IROHA}](?![ァ-ヶ]))?"                    # 第二号ハ又は第二十八条 (v3.4)
+    rf"(?:{_PAREN2}|、|及び|並びに|又は|若しくは|から|まで|\s"
+    rf"|乃至|及ビ|及|並ビニ|並ニ|又ハ|若クハ|若ハ"         # pre-1946 style (v3.4)
+    rf"|第{_NUM}(?:項|号(?:{_EDA})*(?:[{_IROHA}](?![ァ-ヶ]))?|編|章|節|款|目)"   # 第十条第二項及び第三項、第十一条
     rf"|前段|後段|本文|ただし書|各号|の表)+"
     rf"(?:中「)?$"                                     # 銀行法第十条中「第十一条」
 )
@@ -99,20 +105,20 @@ ENUM_GAP_PAT = re.compile(
 # (v3.3; before, 第八条 here resolved to the citing law's own 第八条).
 DIVISION_PAT = re.compile(
     rf"{LAW_NAME_PAT}\s*(?:{PROM_PAT})?\s*"
-    rf"第{_NUM}(?:編|章|節|款|目)(?:の{_NUM})*(?:第{_NUM}(?:章|節|款|目)(?:の{_NUM})*)*"
+    rf"第{_NUM}(?:編|章|節|款|目)(?:{_EDA})*(?:第{_NUM}(?:章|節|款|目)(?:{_EDA})*)*"
     rf"(?:（[^（）]*）)?(?=（)"
 )
 # 「…を除く。）及び第三章（不利益処分）（第十四条…」: a bare division continuing the
 # previous one (same law), after the previous exception parenthesis and a connector.
 BARE_DIVISION_PAT = re.compile(
-    rf"(?<![一-鿿々〆ヵヶ])第{_NUM}(?:編|章|節|款|目)(?:の{_NUM})*(?:第{_NUM}(?:章|節|款|目)(?:の{_NUM})*)*"
+    rf"(?<![一-鿿々〆ヵヶ])第{_NUM}(?:編|章|節|款|目)(?:{_EDA})*(?:第{_NUM}(?:章|節|款|目)(?:{_EDA})*)*"
     rf"(?:（[^（）]*）)?(?=（)"
 )
 DIVISION_CHAIN_GAP_PAT = re.compile(rf"^{_PAREN2}(?:及び|並びに|又は|若しくは|、)$")
 
 # Locator right after a referential token (同条第二項第三号 / 同項第二号).
 REF_TAIL_PAT = re.compile(
-    rf"(?:第(?P<para>{_NUM})項)?(?:第(?P<item>{_NUM})号(?P<item_eda>(?:の{_NUM})*))?"
+    rf"(?:第(?P<para>{_NUM})項)?(?:第(?P<item>{_NUM})号(?P<item_eda>(?:{_EDA})*))?"
 )
 
 RANGE_PAT = re.compile(
@@ -148,7 +154,7 @@ DELEGATION_PAT = re.compile(
 # 부칙(SupplProvision) 본문에서 본법 조문을 수정하는 표현.
 # 「第N条を次のように改める」「第N条を削る」「第N条の次に次の一条を加える」
 AMEND_PAT = re.compile(
-    rf"第({_NUM})条((?:の{_NUM})*)"
+    rf"第({_NUM})条((?:{_EDA})*)"
     rf"(?:第({_NUM})項)?"
     rf"を(?:次のように|削る|加える|改める)"
 )
@@ -233,6 +239,7 @@ class ExtRef:
     suppl: bool = False
     item_eda: list[int] = field(default_factory=list)
     naked: bool = False               # matched by NAKED_LAW_PAT (法/同法/新法 …)
+    linebreak: bool = False           # a newline between name and locator (v3.4)
 
     @property
     def article_path(self) -> str:
@@ -282,7 +289,7 @@ def parse_eda(eda_str: str) -> list[int]:
     """'の2の3' → [2, 3]. Empty string → []."""
     if not eda_str:
         return []
-    parts = re.findall(rf"の({_NUM})", eda_str)
+    parts = re.findall(rf"[のノ]({_NUM})", eda_str)
     return [v for p in parts if (v := kanji_to_int(p)) is not None]
 
 
@@ -365,7 +372,7 @@ _CLAUSE_TAIL_TOKEN = re.compile(
     # Bare tokens: only 法 — 「…に関する省令」「…を定める規則」 are real titles.
     r"|[、ぁ-ん](?P<bare>法))$")
 # Over-captured prefix up to the last article locator: 「第十条の規定により所得税法」
-_LEADING_LOCATOR = re.compile(rf".*第{_NUM}(?:条|項|号)(?:の{_NUM})*")
+_LEADING_LOCATOR = re.compile(rf".*第{_NUM}(?:条|項|号)(?:{_EDA})*")
 
 
 def _clean_law_name(raw: str) -> str:
@@ -408,6 +415,11 @@ def extract_external(text: str) -> tuple[list[ExtRef], list[tuple[int, int]]]:
             ref.span = (m.end(1) - len(law_name), m.end())
             ref.raw = text[ref.span[0]:ref.span[1]]
             ref.naked = naked
+            # Node text joins table columns with a newline: 「改正前厚生年金保険法
+            # <newline>第一条」 is a citation, 「…従うべき基準<newline>第六条の四」 a
+            # heading plus this law's own article. The caller decides by whether
+            # the name resolves to a law (v3.4).
+            ref.linebreak = "\n" in ref.raw
             refs.append(ref)
             spans.append(ref.span)
 

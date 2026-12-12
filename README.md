@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.5.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.6.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -145,7 +145,8 @@ or hybrid retrievers.
   against their source text during development. Five error classes turned up and were fixed. The rules covering 86% of edges now
   measure ≈98%. Samples are small (10/10 still has a 72% lower bound) and were not blind, so treat it
   as indicative. Citations inside amending-law 附則 are about 40% right and are flagged with
-  confidence 0.4. Citations of pre-amendment text (「旧○○法第N条」) point at the current version and
+  confidence 0.4. A bare 第N条 the citing law does not have, linked to the law cited last in the same
+  sentence (mostly 読み替え), has confidence 0.7. Citations of pre-amendment text (「旧○○法第N条」) point at the current version and
   carry `version: "pre_amendment"`. Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
 - **Scope.** National statutes in force only: no case law, 通達, local ordinances, or text of repealed
   and amending acts. イ/ロ/ハ subitems are folded into their item.
@@ -192,7 +193,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.5.1},
+  version = {2.6.0},
   year    = {2026},
   note    = {e-Gov 2026-12-03 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}

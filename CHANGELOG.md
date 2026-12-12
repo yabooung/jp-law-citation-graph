@@ -1,5 +1,64 @@
 # Changelog
 
+## v2.6.0 — 2026-12-12
+
+Resolver fixes for bare article numbers (第N条) whose law the old rules lost: enumerations broken by a
+parenthetical, 読み替え text, unparsed law names, pre-1946 notation. Measured by building the same e-Gov
+bundle (2026-12-10, 9,002 laws, as-of 2026-12-11) with v2.5.1 and with this version:
+**CITES 1,411,898 → 1,416,079 (+0.3%)**: 13,750 edges added, 9,563 removed, 3,900 moved to another
+target. Other edge types unchanged (AMENDS 118 → 119).
+
+- **Enumerations continue past parentheticals.** In
+  「法第百二十八条第一項（法第百二十九条第二項において準用する場合を含む。）、第百四十三条第一項」 the nearest
+  earlier citation is inside the parenthetical, so the carry gave up and 第百四十三条 went to the citing
+  law. The carry now looks further back, past citations inside closed parentheticals (up to 8 citations
+  and 600 characters), and yields to the citing law when only the citing law has the cited paragraph or
+  item exactly. Of 40 moved edges sampled, 34 are right (v2.5.1: 2).
+- **Fallback to the law cited last in the sentence**, `INTERNAL_PAT/carry_fallback`, confidence 0.7:
+  a bare 第N条 the citing law does not have goes to the law cited last in the same sentence, if that law
+  has it. Most are 読み替え: 「同法第三百五十三条中「第三百四十九条第四項」とあるのは」 → 会社法第三百四十九条第四項.
+  Inside a 読み替え quotation, citations outside the quotations come first. Not used in amending laws
+  (titles with 改正する / 整備・整理に関する / 廃止する), for 「第N条の規定による改正」, or right after a law name
+  that did not resolve. 2,804 edges; a fresh sample of 30 has 29 right.
+- **Bare articles that are not the citing law's.**
+  - 「この省令第三条」「この政令」「この法律」「本令」 are the citing law's own articles (338 unresolved
+    citations resolve). Inside an amending law's 附則 they are the amending law's (`amending_law`), and
+    「改正前のこの法律」 is `pre_amendment`.
+  - A bare 第N条 right after a parenthetical with a 法令番号 or a definition
+    (「…告示（平成十五年厚生労働省告示第百九十六号）第六十三条」, 「…法律（以下「整理法」という。）第二条」), or
+    after 条約/協定/議定書, belongs to a law whose name did not resolve. It now counts as an unresolved law
+    instead of linking to the citing law. The exceptions are a name before the parenthetical that is
+    the citing law's own (or この法律), and parentheticals of 準用/適用/除く/限る/場合を含む. 2,188 edges
+    removed; 14 of 14 sampled were wrong.
+  - Node text joins table columns with a newline. When the text before the newline is not a law
+    (「…従うべき基準⏎第六条の四」), the article is the citing law's own; 「改正前厚生年金保険法⏎第一条」 still
+    cites that law.
+  - A carried 第N条 followed by 「の規定による改正」 is the amending law's own article, not the
+    enumeration's law.
+- **Pre-1946 notation.** 乃至・及・及ビ・並ニ・又ハ・若ハ are enumeration connectors (10 of 10 sampled
+  right). 「第四十九条ノ三」 is article 49-3 (3,408 places in the text), where it was read as 第四十九条;
+  「第三条の一部」 is not a branch number. A subitem letter after 第N号 (「第二号ハ又は第二十八条」) does not
+  break an enumeration.
+- **`同法` outside a 「…」 quotation does not take a law named only inside it**, as for 同条 in v2.5.1.
+  976 edges move; of 12 sampled, about 10 are right (v2.5.1: 0).
+- **The same-law resolution rate goes up mostly because its denominator shrinks**: 302,953 / 325,590
+  (93.0%) → 300,325 / 310,362 (96.8%). Citations that were never the citing law's leave it. About
+  13,600 now resolve in another law (enumeration carryover +9,243, fallback 4,332 citations), and about
+  7,100 count as citations of an unresolved law. Unresolved same-law citations fall from 22,637 to 10,037.
+- **The cross-law rate goes down slightly**: 674,993 / 820,511 (82.3%) → 689,095 / 840,852 (82.0%).
+  Wrong edges become unresolved: 「船員保険法第三十三条ノ十」 used to resolve to 第三十三条, but 33-10 is not
+  in the current law. The bare articles of unparsed names above also count as unresolved.
+- **Amending-law 附則 edges (confidence 0.4, outside the KPIs)**: resolved citations 157,432 → 151,199.
+  Most removed edges pointed at the host law's article with the same number. Of 20 sampled removals,
+  19 were wrong: articles of the amending law itself in 施行期日 lists, articles of a law defined in a
+  parenthetical, 第N条ノM read as 第N条. One was probably right (the host law under its former name).
+- **Release files**: `carry_fallback` edges go into `cites_edges.jsonl.gz` and `cites_law_to_law.csv`
+  like `enum_carryover`. Before, the export would have kept them only in `cites_all_edges.jsonl.gz`.
+- Retrieval benchmark on the same bundle: BM25 unchanged (Recall@10 0.3052); BM25+graph Recall@10
+  unchanged (0.5051), MRR@50 0.3574 → 0.3576. `jlawcite validate` V01–V11 pass.
+- The numbers in the docs change at the next monthly refresh: they are generated from `/data`, which
+  this release does not rebuild.
+
 ## v2.5.1 — 2026-12-04
 
 Resolver fixes found by checking 30 random edges of the 2026-12-01 snapshot against the e-Gov text

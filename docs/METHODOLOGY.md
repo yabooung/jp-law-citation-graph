@@ -43,7 +43,8 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 ## Resolution
 1. **Per-law definitions first.** `水先法（…。以下「法」という。）` makes `法` mean 水先法 in that law.
    Definitions of pre-amendment text (`改正前の…`, `旧…`) or of amending acts are marked out of scope.
-2. **Short tokens.** `同法` → latest cited *Act*; `同令` → latest cited order/ordinance. `新法` → the law
+2. **Short tokens.** `同法` → latest cited *Act* (outside a `「…」` quotation, not one named only inside
+   it, v2.6.0); `同令` → latest cited order/ordinance. `新法` → the law
    itself when the kinds match. `旧法` → out of scope. Bare `法`/`令` → the parent act or sibling order.
 3. **Name index.** 法令番号 → exact title → 旧法令名 → alias / official short name → strip
    `新`/`旧`/`改正前の` → trim over-grab → trailing match. Trimming and trailing match cut only at a
@@ -51,7 +52,14 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    保険法).
 4. **Enumeration carryover.** `会社法第八百三十三条第二項、第八百三十四条` and
    `第百八十五条から第百八十七条まで` keep the first law and its 附則 scope when only connectors,
-   parentheses or `第N項` stand between the parts.
+   parentheses or `第N項` stand between the parts. Pre-1946 connectors (`乃至`, `及`, `及ビ`, `並ニ`,
+   `又ハ`, `若ハ`) and a subitem letter after `第N号` (`第二号ハ又は第二十八条`) count too. When the nearest
+   citation sits inside a parenthetical of the enumeration
+   (`法第百二十八条第一項（法第百二十九条第二項において準用する場合を含む。）、第百四十三条第一項`), the
+   carry looks further back, past citations inside closed parentheticals, up to 8 citations and 600
+   characters; it then yields to the citing law when only the citing law has the cited paragraph
+   or item. A carried `第N条` followed by `の規定による改正` is the amending law's own article, not the
+   enumeration's law (v2.6.0).
 5. **Relative references.** `同条` → the last *article* cited in the text (or the source article if
    none); `同項` → the last citation that names a *paragraph* (or the source paragraph if none);
    `同号` likewise. If that citation names a law outside the corpus (`旧法第N条`, an amending act, a
@@ -62,6 +70,25 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    word (`旧法令`, `新法人`, `共同法人`, `同条約`) are not references.
 6. **Scopes.** Lookups never mix 本則 and 附則. Citations inside amending-law 附則 blocks are
    flagged `INTERNAL_PAT/amend_suppl` (confidence 0.4) and excluded from the KPIs.
+7. **Bare articles that are not the citing law's** (v2.6.0).
+   - `この省令第三条`, `この政令`, `この法律`, `本令` → the citing law's own article; inside an amending
+     law's 附則, the amending law's (`amending_law`); `改正前のこの法律` → `pre_amendment`.
+   - A bare `第N条` right after a parenthetical holding a 法令番号 or a definition
+     (`…告示（平成十五年厚生労働省告示第百九十六号）第六十三条`, `…法律（以下「整理法」という。）第二条`), or
+     after `条約`/`協定`/`議定書`, belongs to a law whose name did not resolve: counted as an unresolved
+     law, not linked to the citing law. Not when the name before the parenthetical is the citing
+     law's own or `この法律`, and not after `準用`/`適用`/`除く`/`限る`/`場合を含む` parentheticals.
+   - Node text joins table columns with a newline. `改正前厚生年金保険法⏎第一条` is still a citation of
+     that law; when the text before the newline is not a law (`…従うべき基準⏎第六条の四`), the article is
+     the citing law's own.
+   - `第四十九条ノ三` is article 49-3 (pre-1946 branch number); `第三条の一部` is not a branch.
+8. **Fallback to the law cited last in the sentence** (`INTERNAL_PAT/carry_fallback`, confidence
+   0.7, v2.6.0). A bare `第N条` the citing law does not have goes to the law cited last in the same
+   sentence, if that law has it. Most are 読み替え: `同法第三百五十三条中「第三百四十九条第四項」とあるのは`
+   → 会社法第三百四十九条第四項. Inside a 読み替え quotation, citations outside the quotations come first.
+   Not used in amending laws (titles with `改正する`, `整備・整理に関する`, `廃止する`), whose own articles
+   are mostly not in the corpus, nor for `第N条の規定による改正`, nor right after a name that did not
+   resolve.
 
 ## Quality
 
@@ -98,9 +125,13 @@ re-sampled.
 | `REFERENTIAL/前条` | 44,687 | 20/20 | 100% (84–100) |
 | `REFERENTIAL/同項` | 33,108 | 9/10 | 90% (60–98) |
 | `EXTERNAL_FULL_PAT/prefix_stripped` | 17,713 | 20/20 ¹ | 100% (84–100) |
+| `INTERNAL_PAT/carry_fallback` | 2,804 | 29/30 ² | 97% (83–99) — confidence 0.7 |
 | `INTERNAL_PAT/amend_suppl` | 106,323 | 4/10 | 40% (17–69) — excluded from KPIs, confidence 0.4 |
 
 ¹ Right law in all 20; 3 (canonical) and 5 (prefix_stripped) cite the pre-amendment text (「旧○○法」「改正前の○○法」). Those <!--v:pre_amendment_edges-->13,081<!--/v--> edges carry `version: "pre_amendment"` and confidence 0.7 because only the current version is in the graph.
+
+² Drawn from the 2026-12-10 bundle (v2.6.0). The wrong edge was a carry cut short by a parenthetical
+holding eight citations (地方税法 「法人税法第六十八条（…）、第六十九条、第六十九条の二」), fixed before release.
 
 Weighted by edge count, the sampled rules (86% of CITES) come to about 98%. With 10–20 edges per
 rule, one rule's interval is wide: 10/10 still bounds the rate only above 72%. The error classes
@@ -115,11 +146,19 @@ found and fixed were:
 - `同項` skipping to the source's own paragraph when the nearest citation names no paragraph, and
   `同条`/`同項` taking a citation quoted in a 読み替え as antecedent (v2.5.1)
 - `旧法令`, `新法人`, `共同法人`, `同条約` read as `旧法`, `新法`, `同法`, `同条` (v2.5.1)
+- an enumeration losing its law when a parenthetical with other citations stands between the parts;
+  bare articles of an unparsed law name, of a table heading, or of 「この省令」 sent to the citing law;
+  `第N条ノM` read as `第N条`; `同法` taking a law named inside a 読み替え quotation (v2.6.0)
 
 Remaining error types:
-- article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`)
+- article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`) when the citing law also has
+  that article, so the fallback does not apply
 - `同項` after a bare `第N項` of the same article (bare paragraphs are not extracted, so it falls back
   to the source's own paragraph)
+- a 法令番号 used as the name (`昭和五十四年法律第七十三号第三条`), `といふ。` definitions, promulgation
+  parentheticals without a number, and `同章`-style division references
+- a law named without an article is not an antecedent of `同法`
+  (`信用金庫法の目次の改正規定、同法第四十六条`)
 
 The blind, multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md) is the way to
 turn these into validated figures.
