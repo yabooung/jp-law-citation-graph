@@ -32,9 +32,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 # extracted_from prefixes that denote a citation of a law named in the text (directly, or
-# earlier in the enumeration / division / sentence: carry_fallback, v3.4)
+# earlier in the enumeration / division / sentence: carry_fallback, v3.4; a parenthetical
+# after it, a 人事院規則 title or a law number as the name: paren_carry, rule_title,
+# law_number, v3.5)
 _EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryover",
-             "INTERNAL_PAT/division_carry", "INTERNAL_PAT/carry_fallback")
+             "INTERNAL_PAT/division_carry", "INTERNAL_PAT/carry_fallback",
+             "INTERNAL_PAT/paren_carry", "INTERNAL_PAT/rule_title",
+             "INTERNAL_PAT/law_number")
 
 
 def _jsonl(path: Path):

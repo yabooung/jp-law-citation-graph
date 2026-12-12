@@ -54,6 +54,9 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `anaphora_family`, `amended_self` | bare 法/令 in a 施行令/施行規則 → parent act / sibling; 新法 → the law itself |
 | `enum_carryover` | enumeration: `会社法第十条、第十一条` → both in 会社法 |
 | `carry_fallback` | a bare `第N条` the citing law does not have → the law cited last in the same sentence, if it has that article (mostly 読み替え: `同法第三百五十三条中「第三百四十九条第四項」` → 会社法) (**confidence 0.7**) |
+| `paren_carry` | a bare `第N条` opening a parenthetical that narrows another law's provision: `労働基準法第百十八条第一項（第六条及び第五十六条に係る部分に限る。）` → 労働基準法 |
+| `rule_title` | a 人事院規則 cited by number and title: `人事院規則一一―八（職員の定年）第十条` |
+| `law_number` | a 法令番号 used as the name: `昭和四十二年法律第百四号第一条の十五`, or a short name the law defines for it |
 | `INTERNAL_PAT` | same-law `第N条` |
 | `REFERENTIAL/前条`, `…/同項`, `…/前号`, … | relative references |
 | `INTERNAL_PAT/amend_suppl` | `第N条` inside an amending law's 附則 (**low confidence 0.4**) |

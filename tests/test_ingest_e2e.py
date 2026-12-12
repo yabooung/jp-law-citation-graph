@@ -16,6 +16,7 @@ from jlawcite.pipeline import ingest_full
 ACT_ID = "999AC0000000010"
 ORD_ID = "999CO0000000010"
 SAMPLE_ID = "999AC0000000020"   # a second Act, named only inside a 読み替え quotation
+RULE_ID = "999RJNJ11008000"     # a 人事院規則, cited by number plus parenthesized title
 
 ACT_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Law>
@@ -49,6 +50,10 @@ ACT_XML = """<?xml version="1.0" encoding="UTF-8"?>
         <Article Num="7">
           <ArticleTitle>第七条</ArticleTitle>
           <Paragraph Num="1"><ParagraphSentence><Sentence>届出。</Sentence></ParagraphSentence></Paragraph>
+        </Article>
+        <Article Num="8">
+          <ArticleTitle>第八条</ArticleTitle>
+          <Paragraph Num="1"><ParagraphSentence><Sentence>削除</Sentence></ParagraphSentence></Paragraph>
         </Article>
       </Chapter>
     </MainProvision>
@@ -116,6 +121,22 @@ ORD_XML = """<?xml version="1.0" encoding="UTF-8"?>
         </Paragraph>
         <Paragraph Num="7"><ParagraphSentence><Sentence>テスト法第一条の届出については、この省令第六条第二項及び第三項の規定を適用する。</Sentence></ParagraphSentence></Paragraph>
       </Article>
+      <Article Num="8">
+        <ArticleTitle>第八条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>報告。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="9">
+        <ArticleTitle>第九条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>法第一条及び第八条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>テスト法第二条第一項（第三条に係る部分に限る。）の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>テスト法第一条（第三条の規定により読み替えられる場合を含む。）の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="4"><ParagraphSentence><Sentence>人事院規則一一―八（職員の定年）第二条に掲げる場合は、この限りでない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="5"><ParagraphSentence><Sentence>昭和五十四年法律第七十三号第三条の規定による改正前の例による。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="6"><ParagraphSentence><Sentence>テスト法第一条及ヒ第三条ノ規定ハ之ヲ適用セズ。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="7"><ParagraphSentence><Sentence>テスト法第一条及び第八条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="8"><ParagraphSentence><Sentence>令和二年法律第二十号第三条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="9"><ParagraphSentence><Sentence>テスト法第二条第一項第一号（第一条に係る部分に限る。）、第二号（第三条に係る部分に限る。）の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
     </MainProvision>
   </LawBody>
 </Law>
@@ -139,6 +160,21 @@ SAMPLE_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+RULE_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<Law>
+  <LawNum>令和二年人事院規則一一―八</LawNum>
+  <LawBody>
+    <LawTitle>人事院規則一一―八（職員の定年）</LawTitle>
+    <MainProvision>
+      <Article Num="2"><ArticleTitle>第二条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>定年。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+    </MainProvision>
+  </LawBody>
+</Law>
+"""
+
+
 def _write(base, dirname, xml):
     d = base / dirname
     d.mkdir(parents=True)
@@ -152,6 +188,7 @@ def parsed_dir(tmp_path_factory):
     _write(base, f"{ACT_ID}_20990101_508AC0000000001", ACT_XML)   # pending version
     _write(base, f"{ORD_ID}_20200401_000000000000000", ORD_XML)
     _write(base, f"{SAMPLE_ID}_20200401_000000000000000", SAMPLE_XML)
+    _write(base, f"{RULE_ID}_20200401_000000000000000", RULE_XML)
     out_dir = tmp_path_factory.mktemp("parsed")
     argv = sys.argv
     sys.argv = ["ingest_full", "--input", str(base), "--output", str(out_dir),
@@ -418,6 +455,88 @@ def test_law_naming_itself(out):
     「…この省令」 (v3.4). (The bare 「第三項」 after it is not extracted: known limit.)"""
     _, cites, _, _ = out
     assert (f"{ORD_ID}_a6_p7", f"{ORD_ID}_a6_p2") in cites
+
+
+def test_carry_landing_on_a_deleted_article(out):
+    """「法第一条及び第八条」: テスト法第八条 is 「削除」 and this order has a live 第八条, so the
+    第八条 carried from the short name 法 is this order's. After the full name
+    (「テスト法第一条及び第八条」) it stays テスト法's: old laws list articles deleted since (v3.5)."""
+    _, cites, _, _ = out
+    s = f"{ORD_ID}_a9_p1"
+    assert (s, f"{ORD_ID}_a8") in cites
+    assert (s, f"{ACT_ID}_a8") not in cites
+    assert (f"{ORD_ID}_a9_p7", f"{ACT_ID}_a8") in cites
+    assert (f"{ORD_ID}_a9_p7", f"{ORD_ID}_a8") not in cites
+    from jlawcite.pipeline.ingest_full import _deleted_provisions
+    recs = [{"section": "main", "type": "Paragraph", "id": "L_a8_p1", "law_id": "L",
+             "article_path": "8", "text": "削除"},
+            {"section": "main", "type": "Paragraph", "id": "L_a9_p1", "law_id": "L",
+             "article_path": "9", "text": "削除"},
+            {"section": "main", "type": "Paragraph", "id": "L_a9_p2", "law_id": "L",
+             "article_path": "9", "text": "本文。"}]
+    assert _deleted_provisions(recs) == {"L_a8_p1", "L_a8", "L_a9_p1"}
+
+
+def test_article_opening_a_parenthetical_after_another_law(out):
+    """「テスト法第二条第一項（第三条に係る部分に限る。）」: テスト法第三条, not this order's.
+    「テスト法第一条（第三条の規定により読み替えられる場合を含む。）」: this order's 第三条; the other law's
+    would be written 「同法第三条」 (v3.5)."""
+    _, cites, _, _ = out
+    s = f"{ORD_ID}_a9_p2"
+    assert cites[(s, f"{ACT_ID}_a3")]["extracted_from"] == "INTERNAL_PAT/paren_carry"
+    assert (s, f"{ORD_ID}_a3") not in cites
+    assert (f"{ORD_ID}_a9_p3", f"{ORD_ID}_a3") in cites
+    # past a bare 第二号 and a closed parenthetical: 「…第一号（…）、第二号（第三条に係る部分に限る。）」
+    assert cites[(f"{ORD_ID}_a9_p9", f"{ACT_ID}_a3")]["extracted_from"] == "INTERNAL_PAT/paren_carry"
+    assert (f"{ORD_ID}_a9_p9", f"{ORD_ID}_a3") not in cites
+    assert (f"{ORD_ID}_a9_p3", f"{ACT_ID}_a3") not in cites
+    from jlawcite.pipeline.ingest_full import _paren_limits_part
+    for t, ok in (("第百十八条第一項（第六条及び第五十六条に係る部分に限る。）", True),
+                  ("第八十四条第一号（第五十八条第四項に係る部分を除く。）", True),
+                  ("第百十二条第二号（第三十八条第一項（第四十一条第二項において準用する場合を含む。）"
+                   "及び第二項に係る部分に限る。）", True),
+                  ("第二百四十六条（第六十条の規定が適用される場合に限る。以下この号において同じ。）", True),
+                  ("第四十二条第二項（第三十一条において準用する場合を含む。）", False),
+                  ("第五条第一項（第十四条の規定により適用される場合を含む。）", False)):
+        assert _paren_limits_part(t, t.index("（")) is ok, t
+
+
+def test_law_number_used_as_the_name(out):
+    """「令和二年法律第二十号第三条」: the 法令番号 of 見本法; a short name the law defines comes
+    first; a number of a law outside the corpus stays unresolved (v3.5)."""
+    _, cites, _, _ = out
+    assert cites[(f"{ORD_ID}_a9_p8", f"{SAMPLE_ID}_a3")]["extracted_from"] == "INTERNAL_PAT/law_number"
+    assert (f"{ORD_ID}_a9_p8", f"{ORD_ID}_a3") not in cites
+    from jlawcite.pipeline.ingest_full import _law_number_law
+    proms = {"昭和42年法律第104号": "LAW104", "令和2年法律第20号": "MIHON"}
+    for t, defs, want in (
+            ("を昭和四十二年法律第百四号第一条の十五", {}, "LAW104"),
+            ("並びに法律第百五十五号附則第十条", {"法律第百五十五号": "LAW155"}, "LAW155"),
+            ("改正前の法律第百五十五号附則第十条", {"法律第百五十五号": "LAW155"}, "LAW155"),
+            ("昭和五十四年法律第七十三号第三条", {}, None),
+            ("法律第三十四号第三条", {}, None)):
+        k = t.index("号") + 1
+        assert _law_number_law(t, k, defs, proms) == want, t
+
+
+def test_v35_unparsed_names_and_connectors(out):
+    """「人事院規則一一―八（職員の定年）第二条」 cites that rule (found by its full title); an
+    article after a law number used as the name is not this order's; 「及ヒ」 continues an
+    enumeration (v3.5)."""
+    _, cites, _, _ = out
+    assert cites[(f"{ORD_ID}_a9_p4", f"{RULE_ID}_a2")]["extracted_from"] == "INTERNAL_PAT/rule_title"
+    assert (f"{ORD_ID}_a9_p4", f"{ORD_ID}_a2") not in cites
+    assert (f"{ORD_ID}_a9_p5", f"{ORD_ID}_a3") not in cites
+    assert (f"{ORD_ID}_a9_p6", f"{ACT_ID}_a3") in cites
+    assert (f"{ORD_ID}_a9_p6", f"{ORD_ID}_a3") not in cites
+    from jlawcite.pipeline.ingest_full import _after_unparsed_law_name
+    for t, k in (("金融機関経理応急措置法施行令（以下令といふ。）第三条第一項", "第三条"),
+                 ("漁船特殊規則（昭和九年逓信・農林省令）第六条", "第六条"),
+                 ("規則一一―一〇（職員の降給）第五条", "第五条"),
+                 ("法律第三十四号第三条", "第三条")):
+        assert _after_unparsed_law_name(t, t.index(k)), t
+    t = "法第十条（第十二条において準用する場合を含む。）"
+    assert not _after_unparsed_law_name(t, t.index("第十二条"))
 
 
 def test_more_resolver_guards():

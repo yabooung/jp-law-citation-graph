@@ -1,5 +1,61 @@
 # Changelog
 
+## v2.7.0 — 2026-12-12
+
+Resolver fixes for mistakes found while checking the 466 citations of 「削除」 (deleted) provisions
+as possible errors in the e-Gov text. Measured by building the same e-Gov bundle (2026-12-10, 9,002
+laws, as-of 2026-12-11) with v2.6.0 and with this version: **CITES 1,416,079 → 1,415,529**: 237
+edges added, 787 removed, 414 moved to another target. Another 288 keep their target but now come
+from a direct rule instead of `carry_fallback` (confidence 0.7 → 1.0). Other edge types unchanged.
+
+- **Parentheticals that narrow another law's provision**, `INTERNAL_PAT/paren_carry`:
+  in 「労働基準法第百十八条第一項（第六条及び第五十六条に係る部分に限る。）」 the bare 第六条 is 労働基準法's,
+  not the citing law's. Only when the parenthetical's first clause ends in 限る/除く (nested
+  parentheticals skipped). Bare 第N項/第N号, connectors and closed parentheticals may stand between
+  the citation and the parenthetical (「…第八十一条第一号、第二号（第九条第一項…に限る。）」). The citing law
+  keeps the article when it matches the cited item or paragraph more deeply. 「会社更生法第四十二条第二項
+  （第三十一条において準用する場合を含む。）」 keeps the citing law: there the other law's article would
+  be written 「同法第三十一条」. A first version that took every parenthetical was wrong more often than
+  right for 準用 parentheticals (automatic check: 68 wrong, 39 right) and was narrowed before release.
+  464 edges; 20 of 20 sampled right. 446 of them come from one list of disqualifying offences shared
+  by seven National Public Safety Commission regulations. Of the other 18, 16 are right, 1 wrong
+  (労働組合法 「（第八条に規定する場合を除く。）」 is its own 第八条) and 1 unclear.
+- **人事院規則 by number and title**, `INTERNAL_PAT/rule_title`: 「人事院規則一一―八（職員の定年）第十条」,
+  「規則一一―一〇（職員の降給）第五条」. The extractor's law names stop at the parenthesis; the rule's
+  title is its number plus the parenthetical. 172 edges; 20 of 20 right.
+- **A law number used as the name**, `INTERNAL_PAT/law_number`: 「昭和四十二年法律第百四号第一条の十五」,
+  「法律第百五十五号附則第十条」. First a short name the citing law defines (以下「法律第百五十五号」という。),
+  then the 法令番号. 142 edges; 20 of 20 right. When neither matches (usually an amending act not
+  in the corpus) the citation counts as an unresolved law instead of the citing law's article.
+- **More bare articles that are not the citing law's** (counted as an unresolved law): after a
+  pre-1946 definition 「（以下令といふ。）」, a promulgation parenthetical without a number
+  (「漁船特殊規則（昭和九年逓信・農林省令）第六条」), and a 人事院規則 number with a title that is not in
+  the corpus.
+- **A carried article whose target is 「削除」**: a 第N条 carried from 同法, a name defined in the
+  citing law or bare 法/令, landing on a deleted provision, goes to the citing law when the citing
+  law has that provision live (商標法 「…準用する同法第百三十二条第一項、…又は第七十五条第二項第四号」).
+  Not after a full law name: old laws list another law's articles that were deleted later
+  (「民法施行法第二条、第三条、…」), and a first version that ignored this was right in 3 of 33 moves.
+  Not in an amending law's 附則, whose lists name articles as they were then. 5 citations.
+- **Pre-1946 connectors 及ヒ and 並ヒニ** continue an enumeration.
+- **Removed edges**: 673 own-law edges, all wrong: 577 after a law number of a law not in the corpus
+  (「改正後の法律第五十一号附則第十五条」), 16 after an amending 人事院規則, 12 after 「といふ」, 11 after an
+  unnumbered promulgation parenthetical, the rest mostly enumerations after such names. Also 92
+  amending-law 附則 edges (confidence 0.4) of the same kinds, and 19 同条 whose antecedent was such a
+  name.
+- **Resolution rates**: same-law 96.8% → 97.1% (300,325 / 310,362 → 299,503 / 308,598); cross-law
+  82.0% → 81.7% (689,095 / 840,852 → 689,781 / 843,886): citations that were wrongly the citing
+  law's now count as cross-law, and some of them do not resolve. Relative unchanged (90.0%).
+- Of the 35 resolver mistakes listed while checking the 「削除」 citations, 15 are fixed. The rest
+  (同法 after a law named without an article, defined names in other forms, 同章-style divisions,
+  long names cut short) are listed under remaining error types in docs/METHODOLOGY.md.
+- **Release files**: `paren_carry`, `rule_title` and `law_number` edges go into `cites_edges.jsonl.gz`
+  and `cites_law_to_law.csv` like `enum_carryover`.
+- Retrieval benchmark on the same bundle: unchanged (BM25 Recall@10 0.3052; BM25+graph Recall@10
+  0.5051, MRR@50 0.3576). `jlawcite validate` V01–V11 pass.
+- The numbers in the docs change at the next monthly refresh: they are generated from `/data`, which
+  this release does not rebuild.
+
 ## v2.6.0 — 2026-12-12
 
 Resolver fixes for bare article numbers (第N条) whose law the old rules lost: enumerations broken by a
