@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **한국어**
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.5.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.6.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
@@ -101,7 +101,7 @@ v1의 도구 5개에 더해 v2에서 `get_provision`(인용 문자열 → 조문
 ## 품질과 한계
 - 본문 없는 법령은 0개입니다. 무결성 검사 11개를 모두 통과했고, 같은 입력이면 같은 출력이 나옵니다.
 - 해석률의 분모에서는 대상 본문이 코퍼스에 없는 인용(개정 전 법령, 개정법, 개정법 附則 안의 인용)을 뺐습니다. 이 인용들은 `jp_cites_stats.json`에 따로 집계합니다.
-- **정확도는 예비 수치입니다.** 개발 과정에서 무작위로 뽑은 엣지 180건(규칙당 10–20건)을 원문과 대조했고, 여기서 찾은 오류 유형 5가지를 고쳤습니다. 표본이 작고 블라인드 평가도 아니므로 참고용으로만 봐 주세요. 개정법 附則 안의 인용은 약 40%만 맞아서 confidence 0.4로 표시했습니다. 자세한 내용은 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)와 [docs/ko/DATASET.md](docs/ko/DATASET.md)에 있습니다.
+- **정확도는 예비 수치입니다.** 개발 과정에서 무작위로 뽑은 엣지 180건(규칙당 10–20건)을 원문과 대조했고, 여기서 찾은 오류 유형 5가지를 고쳤습니다. 표본이 작고 블라인드 평가도 아니므로 참고용으로만 봐 주세요. 개정법 附則 안의 인용은 약 40%만 맞아서 confidence 0.4로 표시했습니다. 인용한 법령에 없는 「第N条」를 같은 문장에서 마지막으로 인용한 법령에 연결한 엣지(주로 읽어바꾸기)는 confidence 0.7입니다. 자세한 내용은 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)와 [docs/ko/DATASET.md](docs/ko/DATASET.md)에 있습니다.
 - 범위는 현행 국가 법령뿐입니다. 판례·통달·조례, 폐지 법령과 개정법의 본문은 들어 있지 않습니다. イ·ロ·ハ 세목은 호 본문에 합쳐져 있습니다.
 
 ## 관련 연구

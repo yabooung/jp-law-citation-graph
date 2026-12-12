@@ -36,6 +36,8 @@ from jlawcite.citation import (
     extract_external,
     extract_internal,
     ENUM_GAP_PAT,
+    _IROHA,
+    _NUM,
     extract_referential,
 )
 from jlawcite.resolver import (
@@ -534,17 +536,49 @@ def main():
         # so 同法/同令 referential tokens can resolve to it.
         last_external_law_id: str | None = None
         ext_history: list[str] = []
+        ext_hist_pos: list[int] = []
+        quoted_ext = _quote_spans(text)
+
+        def history_at(pos: int) -> list[str]:
+            # 同法 outside a 「…」 quotation does not take a law named inside one
+            # (「…」とあるのは「租税特別措置法第四十二条の四…」と、同法第六十九条…), as
+            # for 同条/同項 (v3.4).
+            if not quoted_ext or any(a <= pos < b for a, b in quoted_ext):
+                return ext_history
+            return [lid for lid, q in zip(ext_history, ext_hist_pos)
+                    if not any(a < q < b for a, b in quoted_ext)]
+
         ext_refs, spans = extract_external(text)
+        returned_spans: set[tuple[int, int]] = set()
         law_abbrevs = abbrev_map.get(src_law_id, {})
         for er in ext_refs:
-            resolved, skip = _resolve_ext_name(
-                er, src_law_id, ext_history, law_abbrevs,
-                name_index, family_index, reverse_family)
+            own = _SELF_NAME.search(er.law_name_raw)
+            # In an amending law's 附則, 「この省令第一条」 is the amending law's article.
+            own_amend = bool(own) and in_amend_suppl
+            if own and not own_amend \
+                    and not _PRE_AMENDMENT_PREFIX.search(er.law_name_raw[:own.start()].rstrip()):
+                # 「この政令第百条の二」「この省令第三条」: this law's own article —
+                # give the span back to the internal extractor (v3.4).
+                returned_spans.add(er.span)
+                continue
+            if own_amend:
+                resolved, skip = None, "amending_law"
+            elif own:
+                resolved, skip = None, "pre_amendment"   # 「改正前のこの法律第十一条」
+            else:
+                resolved, skip = _resolve_ext_name(
+                    er, src_law_id, history_at(er.span[0]), law_abbrevs,
+                    name_index, family_index, reverse_family)
             if skip:
                 cites_stats[f"external_{skip}"] = cites_stats.get(f"external_{skip}", 0) + 1
                 ext_anchors.append((er.span[1], skip, er.suppl))
                 explicit.append((er.span[1], ("X", skip), er.article_path, er.paragraph,
                                  er.item_path, True))
+                continue
+            if (resolved is None or resolved.law_id not in known_law_ids) and er.linebreak:
+                # 「…従うべき基準<newline>第六条の四」: a column heading that is no
+                # law, then this law's own article — give the span back (v3.4).
+                returned_spans.add(er.span)
                 continue
             if resolved is None or resolved.law_id not in known_law_ids:
                 # (old-name CSV mappings can point at laws absent from the corpus)
@@ -557,6 +591,7 @@ def main():
             cites_stats["by_via"][resolved.via] = cites_stats["by_via"].get(resolved.via, 0) + 1
             last_external_law_id = resolved.law_id
             ext_history.append(resolved.law_id)
+            ext_hist_pos.append(er.span[0])
             scope = (_suppl_scope(original_suppl, resolved.law_id) if er.suppl
                      else ("M", resolved.law_id))
             explicit.append((er.span[1], scope, er.article_path, er.paragraph, er.item_path, True))
@@ -594,7 +629,7 @@ def main():
         for d in extract_divisions(text, mask_spans=spans):
             if not d.chained:
                 resolved, skip = _resolve_ext_name(
-                    d, src_law_id, ext_history, law_abbrevs,
+                    d, src_law_id, history_at(d.span[0]), law_abbrevs,
                     name_index, family_index, reverse_family)
                 div_law = (resolved.law_id if resolved and not skip
                            and resolved.law_id in known_law_ids else None)
@@ -602,14 +637,33 @@ def main():
                 div_anchors.append((d.span[1], div_law))
 
         # Internal refs (same law)
+        if returned_spans:
+            spans = [s for s in spans if s not in returned_spans]
         int_refs = extract_internal(text, mask_spans=spans)
         for ir in int_refs:
             div_carry = next((lid for end, lid in div_anchors
                               if not ir.suppl and text[end:ir.span[0]] == "（"), None)
+            skipped = False
             if div_carry:
                 carry, carry_suppl = div_carry, False
             else:
-                carry, carry_suppl = _enum_carry(text, ir.span[0], ext_anchors)
+                carry, carry_suppl, skipped = _enum_carry_ex(text, ir.span[0], ext_anchors)
+                if carry not in (None, _SELF, _UNRESOLVED_LAW) and carry not in _OUT_OF_SCOPE \
+                        and _OWN_AMENDING_ARTICLE.match(text, ir.span[1]):
+                    # 「…第五条の九第二号イ並びに第三条の規定による改正後の…」: the
+                    # amending law's own article, not the enumeration's law (v3.4).
+                    carry, carry_suppl, skipped = None, False, False
+            if skipped and carry not in (None, _SELF) and carry not in _OUT_OF_SCOPE \
+                    and carry != _UNRESOLVED_LAW and not (ir.suppl or carry_suppl):
+                # A carry that reached past a parenthetical yields to this law when
+                # only this law has the cited paragraph/item exactly (「第五十七条にお
+                # いて準用する土地区画整理法第五十五条第十項（…）、第五十九条第十二項」).
+                own = _resolve_target(article_index, ("M", src_law_id), ir.article_path,
+                                      ir.paragraph, ir.item_path)
+                far = _resolve_target(article_index, ("M", carry), ir.article_path,
+                                      ir.paragraph, ir.item_path)
+                if own and own[1] == "exact" and (far is None or far[1] != "exact"):
+                    carry, carry_suppl = _SELF, False
             suppl = ir.suppl or carry_suppl
             if carry in _OUT_OF_SCOPE:
                 cites_stats[f"external_{carry}"] += 1
@@ -646,6 +700,17 @@ def main():
                     f"external_resolved_{fb}", 0) + 1
                 cites_stats["by_via"][via] = cites_stats["by_via"].get(via, 0) + 1
                 continue
+            if carry is None and _after_unparsed_law_name(
+                    text, ir.span[0], law_titles.get(src_law_id, "")):
+                # 「…告示（平成十五年厚生労働省告示第百九十六号）第六十三条」「条約第六条」:
+                # an article of a law (or treaty) whose name was not resolved, not
+                # this law's own (v3.4).
+                cites_stats["external_unresolved_law"] += 1
+                note_unresolved("external_law", rec, ir.span, ir.raw, law_name="(unparsed name)")
+                ext_anchors.append((ir.span[1], _UNRESOLVED_LAW, suppl))
+                explicit.append((ir.span[1], ("X", _UNRESOLVED_LAW), ir.article_path,
+                                 ir.paragraph, ir.item_path, True))
+                continue
             scope = own_suppl_scope if suppl else ("M", src_law_id)
             explicit.append((ir.span[1], scope, ir.article_path, ir.paragraph, ir.item_path, True))
             ext_anchors.append((ir.span[1], _SELF, suppl))
@@ -657,6 +722,30 @@ def main():
             # Bare 第N条 edges (usually the 改正規定 target in this law) are
             # kept but flagged with lower confidence.
             ambiguous = in_amend_suppl and not suppl
+            if edge is None and not in_amend_suppl and not suppl \
+                    and not _AMENDING_TITLE.search(law_titles.get(src_law_id, "")):
+                # This law has no such article: a bare 第N条 left over from an
+                # enumeration the carry rule could not follow. Use the law cited
+                # last in the same sentence if it has the article (v3.4). Not in
+                # amending laws, whose own articles are mostly not in the corpus.
+                fb_law = _fallback_law(text, ir.span[0], ext_anchors[:-1], ir.span[1])
+                fb_edge = (_resolve_target(article_index, ("M", fb_law), ir.article_path,
+                                           ir.paragraph, ir.item_path) if fb_law else None)
+                if fb_edge:
+                    tgt_id, fb = fb_edge
+                    cites_edges.append({
+                        "source": src_key, "target": tgt_id, "rel": "CITES",
+                        "raw": ir.raw, "fallback_level": fb, "confidence": 0.7,
+                        "extracted_from": "INTERNAL_PAT/carry_fallback",
+                    })
+                    ext_anchors[-1] = (ir.span[1], fb_law, False)
+                    explicit[-1] = (ir.span[1], ("M", fb_law), ir.article_path, ir.paragraph,
+                                    ir.item_path, True)
+                    cites_stats[f"external_resolved_{fb}"] = cites_stats.get(
+                        f"external_resolved_{fb}", 0) + 1
+                    cites_stats["by_via"]["carry_fallback"] = cites_stats["by_via"].get(
+                        "carry_fallback", 0) + 1
+                    continue
             if edge is None:
                 cites_stats["internal_amend_suppl_unresolved" if in_amend_suppl
                             else "internal_unresolved"] += 1
@@ -1018,6 +1107,9 @@ _SELF = "self"
 
 
 _PRE_AMENDMENT_PREFIX = re.compile(r"(?:改正前の?|廃止前の?|旧)$")
+# A law naming itself: 「この省令」「この政令」「本令」 (the extractor's name may carry
+# words before it, e.g. 「…規定並びにこの政令」).
+_SELF_NAME = re.compile(r"(?:この|本)(?:法律|政令|省令|府令|規則|命令|勅令|令)$")
 
 
 def _names_pre_amendment(raw_name: str, title: str) -> bool:
@@ -1034,14 +1126,140 @@ def _enum_carry(text: str, start: int,
                 anchors: list[tuple[int, str, bool]]) -> tuple[str | None, bool]:
     """(outcome, is_suppl) of the citation that a bare 第N条 at `start`
     continues, if only enumeration connectors / parentheticals separate them;
-    (None, False) otherwise. outcome is a law_id, _SELF, or a skip reason."""
-    best = None
-    for anchor in anchors:
-        if anchor[0] <= start and (best is None or anchor[0] > best[0]):
-            best = anchor
-    if best and ENUM_GAP_PAT.match(text[best[0]:start]):
-        return best[1], best[2]
-    return None, False
+    (None, False) otherwise. outcome is a law_id, _SELF, or a skip reason.
+
+    The nearest anchor can sit inside a parenthetical of the enumeration
+    (「法第百二十八条第一項（法第百二十九条第二項において準用する場合を含む。）、
+    第百四十三条第一項」): its gap to `start` fails, so earlier anchors are tried
+    too. A farther anchor passes only if everything after it is connectors and
+    balanced parentheses, i.e. the nearer anchors are all inside those
+    parentheses (v3.4)."""
+    outcome, suppl, _ = _enum_carry_ex(text, start, anchors)
+    return outcome, suppl
+
+
+def _enum_carry_ex(text: str, start: int,
+                   anchors: list[tuple[int, str, bool]]) -> tuple[str | None, bool, bool]:
+    """_enum_carry plus whether nearer anchors were skipped (they sat inside a
+    parenthetical of the enumeration)."""
+    prior = sorted((a for a in anchors if a[0] <= start), key=lambda a: a[0], reverse=True)
+    tried = 0
+    for i, anchor in enumerate(prior):
+        gap = text[anchor[0]:start]
+        if len(gap) > _CARRY_MAX_GAP:
+            break
+        if gap.count("）") > gap.count("（"):
+            # Inside a parenthetical that closes before `start`: its gap can
+            # never match, and it does not use up the look-back (「第六十八条（…
+            # 八つの引用…）、第六十九条」).
+            continue
+        tried += 1
+        if tried > _CARRY_MAX_ANCHORS:
+            break
+        # A leading subitem letter only after 第N号 (「第二号ハ又は」, not 「第三条ハ、」).
+        if ENUM_GAP_PAT.match(gap) and (not gap or gap[0] not in _IROHA
+                                        or text[anchor[0] - 1] == "号"):
+            return anchor[1], anchor[2], i > 0
+    return None, False, False
+
+
+# Bounds for the look-back in _enum_carry (a gap is connectors plus parentheticals):
+# anchors outside closed parentheticals, and characters.
+_CARRY_MAX_ANCHORS = 8
+_CARRY_MAX_GAP = 600
+
+
+def _sentence_start(text: str, pos: int) -> int:
+    """Start of the sentence holding `pos`: after the last 。 outside
+    parentheses and quotes (「…を含む。）」 does not end a sentence)."""
+    depth = 0
+    for i in range(pos - 1, -1, -1):
+        c = text[i]
+        if c in "）」":
+            depth += 1
+        elif c in "（「":
+            depth -= 1
+        elif c == "。" and depth <= 0:
+            return i + 1
+    return 0
+
+
+_PROMULGATION_IN_PAREN = re.compile(rf"年.*第{_NUM}号")
+# 「第五条の規定による改正後の同法」: the amending law's own article.
+_OWN_AMENDING_ARTICLE = re.compile(r"(?:の規定)?による改正")
+_AMENDING_TITLE = re.compile(r"改正する|(?:整備|整理)(?:等)?に関する|廃止する")
+
+
+_TREATY_TAIL = re.compile(r"(?:条約|協定|議定書)$")
+_PAREN_NOTE = re.compile(r"場合を含む|準用|適用|除く|限る")
+
+
+def _after_unparsed_law_name(text: str, start: int, own_title: str = "") -> bool:
+    """True if the article at `start` belongs to a law whose name the extractor
+    did not resolve: right after a parenthetical holding a promulgation number
+    or a definition (「…施行規則（平成十五年…省令第一号）第二十九条」, 「…法律（以下
+    「整理法」という。）第二条」), or after 条約/協定/議定書 (v3.4). Not when the
+    name before the parenthetical is this law's own (「改正後の○○規則（以下「新規則」
+    という。）第九十八条」)."""
+    head = text[:start].rstrip()
+    if _TREATY_TAIL.search(head):
+        return True
+    if not head.endswith("）"):
+        return False
+    depth = 0
+    for i in range(len(head) - 1, -1, -1):
+        if head[i] == "）":
+            depth += 1
+        elif head[i] == "（":
+            depth -= 1
+            if depth == 0:
+                inner = head[i + 1:-1]
+                if _PAREN_NOTE.search(inner):     # 「（…において準用する場合を含む。）」
+                    return False
+                name = head[:i].rstrip()
+                if _SELF_NAME.search(name) or (own_title and name.endswith(own_title)):
+                    return False                  # 「この法律（以下「新法」という。）第六条」
+                return bool(_PROMULGATION_IN_PAREN.search(inner)
+                            or inner.endswith(("という。", "という")))
+    return False
+
+
+def _quote_depths(text: str, s: int, stop: int) -> list[int]:
+    """Depth of 「」 nesting at each position of text[s:stop+1], counted from s."""
+    depths, d = [], 0
+    for i in range(s, stop + 1):
+        depths.append(d)
+        if i < len(text):
+            if text[i] == "「":
+                d += 1
+            elif text[i] == "」":
+                d = max(0, d - 1)
+    return depths
+
+
+def _fallback_law(text: str, start: int,
+                  anchors: list[tuple[int, str, bool]], end: int | None = None) -> str | None:
+    """Law of the nearest resolved external citation earlier in the same
+    sentence, for a bare 第N条 whose article this law does not have (v3.4).
+
+    Inside a 読み替え quotation the bare article belongs to the law whose text
+    is being read differently, so citations inside the quotations are passed
+    over when one outside them exists (「法人税法第七十二条第一項第二号中「…」と
+    あるのは「…租税特別措置法第六十八条の二…並びに第六十九条第一項…」」 →
+    法人税法第六十九条)."""
+    if _after_unparsed_law_name(text, start):
+        return None
+    if end is not None and _OWN_AMENDING_ARTICLE.match(text, end):
+        return None
+    s = _sentence_start(text, start)
+    depth = _quote_depths(text, s, start)
+    cands = [(e, outcome) for e, outcome, _ in anchors
+             if s <= e <= start and outcome not in _OUT_OF_SCOPE
+             and outcome not in (_SELF, _UNRESOLVED_LAW)]
+    if depth[-1] > 0:
+        outside = [c for c in cands if depth[c[0] - s] < depth[-1]]
+        cands = outside or cands
+    return max(cands)[1] if cands else None
 
 
 def _suppl_scope(original_suppl: dict[str, str], law_id: str) -> tuple | None:

@@ -31,8 +31,10 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# extracted_from prefixes that denote a citation of a law named in the text
-_EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryover", "INTERNAL_PAT/division_carry")
+# extracted_from prefixes that denote a citation of a law named in the text (directly, or
+# earlier in the enumeration / division / sentence: carry_fallback, v3.4)
+_EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryover",
+             "INTERNAL_PAT/division_carry", "INTERNAL_PAT/carry_fallback")
 
 
 def _jsonl(path: Path):

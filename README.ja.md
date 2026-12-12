@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語** · [한국어](README.ko.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.5.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.6.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
@@ -101,7 +101,7 @@ v1 の5ツールに加え、v2 では `get_provision`（引用文字列→条文
 ## 品質と制約
 - 本文のない法令は0件、整合性チェック11項目はすべて通過し、同じ入力からは同じ出力になります。
 - 解決率の分母からは、コーパス外を参照する引用（改正前の法令、改正法、改正法附則内の引用）を除いています。件数は `jp_cites_stats.json` に別途記録しています。
-- **精度は暫定値です。** 開発中に無作為抽出したエッジ180件（規則ごとに10〜20件）を原文と照合し、見つかった誤りの型5つを修正しました。サンプルが小さく、ブラインド評価でもないため目安としてください。改正法附則内の引用は約40%しか正しくないため、confidence 0.4 を付けています。詳細は [docs/METHODOLOGY.md](docs/METHODOLOGY.md)。
+- **精度は暫定値です。** 開発中に無作為抽出したエッジ180件（規則ごとに10〜20件）を原文と照合し、見つかった誤りの型5つを修正しました。サンプルが小さく、ブラインド評価でもないため目安としてください。改正法附則内の引用は約40%しか正しくないため、confidence 0.4 を付けています。引用元の法令にない「第N条」を同じ文で最後に引用された法令に結んだエッジ（主に読替え）は confidence 0.7 です。詳細は [docs/METHODOLOGY.md](docs/METHODOLOGY.md)。
 - 対象は現行の国の法令のみです。判例・通達・条例・廃止法令や改正法の本文は含みません。イ・ロ・ハの細目は号に含めています。
 
 ## 関連研究

@@ -207,3 +207,20 @@ def test_enum_gap_pattern():
         assert ENUM_GAP_PAT.match(gap), gap
     for gap in ["の規定により", "」とあるのは「", "に規定する者及び"]:
         assert not ENUM_GAP_PAT.match(gap), gap
+
+
+def test_line_break_between_name_and_locator_is_flagged():
+    """Table columns are joined with a newline; the ingest decides by resolution (v3.4)."""
+    from jlawcite.citation import extract_external
+    refs, _ = extract_external("改正前厚生年金保険法\n第一条")
+    assert refs[0].law_name_raw == "改正前厚生年金保険法" and refs[0].linebreak
+    refs, _ = extract_external("テスト法第三条")
+    assert not refs[0].linebreak
+
+
+def test_pre_1946_branch_number():
+    """「第四十九条ノ三」 is article 49-3; 「第三十三条ノ規定」 and 「第三条の一部」 have none (v3.4)."""
+    from jlawcite.citation import extract_internal
+    assert [r.article_path for r in extract_internal("第四十九条ノ二又ハ第四十九条ノ三ニ規定スル", [])] == ["49-2", "49-3"]
+    assert [r.article_path for r in extract_internal("第三十三条ノ規定ハ", [])] == ["33"]
+    assert [r.article_path for r in extract_internal("第三条の一部を改正する", [])] == ["3"]

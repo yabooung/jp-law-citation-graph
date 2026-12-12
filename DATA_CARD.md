@@ -53,6 +53,7 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `same_as_last` | 同法 / 同令: the latest cited law of that kind |
 | `anaphora_family`, `amended_self` | bare 法/令 in a 施行令/施行規則 → parent act / sibling; 新法 → the law itself |
 | `enum_carryover` | enumeration: `会社法第十条、第十一条` → both in 会社法 |
+| `carry_fallback` | a bare `第N条` the citing law does not have → the law cited last in the same sentence, if it has that article (mostly 読み替え: `同法第三百五十三条中「第三百四十九条第四項」` → 会社法) (**confidence 0.7**) |
 | `INTERNAL_PAT` | same-law `第N条` |
 | `REFERENTIAL/前条`, `…/同項`, `…/前号`, … | relative references |
 | `INTERNAL_PAT/amend_suppl` | `第N条` inside an amending law's 附則 (**low confidence 0.4**) |
