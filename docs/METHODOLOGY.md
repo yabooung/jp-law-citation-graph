@@ -121,13 +121,13 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 The numerators and denominators are in `jp_cites_stats.json`. Excluded from the denominators:
 - 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->31,861<!--/v-->
 - 改正法 references (likewise): <!--v:excl.amending_law-->49,707<!--/v-->
-- citations inside amending-law 附則: <!--v:excl.amend_suppl-->290,623<!--/v-->
+- citations inside amending-law 附則: <!--v:excl.amend_suppl-->289,353<!--/v-->
 - self and modifier tokens (本条, 各号): <!--v:excl.self-->123,706<!--/v-->
 
 | | rate |
 |---|---:|
-| same-law | <!--v:res.internal-->96.8%<!--/v--> |
-| cross-law | <!--v:res.external-->82.0%<!--/v--> |
+| same-law | <!--v:res.internal-->97.1%<!--/v--> |
+| cross-law | <!--v:res.external-->81.7%<!--/v--> |
 | relative | <!--v:res.referential-->90.0%<!--/v--> |
 
 ### Precision (preliminary)

@@ -21,7 +21,7 @@
 | Nodes | count | | Edges | count |
 |---|---:|---|---|---:|
 | Law | <!--v:nodes.laws-->9,003<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,886,094<!--/v--> |
-| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,751<!--/v--> | | CITES | <!--v:cites-->1,416,342<!--/v--> |
+| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,751<!--/v--> | | CITES | <!--v:cites-->1,415,792<!--/v--> |
 | Article | <!--v:nodes.articles-->244,050<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->67,961<!--/v--> |
 | Paragraph | <!--v:nodes.paragraphs-->506,227<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->37,581<!--/v--> |
 | Item | <!--v:nodes.items-->517,924<!--/v--> | | AMENDS | <!--v:amends-->119<!--/v--> |
@@ -38,9 +38,9 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 | File | Rows | Notes |
 |---|---:|---|
 | `laws.csv` | <!--v:laws-->9,003<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
-| `cites_edges.jsonl.gz` | <!--v:ext_edges-->638,214<!--/v--> | citations of a named law (<!--v:ext_cross-->543,161<!--/v--> to another law, <!--v:ext_self-->95,053<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
-| `cites_law_to_law.csv` | <!--v:pairs-->71,032<!--/v--> | distinct src_law → tgt_law pairs with counts |
-| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,522,003<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `cites_edges.jsonl.gz` | <!--v:ext_edges-->638,805<!--/v--> | citations of a named law (<!--v:ext_cross-->543,752<!--/v--> to another law, <!--v:ext_self-->95,053<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
+| `cites_law_to_law.csv` | <!--v:pairs-->71,209<!--/v--> | distinct src_law → tgt_law pairs with counts |
+| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,521,453<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
 | `pending_versions.csv` | <!--v:pending-->1,311<!--/v--> | upcoming amendments (<!--v:pending_laws-->723<!--/v--> laws) |
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
@@ -71,9 +71,9 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
 
   | | resolved / extracted | rate |
   |---|---:|---:|
-  | same-law citations | <!--v:res.internal.k-->300,341<!--/v--> / <!--v:res.internal.n-->310,378<!--/v--> | <!--v:res.internal-->96.8%<!--/v--> |
-  | cross-law citations | <!--v:res.external.k-->689,264<!--/v--> / <!--v:res.external.n-->841,022<!--/v--> | <!--v:res.external-->82.0%<!--/v--> |
-  | relative references | <!--v:res.referential.k-->465,090<!--/v--> / <!--v:res.referential.n-->516,924<!--/v--> | <!--v:res.referential-->90.0%<!--/v--> |
+  | same-law citations | <!--v:res.internal.k-->299,519<!--/v--> / <!--v:res.internal.n-->308,614<!--/v--> | <!--v:res.internal-->97.1%<!--/v--> |
+  | cross-law citations | <!--v:res.external.k-->689,950<!--/v--> / <!--v:res.external.n-->844,056<!--/v--> | <!--v:res.external-->81.7%<!--/v--> |
+  | relative references | <!--v:res.referential.k-->465,002<!--/v--> / <!--v:res.referential.n-->516,924<!--/v--> | <!--v:res.referential-->90.0%<!--/v--> |
 
 - **Precision (preliminary):** see [docs/METHODOLOGY.md](docs/METHODOLOGY.md). About 98% across the
   rules that carry 86% of the edges, from small hand-checked samples that were not blind.

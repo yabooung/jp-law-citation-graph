@@ -2,14 +2,14 @@
   "egov_snapshot": "2026-12-11",
   "as_of": "20261212",
   "laws": 9003,
-  "external_edges": 638214,
-  "external_cross_law_edges": 543161,
+  "external_edges": 638805,
+  "external_cross_law_edges": 543752,
   "external_self_edges": 95053,
-  "law_to_law_pairs": 71032,
-  "article_links": 465714,
+  "law_to_law_pairs": 71209,
+  "article_links": 466231,
   "pre_amendment_edges": 12966,
   "edges_by_rel": {
-    "CITES": 1416342,
+    "CITES": 1415792,
     "DELEGATES_TO": 67961,
     "REFERS_TO_ATTACHMENT": 37581,
     "AMENDS": 119
@@ -17,17 +17,20 @@
   "external_by_via": {
     "defined_abbrev": 247181,
     "canonical": 141248,
-    "enum_carryover": 99650,
+    "enum_carryover": 99740,
     "same_as_last": 62862,
     "promulgation": 56146,
     "prefix_stripped": 17773,
     "anaphora_family": 4989,
-    "carry_fallback": 2804,
     "alias": 2673,
+    "carry_fallback": 2527,
     "amended_self": 1324,
     "suffix": 697,
     "old_name": 579,
-    "division_carry": 288
+    "paren_carry": 464,
+    "division_carry": 288,
+    "rule_title": 172,
+    "law_number": 142
   },
   "pending_versions": 1311,
   "egov_law_versions": 10315,
@@ -43,22 +46,22 @@
   },
   "resolution": {
     "internal": [
-      300341,
-      310378
+      299519,
+      308614
     ],
     "external": [
-      689264,
-      841022
+      689950,
+      844056
     ],
     "referential": [
-      465090,
+      465002,
       516924
     ]
   },
   "resolution_excluded": {
     "pre_amendment": 31861,
     "amending_law": 49707,
-    "amend_suppl": 290623,
+    "amend_suppl": 289353,
     "self": 123706
   },
   "top_cited_laws": [
