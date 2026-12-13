@@ -75,8 +75,10 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
   | cross-law citations | <!--v:res.external.k-->689,950<!--/v--> / <!--v:res.external.n-->844,056<!--/v--> | <!--v:res.external-->81.7%<!--/v--> |
   | relative references | <!--v:res.referential.k-->465,002<!--/v--> / <!--v:res.referential.n-->516,924<!--/v--> | <!--v:res.referential-->90.0%<!--/v--> |
 
-- **Precision (preliminary):** see [docs/METHODOLOGY.md](docs/METHODOLOGY.md). About 98% across the
-  rules that carry 86% of the edges, from small hand-checked samples that were not blind.
+- **Precision (preliminary):** see [docs/METHODOLOGY.md](docs/METHODOLOGY.md). About 99% across the
+  rules that carry 86% of the edges, from small samples the rule authors checked themselves (one
+  judge, not blind, taken after fixes). Not an independent measurement; extraction recall is not
+  measured.
 
 ## Known limitations / biases
 - Current law only; `pending_versions.csv` gives dates and amending laws, not the future text.

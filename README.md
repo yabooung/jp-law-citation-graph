@@ -24,7 +24,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.42M<!--/v--> citation edges · <!--v:delegates-->67,961<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,581<!--/v--> 別表/様式 references |
 | **Law → law network** | <!--v:pairs-->71,209<!--/v--> distinct pairs · <!--v:article_links-->466,231<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.1%<!--/v--> · cross-law <!--v:res.external-->81.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->90.0%<!--/v--> |
-| **Precision** | ≈98% on hand-checked samples of the rules covering 86% of edges (preliminary, see below) |
+| **Precision** | ≈99% on the rule authors' own samples of the rules covering 86% of edges (not independent, see below) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
 | **Updates** | Rebuilt monthly from e-Gov; each snapshot is tagged on Hugging Face (`jlawcite download --list`, `--snapshot YYYY-MM-DD` to pin one) |
@@ -39,7 +39,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | Law → law pairs | 55,651 | **<!--v:pairs-->71,209<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
-| Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; 5 error classes found and fixed |
+| Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; the error classes found were fixed |
 
 v1 wrote one line per citation *mention*, so its 1.21M lines hold 173,844 distinct links; v2 counts
 each (source, target) link once. Full list in [CHANGELOG.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md).
@@ -141,10 +141,12 @@ or hybrid retrievers.
 - **Resolution rates** leave out citations whose target is not in a current-law corpus: pre-amendment
   text (旧法), amending acts (改正法), and citations inside amending-law 附則 blocks. These are counted
   separately in `jp_cites_stats.json`.
-- **Precision is preliminary.** 180 random edges (10–20 per resolution rule) were checked by hand
-  against their source text during development. Five error classes turned up and were fixed. The rules covering 86% of edges now
-  measure ≈98%. Samples are small (10/10 still has a 72% lower bound) and were not blind, so treat it
-  as indicative. Citations inside amending-law 附則 are about 40% right and are flagged with
+- **Precision is preliminary.** 290 random edges (10–30 per resolution rule) were checked against
+  their source text during development by the rule authors (the developer working with an AI
+  assistant). Each error class that turned up was fixed and the rule sampled again. The rules
+  covering 86% of edges now measure ≈99%. This is not an independent measurement: samples are small
+  (10/10 still has a 72% lower bound), one judge, not blind, taken after the fixes, and they hold
+  only edges the resolver made, not citations it missed. Treat it as indicative. Citations inside amending-law 附則 are about 40% right and are flagged with
   confidence 0.4. A bare 第N条 the citing law does not have, linked to the law cited last in the same
   sentence (mostly 読み替え), has confidence 0.7. Citations of pre-amendment text (「旧○○法第N条」) point at the current version and
   carry `version: "pre_amendment"`. Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
