@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Docs: precision caveats.** The precision figures are now described as the rule authors' own
+  check: one judge (the developer working with an AI assistant), not blind, sampled again after each
+  fix, automatic checks that read the same markers as the resolver, and no measure of citations the
+  extractor misses. README, DATA_CARD and the Korean docs still said 180 edges, five error classes
+  and "checked by hand"; they now say 290 edges over 18 rules. The weighted figure for the current
+  table is 98.7% (≈99%, was given as ≈98%); 94% with `amend_suppl`. The Korean remaining-error list
+  dropped the law-number case fixed in v2.7.0.
+
 ## v2.7.0 — 2026-12-12
 
 Resolver fixes for mistakes found while checking the 466 citations of 「削除」 (deleted) provisions

@@ -131,9 +131,20 @@ The numerators and denominators are in `jp_cites_stats.json`. Excluded from the 
 | relative | <!--v:res.referential-->90.0%<!--/v--> |
 
 ### Precision (preliminary)
-Edges were drawn at random per resolution rule and checked against the source text and the target
-provision during development. The check was not blind. Rules with errors were fixed and then
-re-sampled.
+Edges were drawn at random per resolution rule (290 edges over 18 rules) and checked against the
+source text and the target provision during development. Read the figures as the rule authors' own
+check, not an independent measurement:
+- **Who judged.** The people who wrote the rules: the developer working with an AI assistant, which
+  read the e-Gov text for the recent samples. One judge per edge, not blind. A pattern misread when a
+  rule was written can be misread again when its edges are judged.
+- **Fixed, then re-sampled.** A rule whose sample showed errors was fixed and sampled again, so each
+  figure is the sample taken after the last fix. That leans the figures upward.
+- **Automatic checks are not gold.** Scripts used along the way (the parenthetical check in
+  footnote ³, the check of citations to 「削除」 provisions) read the same textual markers as the
+  resolver, so an error both share does not show up.
+- **Precision only.** The samples hold edges the resolver made. Citations it never extracted are not
+  in them: how many it misses has not been measured for v2 (resolution rates above count only the
+  citations it extracted).
 
 | rule | edges | sample correct | precision (95% Wilson) |
 |---|---:|---:|---|
@@ -171,7 +182,8 @@ Public Safety Commission regulations share (警備業の要件に関する規則
 sample mostly checks that list. All 18 edges from the other 13 laws were read: 16 right, 1 wrong
 (労働組合法 「…第七十八条（第八条に規定する場合を除く。）」, where 第八条 is 労働組合法's own), 1 unclear.
 
-Weighted by edge count, the sampled rules (86% of CITES) come to about 98%. With 10–20 edges per
+Weighted by edge count, the sampled rules (86% of CITES) come to about 99% (98.7%; 94% with
+`amend_suppl`). With 10–20 edges per
 rule, one rule's interval is wide: 10/10 still bounds the rate only above 72%. The error classes
 found and fixed were:
 - `同条` taking `前項` as its antecedent
@@ -218,4 +230,5 @@ character-trigram BM25 baseline, with no embeddings.
 - No node for repealed laws, amending acts, treaties, case law, 通達 or local ordinances.
 - Subitems (イ・ロ・ハ) are folded into their item. Tables keep text only.
 - DELEGATES_TO targets the delegated-to law, not an article.
-- Precision figures are preliminary (small, non-blind samples).
+- Precision figures are the rule authors' own check: small, single-judge, non-blind samples taken
+  after fixes. Extraction recall (citations the extractor misses) is not measured for v2.
