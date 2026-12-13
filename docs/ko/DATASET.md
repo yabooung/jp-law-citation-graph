@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 데이터셋 버전 | v3.4 (2026-12-12 해소 수정, 그래프 스키마 v2.0, 검색 DB search-v1). 1–3.2절 수치표는 v3.3 빌드(아래 스냅샷) 기준이고, v3.4에서 바뀐 수치는 §3.5 |
+| 데이터셋 버전 | v3.5 (2026-12-12 해소 수정, 공개 jlawcite v2.7.0, 그래프 스키마 v2.0, 검색 DB search-v1). 1–3.2절 수치표는 v3.3 빌드(아래 스냅샷) 기준이고, v3.4·v3.5에서 바뀐 수치는 §3.5·§3.6 |
 | 원천 스냅샷 | e-Gov 法令 일괄 다운로드 `all_xml.zip`, CSV 타임스탬프 2026-09-27 15:03 JST |
 | 기준일 (`--as-of`) | 2026-09-29 — 이날 시행 중인 버전 |
 | 범위 | 法律 2,078 · 政令 2,334 · 府省令·規則 4,508 · 勅令 69 · 太政官布告·達 9 = **8,998 법령** |
@@ -291,11 +291,4 @@ jlawcite eval                                   # NTA 검색 기준선
 
 ### 인용
 
-```bibtex
-@software{openlaw_jp,
-  title   = {JLaw-CiteGraph: A citation graph and search index for Japanese statute law},
-  version = {3.2},
-  year    = {2026},
-  note    = {e-Gov snapshot 2026-09-27, as-of 2026-09-29; Apache-2.0}
-}
-```
+공개 저장소 README의 [Citation](https://github.com/yabooung/jp-law-citation-graph#citation)(BibTeX)이나 [CITATION.cff](https://github.com/yabooung/jp-law-citation-graph/blob/main/CITATION.cff)를 쓴다. 패키지 버전과 e-Gov 스냅샷 날짜는 그쪽에서 배포·월간 갱신 때 자동으로 맞춰진다.
