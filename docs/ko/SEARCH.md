@@ -106,6 +106,28 @@ jlawcite pending --law 民法
 jlawcite stats
 ```
 
+### 곧 깨질 인용 (`jlawcite pending-breaks`)
+
+검색 DB가 아니라 빌드 결과(`data/parsed`)와 그 빌드에 쓴 e-Gov 원문 묶음을 읽는다. 공포됐지만 아직
+시행되지 않은 개정이 인용 대상 조·항·호를 「削除」로 만들거나(`deleted`, 범위째 삭제 포함) 없애는(`removed`,
+번호 이동 등) 날을 찾아, 지금 그 조문을 가리키는 본칙 인용을 시행 전에 보여 준다.
+
+```bash
+jlawcite pending-breaks --parsed data/parsed --raw data/raw/law_xml --until 20271231
+jlawcite pending-breaks --parsed data/parsed --raw data/raw/law_xml \
+    --out pending_breaks.csv --stats pending_breaks_stats.json      # 공개 데이터 파일 형식
+```
+
+- 대상: 본칙 → 본칙 인용. 前条·同項 같은 상대 참조와 旧法·改正前 인용(`version: pre_amendment`)은 뺀다.
+- 인용하는 법령에도 그 날까지 시행되는 개정판이 있고 그 판에서 인용 문구가 바뀌거나 조문이 없어지면
+  `citing_amended`(같은 개정 묶음에서 고친 것으로 봄)로 표시하고 기본 출력에서 뺀다(`--all`이면 함께 나온다).
+- `open`은 '공개된 자료로는 아직 고쳐지지 않았다'는 뜻이다. 시행일 전에 하위 법령 개정이 공포될 수 있으니 오류
+  목록이 아니라 지켜볼 목록이다.
+- 못 보는 것: 번호는 그대로인데 내용이 바뀌는 경우(第十条を削り、第十一条を第十条とする), 미시행 법률로 통째로
+  폐지되는 법령(e-Gov에 미시행 판이 없다), 附則 인용.
+- `context`: 인용이 읽어바꾸기 따옴표 안(`quote`), 범위 끝(`range`), 제외 괄호 안(`excl`)에만 있으면 그 표시,
+  하나라도 아니면 `plain`.
+
 ---
 
 ## 3. JSON 출력 (`--json`)
@@ -178,6 +200,7 @@ jlawcite eval --gold eval/v2/nta_gold.jsonl --out eval/v2/nta_retrieval_results.
 - **의미 검색이 아니다.** 동의어나 바꿔 쓴 표현(解雇 ↔ 雇止め)은 못 찾는다.
 - **질의는 일본어여야 한다.** 한국어·영어 질의는 번역을 먼저 거쳐야 한다.
 - **1–2자 검색어**는 색인을 쓰지 않아 느리다(수백 ms–수 초). 가능하면 3자 이상 검색어와 함께 쓴다.
-- **현행 버전만 있다.** 개정 예정 본문은 `pending`의 URL·XML 경로로만 제공한다.
+- **현행 버전만 있다.** 개정 예정 본문은 `pending`의 URL·XML 경로로만 제공한다. 개정 예정판이 깨뜨릴 인용은
+  `jlawcite pending-breaks`(원문 묶음 필요)로 따로 본다.
 - **표·그림 본문**: 별표의 표(TableStruct) 셀 텍스트와 그림은 일부만 들어 있다.
 - **인용 엣지 정확도**: `extracted_from`별 신뢰도가 다르다([GRAPH_SCHEMA_V2 §4.5](GRAPH_SCHEMA.md)).

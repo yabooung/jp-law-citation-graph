@@ -10,6 +10,9 @@
     <prog> search|get|refs|law|pending|stats   query the search DB (jlawcite.pipeline.search)
     <prog> eval      [--gold FILE]             NTA retrieval benchmark (jlawcite.pipeline.eval_search)
     <prog> versions  --output FILE             SUPERSEDES chain (jlawcite.pipeline.build_versions)
+    <prog> pending-breaks --parsed DIR --raw DIR [--until YYYYMMDD]
+                                               citations a pending amendment will break
+                                               (jlawcite.pipeline.pending_breaks)
 
 The search DB path defaults to $JLAWCITE_DB, else data/search/jp_search.sqlite, else the
 `download` cache (~/.cache/jlawcite/jp_search.sqlite).
@@ -28,6 +31,7 @@ _MODULES = {
     "export": "export_release",
     "eval": "eval_search",
     "versions": "build_versions",
+    "pending-breaks": "pending_breaks",
 }
 _SEARCH = {"search", "get", "refs", "law", "pending", "stats"}
 

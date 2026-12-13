@@ -42,6 +42,8 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 | `cites_law_to_law.csv` | <!--v:pairs-->71,209<!--/v--> | distinct src_law → tgt_law pairs with counts |
 | `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,521,453<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
 | `pending_versions.csv` | <!--v:pending-->1,311<!--/v--> | upcoming amendments (<!--v:pending_laws-->723<!--/v--> laws) |
+| `pending_breaks.csv` | <!--v:pb.open-->1,077<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-10<!--/v-->) |
+| `pending_breaks_stats.json` | – | counts for `pending_breaks.csv` |
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
 
@@ -82,6 +84,9 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
 
 ## Known limitations / biases
 - Current law only; `pending_versions.csv` gives dates and amending laws, not the future text.
+- `pending_breaks.csv` reads the future text only to see which provisions become 削除 or disappear;
+  a target that keeps its number but changes content is not detected, and a listed citation may
+  still be fixed before the date. Spot-check 20/20, one reader, not blind.
 - Citations to repealed or amending acts, treaties, case law and 通達 have no target.
 - Subitems (イ・ロ・ハ) are folded into their item; tables keep text but not structure.
 - Citation density is highest in tax, finance and company law, and the retrieval benchmark is tax-only.

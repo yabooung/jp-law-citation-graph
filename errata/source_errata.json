@@ -1,0 +1,3552 @@
+{
+ "name": "jlawcite source errata: citations of deleted provisions in Japanese statutes",
+ "version": "2026-12-14",
+ "egov_snapshot": "2026-12-10",
+ "built_with": "jlawcite 2.7.0 (resolver v3.5); first list from 2.6.0",
+ "license": "CC BY 4.0 (source: e-Gov 法令データ)",
+ "disclaimer": "Not legal advice. A listed citation may be intentional (e.g. kept for a transitional case). The authoritative text is e-Gov 法令検索 and the 官報.",
+ "grades": {
+  "confirmed": "Two readings agree; the cited provision is 削除 or absent in the current text; the deleting act is identified and its complete 附則 (not an excerpt) has no clause keeping the provision in force.",
+  "probable": "Read in the XML at least once, but the saving check is incomplete: deleting act unknown, 附則 only an excerpt on e-Gov, or a saving clause exists that may cover it.",
+  "candidate": "Found by the automatic check only; not read by a person. Counted below, not listed.",
+  "excluded": "Read and withdrawn: a resolver error, a temporary gap by design, or not an error. Listed with the reason."
+ },
+ "unreviewed_candidates": {
+  "note": "Automatic candidates (citations in 本則 whose target reads 削除) from the jlawcite 2.6.0 build of the same bundle that nobody has read one by one. Unresolved citations inside a range deletion: 47 found, the 2 that were read are listed above.",
+  "other_law_old_transitional": 61,
+  "inside_quotation_marks": 115,
+  "range_end_or_exclusion_list": 62,
+  "unresolved_inside_range_deletion": 45,
+  "supplementary_provisions": 4735
+ },
+ "entries": [
+  {
+   "id": "SE-001",
+   "grade": "confirmed",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 7 (8 paragraphs) adapts the wording of Article 3, which was deleted in 2022.",
+   "quote": "…第三条及び前条第一項の規定の適用については、第三条中「事業所管大臣が所管する事業」とあるのは…",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2022-04-01",
+    "by": "令和四年経済産業省・環境省令第三号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "no_saving_clause",
+    "suppl_amend_law_num": "令和四年三月三一日経済産業省・環境省令第三号",
+    "suppl_complete": true,
+    "note": "The act's 附則 is one sentence (effective date only)."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    },
+    {
+     "pass": 2,
+     "date": "2026-12-14",
+     "what": "re-read both provisions in the e-Gov XML, re-derived the deleting act from the revision history, read that act's 附則 as carried in the cited law's XML"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第1項",
+     "citing_node": "418M60001400004_a7_p1",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第2項",
+     "citing_node": "418M60001400004_a7_p2",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第3項",
+     "citing_node": "418M60001400004_a7_p3",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第4項",
+     "citing_node": "418M60001400004_a7_p4",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第5項",
+     "citing_node": "418M60001400004_a7_p5",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第6項",
+     "citing_node": "418M60001400004_a7_p6",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第7項",
+     "citing_node": "418M60001400004_a7_p7",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    },
+    {
+     "citing_law_id": "418M60001400004",
+     "citing_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "citing_provision": "第7条第8項",
+     "citing_node": "418M60001400004_a7_p8",
+     "citation": "第三条",
+     "target_law_id": "418M60001400004",
+     "target_law": "温室効果ガス算定排出量等の集計の方法等を定める省令",
+     "target_provision": "第3条",
+     "target_node": "418M60001400004_a3"
+    }
+   ],
+   "note": "Before deletion Article 3 was (報告事項の通知の方法). Each paragraph mentions 第三条 twice; one row per paragraph."
+  },
+  {
+   "id": "SE-002",
+   "grade": "confirmed",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 6-3(5) applies Article 6(2)-(3) mutatis mutandis; Article 6 was deleted in 2018.",
+   "quote": "第六条第二項及び第三項の規定は、第一項の変更確認申請書の提出について準用する。",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2018-07-09",
+    "by": "平成三十年経済産業省令第三十九号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "no_saving_clause",
+    "suppl_amend_law_num": "平成三〇年七月六日経済産業省令第三九号",
+    "suppl_complete": true,
+    "note": "The act's 附則 is one sentence (effective date only)."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    },
+    {
+     "pass": 2,
+     "date": "2026-12-14",
+     "what": "re-read both provisions in the e-Gov XML, re-derived the deleting act from the revision history, read that act's 附則 as carried in the cited law's XML"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "426M60000400001",
+     "citing_law": "経済産業省関係産業競争力強化法施行規則",
+     "citing_provision": "第6条の3第5項",
+     "citing_node": "426M60000400001_a6-3_p5",
+     "citation": "第六条第二項",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    }
+   ],
+   "note": "Before deletion Article 6 was (先端設備等の定義). SE-003 cites the same deleted article from another ordinance."
+  },
+  {
+   "id": "SE-003",
+   "grade": "confirmed",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Eight provisions of the 租税特別措置法施行規則 cite 経済産業省関係産業競争力強化法施行規則 Article 6(2)(ii), deleted in 2018.",
+   "quote": "同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号に規定する特定生産性向上設備等投資計画の実施期間とする。",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2018-07-09",
+    "by": "平成三十年経済産業省令第三十九号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "no_saving_clause",
+    "suppl_amend_law_num": "平成三〇年七月六日経済産業省令第三九号",
+    "suppl_complete": true,
+    "note": "The act's 附則 is one sentence (effective date only)."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    },
+    {
+     "pass": 2,
+     "date": "2026-12-14",
+     "what": "re-read both provisions in the e-Gov XML, re-derived the deleting act from the revision history, read that act's 附則 as carried in the cited law's XML"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第5条の9第1項",
+     "citing_node": "332M50000040015_a5-9_p1",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第5条の11第2項",
+     "citing_node": "332M50000040015_a5-11_p2",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第5条の12の2第1項",
+     "citing_node": "332M50000040015_a5-12-2_p1",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第5条の12の3第2項",
+     "citing_node": "332M50000040015_a5-12-3_p2",
+     "citation": "規定する財務省令で定めるものは、経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第20条の6の2第1項",
+     "citing_node": "332M50000040015_a20-6-2_p1",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第20条の9第5項",
+     "citing_node": "332M50000040015_a20-9_p5",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第20条の10の2第1項",
+     "citing_node": "332M50000040015_a20-10-2_p1",
+     "citation": "省令で定める期間は、同項に規定する確認に係る経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    },
+    {
+     "citing_law_id": "332M50000040015",
+     "citing_law": "租税特別措置法施行規則",
+     "citing_provision": "第20条の10の3第2項",
+     "citing_node": "332M50000040015_a20-10-3_p2",
+     "citation": "規定する財務省令で定めるものは、経済産業省関係産業競争力強化法施行規則第六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第6条",
+     "target_node": "426M60000400001_a6"
+    }
+   ],
+   "note": "The citing ordinance has been amended since (current revision 2026-12-03) and still has all eight. Not examined: whether these provisions still match the 租税特別措置法 articles they implement (法第十条の四 etc. now deal with other incentives) or survive only for old cases; either way the cited text no longer exists and nothing keeps it in force."
+  },
+  {
+   "id": "SE-004",
+   "grade": "confirmed",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Item 5 of the main provision cites 行政不服審査法施行規則 Article 2(1)(ii), deleted in 2019.",
+   "quote": "行政不服審査法施行規則（平成二十八年総務省令第五号）第二条第一項第二号（同条第二項の規定に基づき同号に定める方法による場合を含む。）",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2019-12-16",
+    "by": "令和元年総務省令第六十四号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "no_saving_clause",
+    "suppl_amend_law_num": "令和元年一二月一三日総務省令第六四号",
+    "suppl_complete": true,
+    "note": "The act's 附則 is one sentence (effective date only)."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    },
+    {
+     "pass": 2,
+     "date": "2026-12-14",
+     "what": "re-read both provisions in the e-Gov XML, re-derived the deleting act from the revision history, read that act's 附則 as carried in the cited law's XML"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "413M60000040010",
+     "citing_law": "行政機関の保有する情報の公開に関する法律等に基づく手数料の納付手続の特例に関する省令",
+     "citing_provision": "第0条第1項第5号",
+     "citing_node": "413M60000040010_a0_p1_i5",
+     "citation": "行政不服審査法施行規則（平成二十八年総務省令第五号）第二条第一項第二号",
+     "target_law_id": "428M60000008005",
+     "target_law": "行政不服審査法施行規則",
+     "target_provision": "第2条第1項",
+     "target_node": "428M60000008005_a2_p1"
+    }
+   ],
+   "note": "Before deletion Article 2 was (手数料の納付). The citing ordinance has no numbered articles (shown as 第0条). It was amended again in 2023 and kept the citation."
+  },
+  {
+   "id": "SE-005",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "The definition in Article 22(3) extends to Articles 41(2) and 66(2)(ii); both are deleted.",
+   "quote": "公認会計士（…第十六条の二第五項に規定する外国公認会計士を含む。第四十一条第二項及び第六十六条第二項第二号において同じ。）",
+   "target_text": "第三十七条から第五十六条まで　削除 / 第六十六条　削除",
+   "deleted": {
+    "date": "2024-09-02",
+    "by": "令和六年経済産業省令第五十五号",
+    "source": "e-Gov API v2 revision history",
+    "note": "Article 66 only. Article 41 was already inside a deleted range in the 2018-09-25 revision; that deleting act was not identified."
+   },
+   "saving_check": {
+    "result": "saving_clause_found",
+    "suppl_amend_law_num": "令和六年九月二日経済産業省令第五五号",
+    "suppl_complete": true,
+    "note": "附則第二条 keeps the old rules for reports on 特定新事業開拓投資事業計画 (なお従前の例による). Whether it covers Article 66 was not checked; the Article 41 part has no identified deleting act."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "426M60000400001",
+     "citing_law": "経済産業省関係産業競争力強化法施行規則",
+     "citing_provision": "第22条第3項",
+     "citing_node": "426M60000400001_a22_p3",
+     "citation": "第四十一条第二項",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第41条第2項",
+     "target_node": "426M60000400001_a41_p2"
+    },
+    {
+     "citing_law_id": "426M60000400001",
+     "citing_law": "経済産業省関係産業競争力強化法施行規則",
+     "citing_provision": "第22条第3項",
+     "citing_node": "426M60000400001_a22_p3",
+     "citation": "第六十六条第二項第二号",
+     "target_law_id": "426M60000400001",
+     "target_law": "経済産業省関係産業競争力強化法施行規則",
+     "target_provision": "第66条",
+     "target_node": "426M60000400001_a66"
+    }
+   ],
+   "note": "The Article 41 citation is not a resolved edge (it points inside a range deletion)."
+  },
+  {
+   "id": "SE-006",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 64(2) cites Article 54, deleted.",
+   "quote": "…第五十四条及び第六十条の八の規定により読み替えて準用する第二十条…",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "335M50000100012",
+     "citing_law": "国民年金法施行規則",
+     "citing_provision": "第64条第2項",
+     "citing_node": "335M50000100012_a64_p2",
+     "citation": "第五十四条",
+     "target_law_id": "335M50000100012",
+     "target_law": "国民年金法施行規則",
+     "target_provision": "第54条",
+     "target_node": "335M50000100012_a54"
+    }
+   ]
+  },
+  {
+   "id": "SE-007",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 5 lists Article 15 in a definition's scope; Article 15 is deleted.",
+   "quote": "（…以下この条、次条から第八条まで、第十二条、第十四条、第十五条及び第二十三条において同じ。）",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "338AC0000000081",
+     "citing_law": "共同溝の整備等に関する特別措置法",
+     "citing_provision": "第5条第1項",
+     "citing_node": "338AC0000000081_a5_p1",
+     "citation": "第十五条",
+     "target_law_id": "338AC0000000081",
+     "target_law": "共同溝の整備等に関する特別措置法",
+     "target_provision": "第15条",
+     "target_node": "338AC0000000081_a15"
+    }
+   ]
+  },
+  {
+   "id": "SE-008",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 19 defines a short name for use in Article 25, which is deleted.",
+   "quote": "第十七条各号に掲げる業務に関する基金（第二十五条において「基金」という。）を設け",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2011-07-14)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "404AC0000000062",
+     "citing_law": "産業廃棄物の処理に係る特定施設の整備の促進に関する法律",
+     "citing_provision": "第19条第1項",
+     "citing_node": "404AC0000000062_a19_p1",
+     "citation": "第二十五条",
+     "target_law_id": "404AC0000000062",
+     "target_law": "産業廃棄物の処理に係る特定施設の整備の促進に関する法律",
+     "target_provision": "第25条",
+     "target_node": "404AC0000000062_a25"
+    }
+   ]
+  },
+  {
+   "id": "SE-009",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Article 134 sets the start date of Articles 128 and 129; Article 129 is deleted.",
+   "quote": "第百二十八条及び第百二十九条の規定は、平成二十三年三月十一日から適用する。",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423AC0000000040",
+     "citing_law": "東日本大震災に対処するための特別の財政援助及び助成に関する法律",
+     "citing_provision": "第134条第1項",
+     "citing_node": "423AC0000000040_a134_p1",
+     "citation": "第百二十九条",
+     "target_law_id": "423AC0000000040",
+     "target_law": "東日本大震災に対処するための特別の財政援助及び助成に関する法律",
+     "target_provision": "第129条",
+     "target_node": "423AC0000000040_a129"
+    }
+   ],
+   "note": "Only sets a start date; no practical harm."
+  },
+  {
+   "id": "SE-010",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Articles 179 and 181 cite Article 70(7), inside the deleted range 70-78.",
+   "quote": "承継計画において定めるところに従って行う第三十八条第三項、第七十条第七項、第七十九条第七項…",
+   "target_text": "第七十条から第七十八条まで　削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01; then 「第七十条　削除」)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "417AC0000000097",
+     "citing_law": "郵政民営化法",
+     "citing_provision": "第179条第1項",
+     "citing_node": "417AC0000000097_a179_p1",
+     "citation": "第七十条第七項",
+     "target_law_id": "417AC0000000097",
+     "target_law": "郵政民営化法",
+     "target_provision": "第70条",
+     "target_node": "417AC0000000097_a70"
+    },
+    {
+     "citing_law_id": "417AC0000000097",
+     "citing_law": "郵政民営化法",
+     "citing_provision": "第181条第1項",
+     "citing_node": "417AC0000000097_a181_p1",
+     "citation": "第七十条第七項",
+     "target_law_id": "417AC0000000097",
+     "target_law": "郵政民営化法",
+     "target_provision": "第70条",
+     "target_node": "417AC0000000097_a70"
+    }
+   ],
+   "note": "Tax rules for the succession of the public corporation; transitional in character."
+  },
+  {
+   "id": "SE-011",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 47(2) lists 物品管理法 Articles 14 and 34, both deleted.",
+   "quote": "…法第十三条、法第十四条、法第二十条、…、法第三十四条及び法第三十九条の規定を",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2007-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "331CO0000000339",
+     "citing_law": "物品管理法施行令",
+     "citing_provision": "第47条第2項",
+     "citing_node": "331CO0000000339_a47_p2",
+     "citation": "法第十四条",
+     "target_law_id": "331AC0000000113",
+     "target_law": "物品管理法",
+     "target_provision": "第14条",
+     "target_node": "331AC0000000113_a14"
+    },
+    {
+     "citing_law_id": "331CO0000000339",
+     "citing_law": "物品管理法施行令",
+     "citing_provision": "第47条第2項",
+     "citing_node": "331CO0000000339_a47_p2",
+     "citation": "法第三十四条",
+     "target_law_id": "331AC0000000113",
+     "target_law": "物品管理法",
+     "target_provision": "第34条",
+     "target_node": "331AC0000000113_a34"
+    }
+   ],
+   "note": "法第三十四条 also appears in the lists of items 5 and 6 of the same paragraph."
+  },
+  {
+   "id": "SE-012",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 29(1) cites 地方公務員法 Article 54, deleted.",
+   "quote": "地方公務員法第五十三条及び第五十四条並びに…附則第二条の規定の適用については",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2016-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "324AC0000000001",
+     "citing_law": "教育公務員特例法",
+     "citing_provision": "第29条第1項",
+     "citing_node": "324AC0000000001_a29_p1",
+     "citation": "第五十四条",
+     "target_law_id": "325AC0000000261",
+     "target_law": "地方公務員法",
+     "target_provision": "第54条",
+     "target_node": "325AC0000000261_a54"
+    }
+   ]
+  },
+  {
+   "id": "SE-013",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 7(2) applies 政府所有有価証券取扱規程 Article 9, deleted.",
+   "quote": "政府所有有価証券取扱規程第六条、第九条及び第十条の規定は、振替国債の取扱手続について準用する。",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2005-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "414M60000040069",
+     "citing_law": "供託振替国債取扱規程",
+     "citing_provision": "第7条第2項",
+     "citing_node": "414M60000040069_a7_p2",
+     "citation": "第九条",
+     "target_law_id": "211M10000040007",
+     "target_law": "政府所有有価証券取扱規程",
+     "target_provision": "第9条",
+     "target_node": "211M10000040007_a9"
+    }
+   ]
+  },
+  {
+   "id": "SE-014",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 34(3)(v) cites 租税特別措置法 Article 24, deleted.",
+   "quote": "…租税特別措置法（昭和三十二年法律第二十六号）第二十四条又は租税特別措置法の一部を改正する法律（昭和四十七年法律第十四号）附則第八条の規定…",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01)."
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "339CO0000000224",
+     "citing_law": "母子及び父子並びに寡婦福祉法施行令",
+     "citing_provision": "第34条第3項第5号",
+     "citing_node": "339CO0000000224_a34_p3_i5",
+     "citation": "その所得が生じた年分の所得税につき、租税特別措置法（昭和三十二年法律第二十六号）第二十四条",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第24条",
+     "target_node": "332AC0000000026_a24"
+    }
+   ],
+   "note": "Refers to income that received an old incentive and may be deliberate; no saving clause was found, but the deleting act is unknown."
+  },
+  {
+   "id": "SE-015",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 13(3)-(5) cite 租税特別措置法 Article 41-3-2, deleted on 2026-04-01.",
+   "quote": "…租税特別措置法第四十一条、第四十一条の二又は第四十一条の三の二の規定に準じて計算した金額",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2026-04-01",
+    "by": "令和八年法律第十二号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "suppl_excerpt_only",
+    "suppl_amend_law_num": null,
+    "suppl_complete": false,
+    "note": "e-Gov carries only an excerpt (抄) of the act's 附則; a transitional clause for existing loans may keep the old article. Needs a check against the act in 官報."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第2項",
+     "citing_node": "423AC0000000029_a13_p2",
+     "citation": "租税特別措置法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第3項",
+     "citing_node": "423AC0000000029_a13_p3",
+     "citation": "第四十一条の三の二",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第3項第1号",
+     "citing_node": "423AC0000000029_a13_p3_i1",
+     "citation": "第四十一条の三の二",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第3項第2号",
+     "citing_node": "423AC0000000029_a13_p3_i2",
+     "citation": "第四十一条の三の二",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第4項",
+     "citing_node": "423AC0000000029_a13_p4",
+     "citation": "第四十一条の三の二",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第4項第1号",
+     "citing_node": "423AC0000000029_a13_p4_i1",
+     "citation": "対象住宅借入金等又は租税特別措置法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第4項第2号",
+     "citing_node": "423AC0000000029_a13_p4_i2",
+     "citation": "第四十一条の三の二",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "423AC0000000029",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第13条第5項第2号",
+     "citing_node": "423AC0000000029_a13_p5_i2",
+     "citation": "その者が租税特別措置法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    }
+   ],
+   "note": "The same amending act also amended this special-measures law and left the citation; still there in the 2027-04-01 revision. The text has 12 mentions; one row per citing provision."
+  },
+  {
+   "id": "SE-016",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "The cabinet order and ministerial ordinance under the same special-measures law cite 租税特別措置法施行令 Article 26-4, deleted on 2026-04-01.",
+   "quote": "新規増改築等借入金等…の金額に係る租税特別措置法施行令第二十六条の四第二十三項の規定の適用については",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2026-04-01",
+    "by": "令和八年政令第九十八号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "suppl_excerpt_only",
+    "suppl_amend_law_num": null,
+    "suppl_complete": false,
+    "note": "Same situation as SE-015."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423CO0000000112",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第15条第3項",
+     "citing_node": "423CO0000000112_a15_p3",
+     "citation": "金額に係る租税特別措置法施行令第二十六条の四第二十三項",
+     "target_law_id": "332CO0000000043",
+     "target_law": "租税特別措置法施行令",
+     "target_provision": "第26条の4",
+     "target_node": "332CO0000000043_a26-4"
+    },
+    {
+     "citing_law_id": "423CO0000000112",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第15条第4項",
+     "citing_node": "423CO0000000112_a15_p4",
+     "citation": "適用を受ける居住者又は個人に係る租税特別措置法施行令第二十六条の四第二十四項",
+     "target_law_id": "332CO0000000043",
+     "target_law": "租税特別措置法施行令",
+     "target_provision": "第26条の4",
+     "target_node": "332CO0000000043_a26-4"
+    },
+    {
+     "citing_law_id": "423M60000040020",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行規則",
+     "citing_provision": "第5条第4項",
+     "citing_node": "423M60000040020_a5_p4",
+     "citation": "読み替えられた租税特別措置法施行令第二十六条の四第二十三項",
+     "target_law_id": "332CO0000000043",
+     "target_law": "租税特別措置法施行令",
+     "target_provision": "第26条の4",
+     "target_node": "332CO0000000043_a26-4"
+    }
+   ]
+  },
+  {
+   "id": "SE-017",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 10(8) cites 租税特別措置法施行令 Article 5-6-2, deleted in 2021.",
+   "quote": "同令第五条の三第二項、…、第五条の六の二第六項、…中「規定並びに」…",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2021-04-01",
+    "by": "令和三年政令第百十九号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "suppl_excerpt_only",
+    "suppl_amend_law_num": "令和三年三月三一日政令第一一九号",
+    "suppl_complete": false,
+    "note": "The cited order's XML carries this act's 附則 marked Extract (抄), so a saving clause cannot be ruled out from e-Gov."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423CO0000000112",
+     "citing_law": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第10条第8項",
+     "citing_node": "423CO0000000112_a10_p8",
+     "citation": "第五条の六の二第六項",
+     "target_law_id": "332CO0000000043",
+     "target_law": "租税特別措置法施行令",
+     "target_provision": "第5条の6の2",
+     "target_node": "332CO0000000043_a5-6-2"
+    }
+   ],
+   "note": "Before deletion Article 5-6-2 was (特定中小事業者が経営改善設備を取得した場合の特別償却又は所得税額の特別控除). The citing order was last amended in 2026."
+  },
+  {
+   "id": "SE-018",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 5 defines the area for 東日本大震災復興特別区域法 Article 37(1), inside the range 37-42 deleted on 2026-04-01.",
+   "quote": "法第三十七条第一項の政令で定める区域は、次に掲げる区域とする。",
+   "target_text": "第三十七条から第四十二条まで　削除",
+   "deleted": {
+    "date": "2026-04-01",
+    "by": "令和八年法律第十二号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "saving_clause_found",
+    "suppl_amend_law_num": null,
+    "suppl_complete": false,
+    "note": "附則第九十七条 keeps old Article 37(2)-(5) and Article 43 for businesses already designated. Whether this area provision is still needed was not checked."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423CO0000000409",
+     "citing_law": "東日本大震災復興特別区域法施行令",
+     "citing_provision": "第5条第1項",
+     "citing_node": "423CO0000000409_a5_p1",
+     "citation": "法第三十七条第一項",
+     "target_law_id": "423AC0000000122",
+     "target_law": "東日本大震災復興特別区域法",
+     "target_provision": "第37条第1項",
+     "target_node": "423AC0000000122_a37_p1"
+    }
+   ]
+  },
+  {
+   "id": "SE-019",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "A special-measures law (Article 16(3)) and its cabinet order (Article 14-2) cite 租税特別措置法 Article 41-3-2, deleted on 2026-04-01.",
+   "quote": "同法第四十一条の三の二第一項若しくは第四項に規定する住宅の増改築等…",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2026-04-01",
+    "by": "令和八年法律第十二号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "suppl_excerpt_only",
+    "suppl_amend_law_num": null,
+    "suppl_complete": false,
+    "note": "Same situation as SE-015."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407AC0000000011",
+     "citing_law": "阪神・淡路大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第16条第3項",
+     "citing_node": "407AC0000000011_a16_p3",
+     "citation": "同法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    },
+    {
+     "citing_law_id": "407CO0000000029",
+     "citing_law": "阪神・淡路大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第14条の2第1項",
+     "citing_node": "407CO0000000029_a14-2_p1",
+     "citation": "同法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    },
+    {
+     "citing_law_id": "407CO0000000029",
+     "citing_law": "阪神・淡路大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第14条の2第1項第3号",
+     "citing_node": "407CO0000000029_a14-2_p1_i3",
+     "citation": "当該増改築等住宅借入金等の金額のすべてが租税特別措置法第四十一条の三の二第四項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2",
+     "target_node": "332AC0000000026_a41-3-2"
+    },
+    {
+     "citing_law_id": "407CO0000000029",
+     "citing_law": "阪神・淡路大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第14条の2第1項第3号",
+     "citing_node": "407CO0000000029_a14-2_p1_i3",
+     "citation": "当該増改築等住宅借入金等の金額の合計額につき租税特別措置法第四十一条の三の二第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第41条の3の2第1項",
+     "target_node": "332AC0000000026_a41-3-2_p1"
+    }
+   ],
+   "note": "Neither the law (2020 revision) nor the order (2011 revision) has been amended since."
+  },
+  {
+   "id": "SE-020",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Article 13(21) cites 租税特別措置法 Article 37-7(1), deleted in 2018.",
+   "quote": "同法第三十七条の七第一項中「政令で定める交換」とあるのは「震災特例法第十四条第七項の規定の適用を受ける交換…",
+   "target_text": "削除",
+   "deleted": {
+    "date": "2018-04-01",
+    "by": "平成三十年法律第七号",
+    "source": "e-Gov API v2 revision history"
+   },
+   "saving_check": {
+    "result": "suppl_excerpt_only",
+    "suppl_amend_law_num": "平成三〇年三月三一日法律第七号",
+    "suppl_complete": false,
+    "note": "The cited law's XML carries this act's 附則 marked Extract (抄)."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407CO0000000029",
+     "citing_law": "阪神・淡路大震災の被災者等に係る国税関係法律の臨時特例に関する法律施行令",
+     "citing_provision": "第13条第21項",
+     "citing_node": "407CO0000000029_a13_p21",
+     "citation": "同法第三十七条の七第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第37条の7第1項",
+     "target_node": "332AC0000000026_a37-7_p1"
+    }
+   ]
+  },
+  {
+   "id": "SE-021",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "商法施行法 Articles 90 and 135 cite its own Article 33.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "132AC0000000049",
+     "citing_law": "商法施行法",
+     "citing_provision": "第90条第1項",
+     "citing_node": "132AC0000000049_a90_p1",
+     "citation": "第三十三条",
+     "target_law_id": "132AC0000000049",
+     "target_law": "商法施行法",
+     "target_provision": "第33条",
+     "target_node": "132AC0000000049_a33"
+    },
+    {
+     "citing_law_id": "132AC0000000049",
+     "citing_law": "商法施行法",
+     "citing_provision": "第135条第1項",
+     "citing_node": "132AC0000000049_a135_p1",
+     "citation": "第三十三条",
+     "target_law_id": "132AC0000000049",
+     "target_law": "商法施行法",
+     "target_provision": "第33条",
+     "target_node": "132AC0000000049_a33"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-022",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "金融機関経理応急措置法 Article 34(i),(iv) cite its own Articles 3 and 20.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "321AC0000000006",
+     "citing_law": "金融機関経理応急措置法",
+     "citing_provision": "第34条第1項第1号",
+     "citing_node": "321AC0000000006_a34_p1_i1",
+     "citation": "第三条",
+     "target_law_id": "321AC0000000006",
+     "target_law": "金融機関経理応急措置法",
+     "target_provision": "第3条",
+     "target_node": "321AC0000000006_a3"
+    },
+    {
+     "citing_law_id": "321AC0000000006",
+     "citing_law": "金融機関経理応急措置法",
+     "citing_provision": "第34条第1項第4号",
+     "citing_node": "321AC0000000006_a34_p1_i4",
+     "citation": "第二十条",
+     "target_law_id": "321AC0000000006",
+     "target_law": "金融機関経理応急措置法",
+     "target_provision": "第20条",
+     "target_node": "321AC0000000006_a20"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-023",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "旧軍関係債権の処理に関する法律 Article 5 cites its own Article 7.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "324AC0000000257",
+     "citing_law": "旧軍関係債権の処理に関する法律",
+     "citing_provision": "第5条第1項",
+     "citing_node": "324AC0000000257_a5_p1",
+     "citation": "第七条",
+     "target_law_id": "324AC0000000257",
+     "target_law": "旧軍関係債権の処理に関する法律",
+     "target_provision": "第7条",
+     "target_node": "324AC0000000257_a7"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-024",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "連合国財産である株式の回復に関する政令 Article 29 cites its own Article 25.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "324CO0000000310",
+     "citing_law": "連合国財産である株式の回復に関する政令",
+     "citing_provision": "第29条第1項",
+     "citing_node": "324CO0000000310_a29_p1",
+     "citation": "第二十五条",
+     "target_law_id": "324CO0000000310",
+     "target_law": "連合国財産である株式の回復に関する政令",
+     "target_provision": "第25条",
+     "target_node": "324CO0000000310_a25"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-025",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "有線電気通信法及び公衆電気通信法施行法 Article 24 cites its own Article 16.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "328AC0000000098",
+     "citing_law": "有線電気通信法及び公衆電気通信法施行法",
+     "citing_provision": "第24条第1項",
+     "citing_node": "328AC0000000098_a24_p1",
+     "citation": "第十六条",
+     "target_law_id": "328AC0000000098",
+     "target_law": "有線電気通信法及び公衆電気通信法施行法",
+     "target_provision": "第16条",
+     "target_node": "328AC0000000098_a16"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-026",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "資産再評価法 Article 101(1) names Article 112, inside the deleted range 111-113.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "325AC0000000110",
+     "citing_law": "資産再評価法",
+     "citing_provision": "第101条第1項",
+     "citing_node": "325AC0000000110_a101_p1",
+     "citation": "第百十二条",
+     "target_law_id": "325AC0000000110",
+     "target_law": "資産再評価法",
+     "target_provision": "第112条",
+     "target_node": "325AC0000000110_a112"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-027",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "A 沖縄 reversion order (厚生省関係) Article 72(3) cites its own Article 42.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "347CO0000000108",
+     "citing_law": "沖縄の復帰に伴う厚生省関係法令の適用の特別措置等に関する政令",
+     "citing_provision": "第72条第3項",
+     "citing_node": "347CO0000000108_a72_p3",
+     "citation": "第四十二条第一項",
+     "target_law_id": "347CO0000000108",
+     "target_law": "沖縄の復帰に伴う厚生省関係法令の適用の特別措置等に関する政令",
+     "target_provision": "第42条第1項",
+     "target_node": "347CO0000000108_a42_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-028",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "same_law",
+   "low_value": true,
+   "summary": "A 沖縄 reversion order (国税関係) Article 123(3) cites its own Article 86.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "347CO0000000151",
+     "citing_law": "沖縄の復帰に伴う国税関係法令の適用の特別措置等に関する政令",
+     "citing_provision": "第123条第3項",
+     "citing_node": "347CO0000000151_a123_p3",
+     "citation": "第八十六条",
+     "target_law_id": "347CO0000000151",
+     "target_law": "沖縄の復帰に伴う国税関係法令の適用の特別措置等に関する政令",
+     "target_provision": "第86条",
+     "target_node": "347CO0000000151_a86"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-029",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "陸上交通事業調整法施行規則 Article 21 cites 道路運送法 Article 39.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "313M10000808001",
+     "citing_law": "陸上交通事業調整法施行規則",
+     "citing_provision": "第21条第1項",
+     "citing_node": "313M10000808001_a21_p1",
+     "citation": "第三十九条",
+     "target_law_id": "326AC0000000183",
+     "target_law": "道路運送法",
+     "target_provision": "第39条",
+     "target_node": "326AC0000000183_a39"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-030",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "企業再建整備法施行規則 Article 2 cites 物価統制令 Article 19.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "321M30000F50001",
+     "citing_law": "企業再建整備法施行規則",
+     "citing_provision": "第2条第1項第2号",
+     "citing_node": "321M30000F50001_a2_p1_i2",
+     "citation": "但し、物価統制令第十九条",
+     "target_law_id": "321IO0000000118",
+     "target_law": "物価統制令",
+     "target_provision": "第19条",
+     "target_node": "321IO0000000118_a19"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-031",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "資産再評価法 Article 17(4) cites 企業合理化促進法 Article 4.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "325AC0000000110",
+     "citing_law": "資産再評価法",
+     "citing_provision": "第17条第4項",
+     "citing_node": "325AC0000000110_a17_p4",
+     "citation": "企業合理化促進法（昭和二十七年法律第五号）第四条",
+     "target_law_id": "327AC1000000005",
+     "target_law": "企業合理化促進法",
+     "target_provision": "第4条",
+     "target_node": "327AC1000000005_a4"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-032",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "ドイツ財産管理令 Article 16(2)-(3) cite 民法 Article 38 (range 38-84 deleted).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "325CO0000000252",
+     "citing_law": "ドイツ財産管理令",
+     "citing_provision": "第16条第2項",
+     "citing_node": "325CO0000000252_a16_p2",
+     "citation": "この場合において定款の変更については、民法第三十八条第一項",
+     "target_law_id": "129AC0000000089",
+     "target_law": "民法",
+     "target_provision": "第38条第1項",
+     "target_node": "129AC0000000089_a38_p1"
+    },
+    {
+     "citing_law_id": "325CO0000000252",
+     "citing_law": "ドイツ財産管理令",
+     "citing_provision": "第16条第3項",
+     "citing_node": "325CO0000000252_a16_p3",
+     "citation": "民法第三十八条第二項",
+     "target_law_id": "129AC0000000089",
+     "target_law": "民法",
+     "target_provision": "第38条",
+     "target_node": "129AC0000000089_a38"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-033",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A 1993 disaster designation order, Article 3, cites 激甚法 Article 15 and its order's Article 28.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "405CO0000000280",
+     "citing_law": "平成五年の北海道南西沖地震についての激甚災害の指定及びこれに対し適用すべき措置の指定に関する政令",
+     "citing_provision": "第3条第1項",
+     "citing_node": "405CO0000000280_a3_p1",
+     "citation": "第十五条第一項",
+     "target_law_id": "337AC0000000150",
+     "target_law": "激甚災害に対処するための特別の財政援助等に関する法律",
+     "target_provision": "第15条第1項",
+     "target_node": "337AC0000000150_a15_p1"
+    },
+    {
+     "citing_law_id": "405CO0000000280",
+     "citing_law": "平成五年の北海道南西沖地震についての激甚災害の指定及びこれに対し適用すべき措置の指定に関する政令",
+     "citing_provision": "第3条第1項",
+     "citing_node": "405CO0000000280_a3_p1",
+     "citation": "同令第二十八条",
+     "target_law_id": "337CO0000000403",
+     "target_law": "激甚災害に対処するための特別の財政援助等に関する法律施行令",
+     "target_provision": "第28条",
+     "target_node": "337CO0000000403_a28"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-034",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "Two disaster designation orders (1994, 1995), Article 2, cite 激甚法 Article 15.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407CO0000000014",
+     "citing_law": "平成六年の三陸はるか沖地震による青森県八戸市の区域に係る災害についての激甚災害の指定及びこれに対し適用すべき措置の指定に関する政令",
+     "citing_provision": "第2条第1項",
+     "citing_node": "407CO0000000014_a2_p1",
+     "citation": "法第十五条第一項",
+     "target_law_id": "337AC0000000150",
+     "target_law": "激甚災害に対処するための特別の財政援助等に関する法律",
+     "target_provision": "第15条第1項",
+     "target_node": "337AC0000000150_a15_p1"
+    },
+    {
+     "citing_law_id": "407CO0000000327",
+     "citing_law": "平成七年六月二日から七月二十三日までの間の豪雨についての激甚災害の指定及びこれに対し適用すべき措置の指定に関する政令",
+     "citing_provision": "第2条第1項",
+     "citing_node": "407CO0000000327_a2_p1",
+     "citation": "法第十五条第一項",
+     "target_law_id": "337AC0000000150",
+     "target_law": "激甚災害に対処するための特別の財政援助等に関する法律",
+     "target_provision": "第15条第1項",
+     "target_node": "337AC0000000150_a15_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-035",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "An Ogasawara reversion order, Article 21, cites 国有財産法施行令 Article 2.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "343CO0000000202",
+     "citing_law": "小笠原諸島の復帰に伴う大蔵省関係法令の適用の暫定措置等に関する政令",
+     "citing_provision": "第21条第1項",
+     "citing_node": "343CO0000000202_a21_p1",
+     "citation": "国有財産法施行令（昭和二十三年政令第二百四十六号）第二条",
+     "target_law_id": "323CO0000000246",
+     "target_law": "国有財産法施行令",
+     "target_provision": "第2条",
+     "target_node": "323CO0000000246_a2"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-036",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A 1967 pension revision law, Article 6-8(5), cites 地方公務員等共済組合法 Article 144-4.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "342AC0000000105",
+     "citing_law": "昭和四十二年度以後における地方公務員等共済組合法の年金の額の改定等に関する法律",
+     "citing_provision": "第6条の8第5項",
+     "citing_node": "342AC0000000105_a6-8_p5",
+     "citation": "新法第百四十四条の四第一項",
+     "target_law_id": "337AC0000000152",
+     "target_law": "地方公務員等共済組合法",
+     "target_provision": "第144条の4第1項",
+     "target_node": "337AC0000000152_a144-4_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-037",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "The Hanshin-Awaji special assistance law (Article 23) and its order (Article 4) cite 知的障害者福祉法 Article 19 (19-20 deleted).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407AC0000000016",
+     "citing_law": "阪神・淡路大震災に対処するための特別の財政援助及び助成に関する法律",
+     "citing_provision": "第23条第1項第2号",
+     "citing_node": "407AC0000000016_a23_p1_i2",
+     "citation": "知的障害者福祉法（昭和三十五年法律第三十七号）第十九条第二項",
+     "target_law_id": "335AC0000000037",
+     "target_law": "知的障害者福祉法",
+     "target_provision": "第19条",
+     "target_node": "335AC0000000037_a19"
+    },
+    {
+     "citing_law_id": "407AC0000000016",
+     "citing_law": "阪神・淡路大震災に対処するための特別の財政援助及び助成に関する法律",
+     "citing_provision": "第23条第2項第3号",
+     "citing_node": "407AC0000000016_a23_p2_i3",
+     "citation": "知的障害者福祉法第十九条第二項",
+     "target_law_id": "335AC0000000037",
+     "target_law": "知的障害者福祉法",
+     "target_provision": "第19条",
+     "target_node": "335AC0000000037_a19"
+    },
+    {
+     "citing_law_id": "407AC0000000016",
+     "citing_law": "阪神・淡路大震災に対処するための特別の財政援助及び助成に関する法律",
+     "citing_provision": "第23条第3項第2号",
+     "citing_node": "407AC0000000016_a23_p3_i2",
+     "citation": "知的障害者福祉法第十九条",
+     "target_law_id": "335AC0000000037",
+     "target_law": "知的障害者福祉法",
+     "target_provision": "第19条",
+     "target_node": "335AC0000000037_a19"
+    },
+    {
+     "citing_law_id": "407CO0000000042",
+     "citing_law": "阪神・淡路大震災に対処するための特別の財政援助及び助成に関する法律の厚生省関係規定の施行等に関する政令",
+     "citing_provision": "第4条第1項",
+     "citing_node": "407CO0000000042_a4_p1",
+     "citation": "知的障害者福祉法（昭和三十五年法律第三十七号）第十九条",
+     "target_law_id": "335AC0000000037",
+     "target_law": "知的障害者福祉法",
+     "target_provision": "第19条",
+     "target_node": "335AC0000000037_a19"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-038",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "The Hanshin-Awaji special assistance law, Article 70(2), cites 激甚法 Article 15.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407AC0000000016",
+     "citing_law": "阪神・淡路大震災に対処するための特別の財政援助及び助成に関する法律",
+     "citing_provision": "第70条第2項",
+     "citing_node": "407AC0000000016_a70_p2",
+     "citation": "淡路大震災に関し激甚災害に対処するための特別の財政援助等に関する法律第十五条第一項",
+     "target_law_id": "337AC0000000150",
+     "target_law": "激甚災害に対処するための特別の財政援助等に関する法律",
+     "target_provision": "第15条第1項",
+     "target_node": "337AC0000000150_a15_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-039",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A Hanshin-Awaji mutual-aid ordinance, Article 3, cites 国家公務員共済組合法施行規則 Article 100.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "407M50000040004",
+     "citing_law": "阪神・淡路大震災に対処するための国家公務員等共済組合法の特例に関する省令",
+     "citing_provision": "第3条第1項第1号",
+     "citing_node": "407M50000040004_a3_p1_i1",
+     "citation": "国共済規則第百条第二項",
+     "target_law_id": "333M50000040054",
+     "target_law": "国家公務員共済組合法施行規則",
+     "target_provision": "第100条",
+     "target_node": "333M50000040054_a100"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-040",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "復興特別法人税に関する政令 Article 6 cites old 租税特別措置法 Articles 42-5 and 42-12-3.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "424CO0000000017",
+     "citing_law": "復興特別法人税に関する政令",
+     "citing_provision": "第6条第1項",
+     "citing_node": "424CO0000000017_a6_p1",
+     "citation": "当該課税事業年度の基準法人税額のうちに租税特別措置法第四十二条の五第五項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "424CO0000000017",
+     "citing_law": "復興特別法人税に関する政令",
+     "citing_provision": "第6条第1項",
+     "citing_node": "424CO0000000017_a6_p1",
+     "citation": "第四十二条の十二の三第五項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の12の3",
+     "target_node": "332AC0000000026_a42-12-3"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-041",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "An NTT transition order, Article 2, cites old 租税特別措置法 Article 42-5.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "411CO0000000165",
+     "citing_law": "日本電信電話株式会社法の一部を改正する法律の施行に伴う経過措置及び関係政令の整備に関する政令",
+     "citing_provision": "第2条第13項第1号",
+     "citing_node": "411CO0000000165_a2_p13_i1",
+     "citation": "租税特別措置法第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-042",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A 2011 election special-measures law, Articles 2 and 5, cite 公職選挙法 Article 23.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423AC0000000044",
+     "citing_law": "東日本大震災に伴う海区漁業調整委員会及び農業委員会の委員の選挙の臨時特例に関する法律",
+     "citing_provision": "第2条第1項",
+     "citing_node": "423AC0000000044_a2_p1",
+     "citation": "おいて読み替えて準用する公職選挙法（昭和二十五年法律第百号）第二十三条第一項",
+     "target_law_id": "325AC1000000100",
+     "target_law": "公職選挙法",
+     "target_provision": "第23条第1項",
+     "target_node": "325AC1000000100_a23_p1"
+    },
+    {
+     "citing_law_id": "423AC0000000044",
+     "citing_law": "東日本大震災に伴う海区漁業調整委員会及び農業委員会の委員の選挙の臨時特例に関する法律",
+     "citing_provision": "第5条第1項",
+     "citing_node": "423AC0000000044_a5_p1",
+     "citation": "おいて読み替えて準用する公職選挙法第二十三条第一項",
+     "target_law_id": "325AC1000000100",
+     "target_law": "公職選挙法",
+     "target_provision": "第23条第1項",
+     "target_node": "325AC1000000100_a23_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-043",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "An order on abolishing 雇用・能力開発機構, Article 24(2), cites 独立行政法人通則法 Article 33.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423CO0000000166",
+     "citing_law": "独立行政法人雇用・能力開発機構法の廃止に伴う関係政令の整備及び経過措置に関する政令",
+     "citing_provision": "第24条第2項",
+     "citing_node": "423CO0000000166_a24_p2",
+     "citation": "通則法第三十三条",
+     "target_law_id": "411AC0000000103",
+     "target_law": "独立行政法人通則法",
+     "target_provision": "第33条",
+     "target_node": "411AC0000000103_a33"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-044",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "An order on companies of former occupied areas, Article 5(7), cites 民法施行法 Article 57.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "324CO0000000291",
+     "citing_law": "旧日本占領地域に本店を有する会社の本邦内にある財産の整理に関する政令",
+     "citing_provision": "第5条第7項",
+     "citing_node": "324CO0000000291_a5_p7",
+     "citation": "民法施行法（明治三十一年法律第十一号）第五十七条",
+     "target_law_id": "131AC0000000011",
+     "target_law": "民法施行法",
+     "target_provision": "第57条",
+     "target_node": "131AC0000000011_a57"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-045",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A 1980s subsidy-reduction law, Article 4, cites 国家公務員共済組合法 Article 123.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "356AC0000000093",
+     "citing_law": "行政改革を推進するため当面講ずべき措置の一環としての国の補助金等の縮減その他の臨時の特例措置に関する法律",
+     "citing_provision": "第4条第1項",
+     "citing_node": "356AC0000000093_a4_p1",
+     "citation": "第百二十三条",
+     "target_law_id": "333AC0000000128",
+     "target_law": "国家公務員共済組合法",
+     "target_provision": "第123条",
+     "target_node": "333AC0000000128_a123"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-046",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A JNR reform transition ordinance, Article 9, cites 道路運送法施行規則 Article 30.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "362M50000800028",
+     "citing_law": "日本国有鉄道改革法等施行法の施行に伴う経過措置等に関する省令",
+     "citing_provision": "第9条第1項第2号",
+     "citing_node": "362M50000800028_a9_p1_i2",
+     "citation": "道路運送法施行規則第三十条第一項",
+     "target_law_id": "326M50000800075",
+     "target_law": "道路運送法施行規則",
+     "target_provision": "第30条第1項",
+     "target_node": "326M50000800075_a30_p1"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-047",
+   "grade": "probable",
+   "kind": "stale_reference",
+   "scope": "other_law",
+   "low_value": true,
+   "summary": "A nuclear regulation transition ordinance, Article 3, cites the then-new 実用発電用原子炉規則 Article 16.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "deleting_act_unknown",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null,
+    "note": "Already 削除 in the earliest revision e-Gov holds, so the deleting act and its 附則 were not identified."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "checked in the e-Gov XML that the cited provision reads 削除; citing text not read in context"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "417M60000400113",
+     "citing_law": "核原料物質、核燃料物質及び原子炉の規制に関する法律の一部を改正する法律の施行に伴う経過措置を定める省令",
+     "citing_provision": "第3条第1項第1号",
+     "citing_node": "417M60000400113_a3_p1_i1",
+     "citation": "新実用発電用原子炉の設置、運転等に関する規則第十六条",
+     "target_law_id": "353M50000400077",
+     "target_law": "実用発電用原子炉の設置、運転等に関する規則",
+     "target_provision": "第16条",
+     "target_node": "353M50000400077_a16"
+    }
+   ],
+   "note": "A law still in force whose task is over (post-war settlement, reversion of Okinawa/Amami/Ogasawara, one disaster, a past transition)."
+  },
+  {
+   "id": "SE-048",
+   "grade": "probable",
+   "kind": "missing_pre_amendment_marker",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "地方税法施行令 Article 7-15-8(1)-(2) cite 確定給付企業年金法 Article 107(1) (range 107-117 deleted) without 「改正前」.",
+   "quote": "…第八十一条第二項、第百七条第一項、第百十条の二第三項、第百十一条第二項又は附則第二十五条第一項に規定する権利義務の移転又は承継…",
+   "target_text": "第百七条から第百十七条まで　削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-01-01)."
+   },
+   "saving_check": {
+    "result": "saving_clause_found",
+    "suppl_amend_law_num": "平成二五年六月二六日法律第六三号",
+    "suppl_complete": false,
+    "note": "平成25年法律第63号 附則第5条第2号 keeps 「改正前確定給付企業年金法第百七条第一項…第百十条から第百十五条の三まで」 for surviving pension funds. The meaning holds; only 「改正前」 is missing."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "325CO0000000245",
+     "citing_law": "地方税法施行令",
+     "citing_provision": "第7条の15の8第1項",
+     "citing_node": "325CO0000000245_a7-15-8_p1",
+     "citation": "第百七条第一項",
+     "target_law_id": "413AC0000000050",
+     "target_law": "確定給付企業年金法",
+     "target_provision": "第107条第1項",
+     "target_node": "413AC0000000050_a107_p1"
+    },
+    {
+     "citing_law_id": "325CO0000000245",
+     "citing_law": "地方税法施行令",
+     "citing_provision": "第7条の15の8第2項",
+     "citing_node": "325CO0000000245_a7-15-8_p2",
+     "citation": "第百七条第一項",
+     "target_law_id": "413AC0000000050",
+     "target_law": "確定給付企業年金法",
+     "target_provision": "第107条第1項",
+     "target_node": "413AC0000000050_a107_p1"
+    }
+   ]
+  },
+  {
+   "id": "SE-049",
+   "grade": "probable",
+   "kind": "missing_pre_amendment_marker",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "An order under the 2011 earthquake assistance law, Article 10(2)(i), cites 厚生年金保険法 Article 81-3(1) (deleted) without 「改正前」.",
+   "quote": "…それぞれ同法第八十一条の三第一項に規定する免除保険料率を乗じて得た額をいう。）",
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": "e-Gov API v2 revision history",
+    "note": "Earlier than the earliest revision e-Gov holds (2017-04-01)."
+   },
+   "saving_check": {
+    "result": "saving_clause_found",
+    "suppl_amend_law_num": "平成二五年六月二六日法律第六三号",
+    "suppl_complete": false,
+    "note": "平成25年法律第63号 附則第5条第1号 keeps 「改正前厚生年金保険法第八十一条の三」 for surviving pension funds."
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "423CO0000000131",
+     "citing_law": "東日本大震災に対処するための特別の財政援助及び助成に関する法律の厚生労働省関係規定の施行等に関する政令",
+     "citing_provision": "第10条第2項第1号",
+     "citing_node": "423CO0000000131_a10_p2_i1",
+     "citation": "同法第八十一条の三第一項",
+     "target_law_id": "329AC0000000115",
+     "target_law": "厚生年金保険法",
+     "target_provision": "第81条の3第1項",
+     "target_node": "329AC0000000115_a81-3_p1"
+    }
+   ]
+  },
+  {
+   "id": "SE-050",
+   "grade": "excluded",
+   "kind": "staggered_commencement",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "租税特別措置法 cites a new Article 42-5 that comes into force later (2027-06-18 revision).",
+   "quote": null,
+   "target_text": "第四十二条の五　削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の4第8項第6号",
+     "citing_node": "332AC0000000026_a42-4_p8_i6",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の4第8項第7号",
+     "citing_node": "332AC0000000026_a42-4_p8_i7",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第1項第3号",
+     "citing_node": "332AC0000000026_a42-13_p1_i3",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第2項",
+     "citing_node": "332AC0000000026_a42-13_p2",
+     "citation": "第四十二条の五第二項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第3項",
+     "citing_node": "332AC0000000026_a42-13_p3",
+     "citation": "第四十二条の五第五項第五号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第5項",
+     "citing_node": "332AC0000000026_a42-13_p5",
+     "citation": "第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第7項",
+     "citing_node": "332AC0000000026_a42-13_p7",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第7項",
+     "citing_node": "332AC0000000026_a42-13_p7",
+     "citation": "第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の13第8項",
+     "citing_node": "332AC0000000026_a42-13_p8",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の14第1項",
+     "citing_node": "332AC0000000026_a42-14_p1",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の14第4項",
+     "citing_node": "332AC0000000026_a42-14_p4",
+     "citation": "第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の14第4項第2号",
+     "citing_node": "332AC0000000026_a42-14_p4_i2",
+     "citation": "第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第42条の14第4項第2号",
+     "citing_node": "332AC0000000026_a42-14_p4_i2",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第53条第2項",
+     "citing_node": "332AC0000000026_a53_p2",
+     "citation": "第四十二条の五第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5第1項",
+     "target_node": "332AC0000000026_a42-5_p1"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第62条第1項",
+     "citing_node": "332AC0000000026_a62_p1",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第62条の3第1項",
+     "citing_node": "332AC0000000026_a62-3_p1",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第62条の3第9項",
+     "citing_node": "332AC0000000026_a62-3_p9",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第63条第1項",
+     "citing_node": "332AC0000000026_a63_p1",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第66条の7第9項",
+     "citing_node": "332AC0000000026_a66-7_p9",
+     "citation": "第四十二条の五第八項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "332AC0000000026",
+     "citing_law": "租税特別措置法",
+     "citing_provision": "第66条の9の3第8項",
+     "citing_node": "332AC0000000026_a66-9-3_p8",
+     "citation": "第四十二条の五第八項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    },
+    {
+     "citing_law_id": "505AC0000000069",
+     "citing_law": "我が国の防衛力の抜本的な強化等のために必要な財源の確保に関する特別措置法",
+     "citing_provision": "第43条第25項",
+     "citing_node": "505AC0000000069_a43_p25",
+     "citation": "第四十二条の五第三項第二号",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第42条の5",
+     "target_node": "332AC0000000026_a42-5"
+    }
+   ],
+   "note": "The text has 26 mentions; one row per citing provision.",
+   "reason": "Temporary by design: 令和八年法律第十二号 put the citing wording in force on 2026-04-01 and the new Article 42-5 later (附則第一条第十三号). Also copied into the defence-funding law, Article 43(25). Will resolve when the article comes into force."
+  },
+  {
+   "id": "SE-051",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "mixed",
+   "low_value": false,
+   "summary": "An article list of another law read as the citing law's own articles.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "322M40000040093",
+     "citing_law": "日本銀行国庫金取扱規程",
+     "citing_provision": "第16条第2項",
+     "citing_node": "322M40000040093_a16_p2",
+     "citation": "第五十三条",
+     "target_law_id": "322M40000040093",
+     "target_law": "日本銀行国庫金取扱規程",
+     "target_provision": "第53条",
+     "target_node": "322M40000040093_a53"
+    },
+    {
+     "citing_law_id": "407M50000400077",
+     "citing_law": "電気事業法施行規則",
+     "citing_provision": "第83条第1項第2号",
+     "citing_node": "407M50000400077_a83_p1_i2",
+     "citation": "第八十四条第一項",
+     "target_law_id": "407M50000400077",
+     "target_law": "電気事業法施行規則",
+     "target_provision": "第84条第1項",
+     "target_node": "407M50000400077_a84_p1"
+    },
+    {
+     "citing_law_id": "504AC0000000043",
+     "citing_law": "経済施策を一体的に講ずることによる安全保障の確保の推進に関する法律",
+     "citing_provision": "第25条第1項",
+     "citing_node": "504AC0000000043_a25_p1",
+     "citation": "第六十四条第一項",
+     "target_law_id": "504AC0000000043",
+     "target_law": "経済施策を一体的に講ずることによる安全保障の確保の推進に関する法律",
+     "target_provision": "第64条第1項",
+     "target_node": "504AC0000000043_a64_p1"
+    },
+    {
+     "citing_law_id": "347CO0000000108",
+     "citing_law": "沖縄の復帰に伴う厚生省関係法令の適用の特別措置等に関する政令",
+     "citing_provision": "第38条第2項第2号",
+     "citing_node": "347CO0000000108_a38_p2_i2",
+     "citation": "第四十五条",
+     "target_law_id": "347CO0000000108",
+     "target_law": "沖縄の復帰に伴う厚生省関係法令の適用の特別措置等に関する政令",
+     "target_provision": "第45条",
+     "target_node": "347CO0000000108_a45"
+    },
+    {
+     "citing_law_id": "407M50400000010",
+     "citing_law": "古物営業法施行規則",
+     "citing_provision": "第1条第1項第25号",
+     "citing_node": "407M50400000010_a1_p1_i25",
+     "citation": "第九条",
+     "target_law_id": "407M50400000010",
+     "target_law": "古物営業法施行規則",
+     "target_provision": "第9条",
+     "target_node": "407M50400000010_a9"
+    },
+    {
+     "citing_law_id": "407M50400000010",
+     "citing_law": "古物営業法施行規則",
+     "citing_provision": "第1条第1項第44号",
+     "citing_node": "407M50400000010_a1_p1_i44",
+     "citation": "第九条第二項",
+     "target_law_id": "407M50400000010",
+     "target_law": "古物営業法施行規則",
+     "target_provision": "第9条",
+     "target_node": "407M50400000010_a9"
+    },
+    {
+     "citing_law_id": "407M50400000010",
+     "citing_law": "古物営業法施行規則",
+     "citing_provision": "第1条第1項第50号",
+     "citing_node": "407M50400000010_a1_p1_i50",
+     "citation": "第九条第一項",
+     "target_law_id": "407M50400000010",
+     "target_law": "古物営業法施行規則",
+     "target_provision": "第9条第1項",
+     "target_node": "407M50400000010_a9_p1"
+    }
+   ],
+   "note": "古物営業法施行規則 rows fixed in jlawcite 2.7.0 (paren_carry); the rest remain resolver errors.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-052",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "同法 attached to the wrong preceding law.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "322CO0000000016",
+     "citing_law": "地方自治法施行令",
+     "citing_provision": "第109条第1項",
+     "citing_node": "322CO0000000016_a109_p1",
+     "citation": "第二百六十四条第一項第一号",
+     "target_law_id": "322AC0000000067",
+     "target_law": "地方自治法",
+     "target_provision": "第264条第1項",
+     "target_node": "322AC0000000067_a264_p1"
+    },
+    {
+     "citing_law_id": "322CO0000000016",
+     "citing_law": "地方自治法施行令",
+     "citing_provision": "第174条の39第1項",
+     "citing_node": "322CO0000000016_a174-39_p1",
+     "citation": "第百十条第七項",
+     "target_law_id": "322AC0000000067",
+     "target_law": "地方自治法",
+     "target_provision": "第110条",
+     "target_node": "322AC0000000067_a110"
+    },
+    {
+     "citing_law_id": "502AC0000000025",
+     "citing_law": "新型コロナウイルス感染症等の影響に対応するための国税関係法律の臨時特例に関する法律",
+     "citing_provision": "第8条第1項",
+     "citing_node": "502AC0000000025_a8_p1",
+     "citation": "同法第十五条",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第15条",
+     "target_node": "332AC0000000026_a15"
+    }
+   ],
+   "note": "Actual targets: 公職選挙法, 土地区画整理法, 法人税法. Still wrong in 2.7.0.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-053",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "The citing law's own article read as belonging to the preceding 同法.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "334AC0000000123",
+     "citing_law": "実用新案法",
+     "citing_provision": "第50条の2第1項",
+     "citing_node": "334AC0000000123_a50-2_p1",
+     "citation": "第四十五条第一項",
+     "target_law_id": "334AC0000000121",
+     "target_law": "特許法",
+     "target_provision": "第45条第1項",
+     "target_node": "334AC0000000121_a45_p1"
+    },
+    {
+     "citing_law_id": "334AC0000000127",
+     "citing_law": "商標法",
+     "citing_provision": "第69条第1項",
+     "citing_node": "334AC0000000127_a69_p1",
+     "citation": "第七十五条第二項第四号",
+     "target_law_id": "334AC0000000121",
+     "target_law": "特許法",
+     "target_provision": "第75条",
+     "target_node": "334AC0000000121_a75"
+    },
+    {
+     "citing_law_id": "350AC0000000067",
+     "citing_law": "大都市地域における住宅及び住宅地の供給の促進に関する特別措置法",
+     "citing_provision": "第109条の2第2項第1号",
+     "citing_node": "350AC0000000067_a109-2_p2_i1",
+     "citation": "第五十一条",
+     "target_law_id": "329AC0000000119",
+     "target_law": "土地区画整理法",
+     "target_provision": "第51条",
+     "target_node": "329AC0000000119_a51"
+    },
+    {
+     "citing_law_id": "323M40000800032",
+     "citing_law": "船員職業安定法施行規則",
+     "citing_provision": "第51条第2項",
+     "citing_node": "323M40000800032_a51_p2",
+     "citation": "第二十六条第三項",
+     "target_law_id": "323AC0000000130",
+     "target_law": "船員職業安定法",
+     "target_provision": "第26条",
+     "target_node": "323AC0000000130_a26"
+    },
+    {
+     "citing_law_id": "345M50000800007",
+     "citing_law": "自動車登録規則",
+     "citing_provision": "第22条第1項",
+     "citing_node": "345M50000800007_a22_p1",
+     "citation": "第二十条",
+     "target_law_id": "326CO0000000256",
+     "target_law": "自動車登録令",
+     "target_provision": "第20条",
+     "target_node": "326CO0000000256_a20"
+    }
+   ],
+   "note": "All fixed in jlawcite 2.7.0.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-054",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "mixed",
+   "low_value": false,
+   "summary": "A defined short name (以下「…」という) not recognised.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "321M30000040092",
+     "citing_law": "金融機関経理応急措置法施行規則",
+     "citing_provision": "第2条第2項",
+     "citing_node": "321M30000040092_a2_p2",
+     "citation": "第三条第一項第二号",
+     "target_law_id": "321M30000040092",
+     "target_law": "金融機関経理応急措置法施行規則",
+     "target_provision": "第3条第1項",
+     "target_node": "321M30000040092_a3_p1"
+    },
+    {
+     "citing_law_id": "324CO0000000047",
+     "citing_law": "水産業協同組合法の施行等に関する政令",
+     "citing_provision": "第1条第1項",
+     "citing_node": "324CO0000000047_a1_p1",
+     "citation": "第二条",
+     "target_law_id": "324CO0000000047",
+     "target_law": "水産業協同組合法の施行等に関する政令",
+     "target_provision": "第2条",
+     "target_node": "324CO0000000047_a2"
+    },
+    {
+     "citing_law_id": "324M50000040085",
+     "citing_law": "連合国財産である株式の回復に関する政令の施行に関する省令",
+     "citing_provision": "第2条第1項",
+     "citing_node": "324M50000040085_a2_p1",
+     "citation": "第三条第十号",
+     "target_law_id": "324M50000040085",
+     "target_law": "連合国財産である株式の回復に関する政令の施行に関する省令",
+     "target_provision": "第3条",
+     "target_node": "324M50000040085_a3"
+    },
+    {
+     "citing_law_id": "361AC0000000093",
+     "citing_law": "日本国有鉄道改革法等施行法",
+     "citing_provision": "第17条第5項",
+     "citing_node": "361AC0000000093_a17_p5",
+     "citation": "新法第三十七条第一項",
+     "target_law_id": "361AC0000000093",
+     "target_law": "日本国有鉄道改革法等施行法",
+     "target_provision": "第37条第1項",
+     "target_node": "361AC0000000093_a37_p1"
+    },
+    {
+     "citing_law_id": "337M50000008017",
+     "citing_law": "普通交付税に関する省令",
+     "citing_provision": "第50条第1項第7号",
+     "citing_node": "337M50000008017_a50_p1_i7",
+     "citation": "合併特例法第十条第一項",
+     "target_law_id": "416AC0000000059",
+     "target_law": "市町村の合併の特例に関する法律",
+     "target_provision": "第10条第1項",
+     "target_node": "416AC0000000059_a10_p1"
+    }
+   ],
+   "note": "金融機関経理応急措置法施行規則 fixed in 2.7.0; the rest remain. 普通交付税に関する省令 means the old 合併特例法, read as the current law of the same name.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-055",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "mixed",
+   "low_value": false,
+   "summary": "Citation inherits a chapter/section of another law (…第二章第二節（…第七条…）).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "337M50000008020",
+     "citing_law": "地方公務員等共済組合法施行規則",
+     "citing_provision": "第11条の4第2項",
+     "citing_node": "337M50000008020_a11-4_p2",
+     "citation": "第七条",
+     "target_law_id": "337M50000008020",
+     "target_law": "地方公務員等共済組合法施行規則",
+     "target_provision": "第7条",
+     "target_node": "337M50000008020_a7"
+    },
+    {
+     "citing_law_id": "337M5000008A001",
+     "citing_law": "地方公務員等共済組合法施行規程",
+     "citing_provision": "第126条第1項",
+     "citing_node": "337M5000008A001_a126_p1",
+     "citation": "第五十六条第二項",
+     "target_law_id": "337M5000008A001",
+     "target_law": "地方公務員等共済組合法施行規程",
+     "target_provision": "第56条",
+     "target_node": "337M5000008A001_a56"
+    },
+    {
+     "citing_law_id": "347M50002000018",
+     "citing_law": "沖縄の復帰に伴う労働省令等の適用の特別措置等に関する省令",
+     "citing_provision": "第55条第1項",
+     "citing_node": "347M50002000018_a55_p1",
+     "citation": "第二条",
+     "target_law_id": "347M50002000018",
+     "target_law": "沖縄の復帰に伴う労働省令等の適用の特別措置等に関する省令",
+     "target_provision": "第2条",
+     "target_node": "347M50002000018_a2"
+    },
+    {
+     "citing_law_id": "347M50002000018",
+     "citing_law": "沖縄の復帰に伴う労働省令等の適用の特別措置等に関する省令",
+     "citing_provision": "第57条第1項",
+     "citing_node": "347M50002000018_a57_p1",
+     "citation": "第二条",
+     "target_law_id": "347M50002000018",
+     "target_law": "沖縄の復帰に伴う労働省令等の適用の特別措置等に関する省令",
+     "target_provision": "第2条",
+     "target_node": "347M50002000018_a2"
+    }
+   ],
+   "note": "Still wrong in 2.7.0.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-056",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "mixed",
+   "low_value": false,
+   "summary": "Law name form not recognised (人事院規則 numbers, old ministerial ordinances, a long title read by its tail).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "341M50000002002",
+     "citing_law": "人事記録の記載事項等に関する内閣官房令",
+     "citing_provision": "第1条第3項第1号",
+     "citing_node": "341M50000002002_a1_p3_i1",
+     "citation": "第十条",
+     "target_law_id": "341M50000002002",
+     "target_law": "人事記録の記載事項等に関する内閣官房令",
+     "target_provision": "第10条",
+     "target_node": "341M50000002002_a10"
+    },
+    {
+     "citing_law_id": "344RJNJ09008000",
+     "citing_law": "人事院規則九―八（初任給、昇格、昇給等の基準）",
+     "citing_provision": "第42条第1項",
+     "citing_node": "344RJNJ09008000_a42_p1",
+     "citation": "第五条",
+     "target_law_id": "344RJNJ09008000",
+     "target_law": "人事院規則九―八（初任給、昇格、昇給等の基準）",
+     "target_provision": "第5条",
+     "target_node": "344RJNJ09008000_a5"
+    },
+    {
+     "citing_law_id": "349M50010800001",
+     "citing_law": "小型漁船安全規則",
+     "citing_provision": "第2条第1項",
+     "citing_node": "349M50010800001_a2_p1",
+     "citation": "第六条",
+     "target_law_id": "349M50010800001",
+     "target_law": "小型漁船安全規則",
+     "target_provision": "第6条",
+     "target_node": "349M50010800001_a6"
+    },
+    {
+     "citing_law_id": "361M50002000020",
+     "citing_law": "労働者派遣事業の適正な運営の確保及び派遣労働者の保護等に関する法律施行規則",
+     "citing_provision": "第43条第3項",
+     "citing_node": "361M50002000020_a43_p3",
+     "citation": "放射性物質により汚染された土壌等を除染するための業務等に係る電離放射線障害防止規則第二十条第一項",
+     "target_law_id": "347M50002000041",
+     "target_law": "電離放射線障害防止規則",
+     "target_provision": "第20条第1項",
+     "target_node": "347M50002000041_a20_p1"
+    }
+   ],
+   "note": "The first three fixed in 2.7.0; the 労働者派遣法施行規則 row remains.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-057",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "A law number used as a name (昭和五十四年法律第七十三号第三条).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "356AC0000000093",
+     "citing_law": "行政改革を推進するため当面講ずべき措置の一環としての国の補助金等の縮減その他の臨時の特例措置に関する法律",
+     "citing_provision": "第5条第5項",
+     "citing_node": "356AC0000000093_a5_p5",
+     "citation": "第三条",
+     "target_law_id": "356AC0000000093",
+     "target_law": "行政改革を推進するため当面講ずべき措置の一環としての国の補助金等の縮減その他の臨時の特例措置に関する法律",
+     "target_provision": "第3条",
+     "target_node": "356AC0000000093_a3"
+    },
+    {
+     "citing_law_id": "418M60000100019",
+     "citing_law": "障害者の日常生活及び社会生活を総合的に支援するための法律施行規則",
+     "citing_provision": "第54条第1項第2号",
+     "citing_node": "418M60000100019_a54_p1_i2",
+     "citation": "第三条",
+     "target_law_id": "418M60000100019",
+     "target_law": "障害者の日常生活及び社会生活を総合的に支援するための法律施行規則",
+     "target_provision": "第3条",
+     "target_node": "418M60000100019_a3"
+    }
+   ],
+   "note": "Fixed in 2.7.0 (law_number rule).",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-058",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "Old conjunction 「及ヒ」 not recognised (民法施行法第三十条、第三十一条及ヒ第三十三条).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "132AC0000000049",
+     "citing_law": "商法施行法",
+     "citing_provision": "第119条第1項",
+     "citing_node": "132AC0000000049_a119_p1",
+     "citation": "第三十三条",
+     "target_law_id": "132AC0000000049",
+     "target_law": "商法施行法",
+     "target_provision": "第33条",
+     "target_node": "132AC0000000049_a33"
+    }
+   ],
+   "note": "Fixed in 2.7.0.",
+   "reason": "Our resolver linked the citation to the wrong law; the source text is correct."
+  },
+  {
+   "id": "SE-059",
+   "grade": "excluded",
+   "kind": "resolver_error",
+   "scope": "same_law",
+   "low_value": false,
+   "summary": "Citation inside a quoted reading-replacement (「第三十三条第一項又は第二項」).",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "325M50000100031",
+     "citing_law": "精神保健及び精神障害者福祉に関する法律施行規則",
+     "citing_provision": "第15条の3第2項",
+     "citing_node": null,
+     "citation": "第三十三条第一項",
+     "target_law_id": "325M50000100031",
+     "target_law": "精神保健及び精神障害者福祉に関する法律施行規則",
+     "target_provision": "",
+     "target_node": null,
+     "actual_target": "精神保健及び精神障害者福祉に関する法律 第三十三条"
+    }
+   ],
+   "reason": "Inside quotation marks the article belongs to the parent act; the source text is correct. Listed as a candidate in an earlier handoff note."
+  },
+  {
+   "id": "SE-060",
+   "grade": "excluded",
+   "kind": "not_an_error",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "One-off FY2023/FY2025 grant ordinances cite 東日本大震災復興特別区域法 Article 43, deleted on 2026-04-01.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "505M60000008043",
+     "citing_law": "地方団体に対して交付すべき令和五年度分の震災復興特別交付税の額の算定方法、決定時期及び決定額並びに交付時期及び交付額等の特例に関する省令",
+     "citing_provision": "第2条第1項第66号",
+     "citing_node": "505M60000008043_a2_p1_i66",
+     "citation": "団体の区分に応じ、それぞれ次に定める方法によって算定した東日本大震災復興特別区域法第四十三条",
+     "target_law_id": "423AC0000000122",
+     "target_law": "東日本大震災復興特別区域法",
+     "target_provision": "第43条",
+     "target_node": "423AC0000000122_a43"
+    },
+    {
+     "citing_law_id": "507M60000008043",
+     "citing_law": "地方団体に対して交付すべき令和七年度分の震災復興特別交付税の額の算定方法、決定時期及び決定額並びに交付時期及び交付額等の特例に関する省令",
+     "citing_provision": "第2条第1項第73号",
+     "citing_node": "507M60000008043_a2_p1_i73",
+     "citation": "団体の区分に応じ、それぞれ次に定める方法によって算定した東日本大震災復興特別区域法第四十三条",
+     "target_law_id": "423AC0000000122",
+     "target_law": "東日本大震災復興特別区域法",
+     "target_provision": "第43条",
+     "target_node": "423AC0000000122_a43"
+    }
+   ],
+   "reason": "The article existed when each ordinance was made (2024, 2025); each ordinance fixes one year's calculation."
+  },
+  {
+   "id": "SE-061",
+   "grade": "excluded",
+   "kind": "not_an_error",
+   "scope": "other_law",
+   "low_value": false,
+   "summary": "A transition order cites 租税特別措置法 Article 89 as 「新」/「改正後の」.",
+   "quote": null,
+   "target_text": "削除",
+   "deleted": {
+    "date": null,
+    "by": null,
+    "source": null
+   },
+   "saving_check": {
+    "result": "not_applicable",
+    "suppl_amend_law_num": null,
+    "suppl_complete": null
+   },
+   "reviews": [
+    {
+     "pass": 1,
+     "date": "2026-12-12",
+     "what": "read the citing and cited provisions in the e-Gov XML; deleting act from the e-Gov API v2 revision history"
+    }
+   ],
+   "occurrences": [
+    {
+     "citing_law_id": "420CO0000000164",
+     "citing_law": "所得税法等の一部を改正する法律附則第百十九条の二の規定による経過措置を定める政令",
+     "citing_provision": "第14条第1項",
+     "citing_node": "420CO0000000164_a14_p1",
+     "citation": "新租税特別措置法第八十九条第二項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第89条",
+     "target_node": "332AC0000000026_a89"
+    },
+    {
+     "citing_law_id": "420CO0000000164",
+     "citing_law": "所得税法等の一部を改正する法律附則第百十九条の二の規定による経過措置を定める政令",
+     "citing_provision": "第14条第2項",
+     "citing_node": "420CO0000000164_a14_p2",
+     "citation": "改正後の租税特別措置法第八十九条第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第89条第1項",
+     "target_node": "332AC0000000026_a89_p1"
+    },
+    {
+     "citing_law_id": "420CO0000000164",
+     "citing_law": "所得税法等の一部を改正する法律附則第百十九条の二の規定による経過措置を定める政令",
+     "citing_provision": "第14条第3項",
+     "citing_node": "420CO0000000164_a14_p3",
+     "citation": "改正後の租税特別措置法第八十九条第一項",
+     "target_law_id": "332AC0000000026",
+     "target_law": "租税特別措置法",
+     "target_provision": "第89条第1項",
+     "target_node": "332AC0000000026_a89_p1"
+    }
+   ],
+   "reason": "The text says it means the article as amended at that time."
+  }
+ ]
+}

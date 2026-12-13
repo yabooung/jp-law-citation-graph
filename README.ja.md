@@ -62,6 +62,7 @@ jlawcite get 民法第七百九条                           # 労働基準法20
 jlawcite search 解雇 予告                             # BM25。質問文は --nl
 jlawcite refs 労働基準法第二十条                       # 引用先・被引用元
 jlawcite pending --until 20261231                    # 施行予定の改正
+jlawcite pending-breaks --until 20271231             # その改正で切れる引用
 ```
 
 ## データ（`/data`）
@@ -72,10 +73,17 @@ jlawcite pending --until 20261231                    # 施行予定の改正
 | `cites_edges.jsonl.gz` ¹ | 法令名で示された引用すべて。v1 の項目＋ `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | グラフの全エッジ（同一法令内・前条/同項・委任・別表参照・改正） |
 | `pending_versions.csv` | 施行予定の改正（施行日・施行日備考・改正法令・e-Gov URL） |
+| `pending_breaks.csv` | 施行予定の改正が施行されると引用先が「削除」になる、またはなくなる現行の引用と、その日付（下記） |
+| `pending_breaks_stats.json` | その集計 |
 
 ¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) のみ（`jlawcite download --data DIR`、またはデータセットの `data/`。スナップショットごとにタグ）。git はファイルの全版を保存し、圧縮ファイルは差分で持てないため、この 2 つ（合わせて約 28MB）は毎月はコミットしません。
 
 全ノード（189万、本文付き）は GitHub Release に添付するか、クイックスタートで再生成できます。
+
+## 切れる予定の引用と、法令本文の要確認箇所
+**切れる予定の引用。** `jlawcite pending-breaks` は、施行予定の改正が施行されると引用先が「削除」になる、またはなくなる現行の引用を、その日付とともに一覧にします。引用する法令自身の施行予定の改正がその日までに引用を直すものは除きます。e-Gov <!--v:pb.snapshot-->2026-12-10<!--/v--> のデータでは、<!--v:pb.citing_laws-->200<!--/v--> 法令から改正される <!--v:pb.target_laws-->49<!--/v--> 法令への **<!--v:pb.open-->1,077<!--/v--> 件** です（引用側で直される <!--v:pb.amended-->726<!--/v--> 件を除いた数）。無作為に選んだ20件はすべて公開データ上で実際に切れるものでした（読み手1人、盲検ではない）。誤りの一覧ではなく注意リストです。政省令はその日までに改正されることがあります。ローカルのビルド（クイックスタート）と、その元の e-Gov XML が必要です。
+
+**法令本文の要確認箇所。** [`errata/`](errata/README.ja.md) は、現行の e-Gov 本文のうち、すでに「削除」となった規定を引用している箇所の一覧です。confirmed <!--v:se.confirmed-->4<!--/v--> 件（2回読み、削除した改正法令の附則に効力を残す規定がないことを確認）、probable <!--v:se.probable-->45<!--/v--> 件、理由付きの excluded <!--v:se.excluded-->12<!--/v--> 件（主に当方のリゾルバの誤り）。JSON と CSV、説明は英語と日本語。掲載した引用は意図的な場合があり、法的助言ではありません。
 
 ## MCPサーバー
 Claude Code なら1行で追加できます（[uv](https://docs.astral.sh/uv/) が必要。データは初回起動時に自動ダウンロード）:
