@@ -184,20 +184,6 @@ python -m pytest                       # the test suite CI runs
 v1 wrote one line per citation *mention*, so its 1.21M lines hold 173,844 distinct links; v2 counts
 each (source, target) link once. Every release since is in [CHANGELOG.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md).
 
-## Related work
-- **弁護士ドットコム (DDS 2026)** built a citation graph over e-Gov statutes (条・項・号) together with
-  books, guidelines and court decisions. It reports P 98.8 / R 92.1 for law-to-law citations; same-law
-  references are outside its evaluation, and the graph is not public.
-  [paper](https://dbsj.org/wp-content/uploads/2025/11/dds-vol4-no3.pdf)
-- **[DaisukeHori/japan-law](https://github.com/DaisukeHori/japan-law)** publishes about 112k article-level
-  cross-references for about 8,000 laws (CC0), without an accuracy evaluation.
-- Reference resolution in Japanese statutes goes back to Tran, Nguyen & Shimazu (ICAIL 2013). Using
-  citation structure for statute retrieval has been shown on the Japanese Civil Code (Mizuno & Kano,
-  COLIEE 2025; Vuong et al., *Applied Intelligence* 2025) and on Belgian law (Louis et al., EACL 2023).
-
-JLaw-CiteGraph adds same-law and relative references (前条・同条・同項・前号・同法), version selection with
-upcoming amendments, per-rule precision, and a retrieval evaluation over the whole corpus, all as open data.
-
 ## Documentation
 [CHANGELOG](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md) · [DATA_CARD](https://github.com/yabooung/jp-law-citation-graph/blob/main/DATA_CARD.md) · [METHODOLOGY](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md) ·
 [eval protocol](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/EVAL_PROTOCOL.md) · [source errata](https://github.com/yabooung/jp-law-citation-graph/blob/main/errata/README.md) · detailed Korean docs: [dataset](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/DATASET.md),

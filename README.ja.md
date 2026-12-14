@@ -122,9 +122,6 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 v1 は同じ引用の*出現ごと*に1行を書いていたため、121万行のうち異なるリンクは173,844でした。
 v2 は（出典, 参照先）の組を1回だけ数えます。以降のすべてのリリースは [CHANGELOG.md](CHANGELOG.md)。
 
-## 関連研究
-弁護士ドットコムの引用グラフ（DDS 2026、非公開）、[DaisukeHori/japan-law](https://github.com/DaisukeHori/japan-law)（CC0、評価なし）、法令の参照解決（Tran ら, ICAIL 2013）、参照構造を用いた条文検索（Mizuno・狩野, COLIEE 2025 ほか）があります。本プロジェクトは同一法令内の引用と指示語、版の扱い、規則別の精度、全法令での検索評価を公開データとして加えます。詳細は [README.md](README.md#related-work)。
-
 ## コントリビュート
 Issue・PR を歓迎します：[CONTRIBUTING.md](CONTRIBUTING.md)。最も役に立つのはブラインドのアノテーション（`eval/`）で、暫定の精度を検証済みの数値にできます。
 
