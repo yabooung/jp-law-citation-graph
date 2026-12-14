@@ -16,7 +16,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 
 <sub>[`explorer.html`](https://github.com/yabooung/jp-law-citation-graph/blob/main/explorer.html): pick a law and see what it cites (green) and what cites it (yellow).</sub>
 
-## At a glance (v2.5, e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v-->)
+## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v-->)
 
 | | |
 |---|---|
@@ -29,22 +29,8 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
 | **Updates** | Rebuilt monthly from e-Gov; each snapshot is tagged on Hugging Face (`jlawcite download --list`, `--snapshot YYYY-MM-DD` to pin one) |
 
-## What's new in v2
-
-| | v1.0 (2026-06) | **v2.5 (2026-10)** |
-|---|---|---|
-| Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
-| Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
-| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->466,231<!--/v-->** |
-| Law → law pairs | 55,651 | **<!--v:pairs-->71,209<!--/v-->** |
-| Versions | latest file per law | version in force on a date + upcoming amendments |
-| Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
-| Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; the error classes found were fixed |
-
-v1 wrote one line per citation *mention*, so its 1.21M lines hold 173,844 distinct links; v2 counts
-each (source, target) link once. Full list in [CHANGELOG.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md).
-
 ## Who is this for?
+
 | You are… | You use it to… |
 |---|---|
 | a **legal-NLP researcher** | add citation neighbours to statute retrieval / RAG (the benchmark below shows the gain), or reuse the deterministic resolver on your own corpus |
@@ -104,8 +90,10 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 
 ¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only (`jlawcite download --data DIR`, or the dataset's `data/`, one tag per snapshot). Git keeps every version of a file and cannot store a compressed file as a diff, so these two (~28 MB together) are not committed each month.
 
-The full node file (1.89M nodes, article and paragraph text included) is attached to the GitHub
-release, or you can rebuild it with the Quick start commands.
+The node file (every 条・項・号 with its text) is not in `/data` or on Hugging Face. The
+[v2.0.0 release](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) has one for
+the 2026-09-27 snapshot; for the current snapshot, `jlawcite build` (Quick start) writes it to
+`data/parsed/jp_nodes.jsonl`.
 
 ```python
 import pandas as pd
@@ -158,8 +146,8 @@ or hybrid retrievers.
 - **Coverage.** No law is left without body text, the 11 integrity checks pass (no dangling edges),
   and the same input produces the same output.
 - **Resolution rates** leave out citations whose target is not in a current-law corpus: pre-amendment
-  text (旧法), amending acts (改正法), and citations inside amending-law 附則 blocks. These are counted
-  separately in `jp_cites_stats.json`.
+  text (旧法), amending acts (改正法), and citations inside amending-law 附則 blocks. A build counts
+  these separately in `data/parsed/jp_cites_stats.json`.
 - **Precision is preliminary.** 290 random edges (10–30 per resolution rule) were checked against
   their source text during development by the rule authors (the developer working with an AI
   assistant). Each error class that turned up was fixed and the rule sampled again. The rules
@@ -178,8 +166,23 @@ jlawcite fetch --zip all_xml.zip       # re-extract an archived snapshot for an 
 jlawcite build … --as-of 20260929      # same snapshot + same as-of date → same graph
 jlawcite export --out data             # regenerate the files in /data
 python tools/build_explorer.py         # regenerate explorer.html
-python -m pytest                       # 177 tests
+python -m pytest                       # the test suite CI runs
 ```
+
+## From v1 to v2
+
+| | v1.0 (2026-06) | **v2 (current)** |
+|---|---|---|
+| Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
+| Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
+| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->466,231<!--/v-->** |
+| Law → law pairs | 55,651 | **<!--v:pairs-->71,209<!--/v-->** |
+| Versions | latest file per law | version in force on a date + upcoming amendments |
+| Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
+| Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; the error classes found were fixed |
+
+v1 wrote one line per citation *mention*, so its 1.21M lines hold 173,844 distinct links; v2 counts
+each (source, target) link once. Every release since is in [CHANGELOG.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md).
 
 ## Related work
 - **弁護士ドットコム (DDS 2026)** built a citation graph over e-Gov statutes (条・項・号) together with
