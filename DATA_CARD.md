@@ -1,4 +1,4 @@
-# Data Card — JLaw-CiteGraph v2.5
+# Data Card — JLaw-CiteGraph v<!--v:version-->2.8.0<!--/v-->
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
