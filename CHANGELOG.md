@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.8.1 — 2026-12-15
+
+`jlawcite mcp` keeps downloaded data current. Until now it downloaded a snapshot only when it found
+no data, so a server set up once kept answering from that snapshot. The graph, the resolver (v3.5)
+and the data are the same as in v2.8.0.
+
+- At start, at most once a day, the server compares the latest snapshot on Hugging Face with the one
+  it downloaded. A newer one is downloaded in the background into `~/.cache/jlawcite/next/` while the
+  old data stays in use, and the next start moves it into place before anything opens it (an open
+  SQLite file cannot be replaced on Windows, and the law graph is held in memory). The swap waits if
+  another process still has the DB open.
+- Left alone: a snapshot pinned with `jlawcite download --snapshot`, and data from `$JLAWCITE_DATA`,
+  `$JLAWCITE_DB` or `./data`. `JLAWCITE_NO_UPDATE=1` turns the check off. With less than the DB's
+  size plus 500 MB free, it reports the new snapshot instead of downloading it. Offline, it serves
+  what is there.
+- `download.stage_update` / `download.apply_staged` do the work; tests cover staging, the next-start
+  swap, a pinned snapshot, an older staged snapshot and a DB in use.
+
 ## v2.8.0 — 2026-12-14
 
 A new command, `jlawcite pending-breaks`, and the public source errata. The graph, the resolver

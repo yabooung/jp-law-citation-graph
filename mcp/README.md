@@ -19,7 +19,10 @@ network for grounding** — something a text-only law lookup cannot do.
 
 The server ships in the `jlawcite` package (`jlawcite mcp`). On first start, if no data is found,
 it downloads the latest snapshot in the background (as `jlawcite download` does): graph tools are
-ready in seconds, `get_provision` / `search_statutes` after about 2 minutes. To use your own build,
+ready in seconds, `get_provision` / `search_statutes` after about 2 minutes. Later starts keep that data
+current: at most once a day the server looks for a newer snapshot, downloads it in the background into
+`~/.cache/jlawcite/next/`, and uses it from the next start. A snapshot pinned with
+`jlawcite download --snapshot` is left alone; `JLAWCITE_NO_UPDATE=1` turns the check off. To use your own build,
 set `JLAWCITE_DB` (search DB) and `JLAWCITE_DATA` (dir with laws.csv, cites_law_to_law.csv,
 pending_versions.csv), or run it from a repo checkout.
 

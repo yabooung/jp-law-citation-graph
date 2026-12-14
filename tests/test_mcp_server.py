@@ -47,3 +47,19 @@ def test_missing_data_is_reported_not_raised(tmp_path, monkeypatch):
     monkeypatch.setattr(mcp_server, "_graph", None)
     assert "error" in mcp_server._safe(mcp_server.get_law)("テスト法")
     assert "jlawcite download" in mcp_server._safe(mcp_server.get_provision)("テスト法第一条")["error"]
+
+
+def test_update_check_only_for_downloaded_data(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(mcp_server.download, "apply_staged", lambda db: calls.append("apply"))
+    monkeypatch.setattr(mcp_server.threading, "Thread",
+                        lambda **kw: type("T", (), {"start": lambda self: calls.append("check")})())
+    monkeypatch.setenv("JLAWCITE_DATA", str(tmp_path))                     # the user's own data
+    assert mcp_server.update_data() is False and calls == []
+    monkeypatch.delenv("JLAWCITE_DATA")
+    monkeypatch.delenv("JLAWCITE_DB", raising=False)
+    monkeypatch.setattr(mcp_server, "_uses_cache", lambda: True)
+    monkeypatch.setenv("JLAWCITE_NO_UPDATE", "1")
+    assert mcp_server.update_data() is False and calls == []
+    monkeypatch.delenv("JLAWCITE_NO_UPDATE")
+    assert mcp_server.update_data() is True and calls == ["apply", "check"]

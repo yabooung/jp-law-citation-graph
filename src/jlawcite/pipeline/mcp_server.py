@@ -6,6 +6,10 @@
 
 On first start, if no data is found, it downloads the latest snapshot in the background
 (same as `download`); graph tools are ready in seconds, text/search tools after ~2 minutes.
+Later starts keep downloaded data current: at most once a day it looks for a newer snapshot and
+downloads it in the background; the next start uses it. A snapshot pinned with
+`download --snapshot` and data from $JLAWCITE_DATA / $JLAWCITE_DB / ./data are left alone.
+JLAWCITE_NO_UPDATE=1 turns the check off.
 
 Tools:
   resolve_citation(text)   parse Japanese legal text → resolved law citations
@@ -126,6 +130,36 @@ def _background_download() -> None:
         _download_error = f"download failed: {e} — run `jlawcite download` manually"
     finally:
         _downloading.clear()
+
+
+def _uses_cache() -> bool:
+    """True when both the law files and the search DB come from the download cache."""
+    return (not os.environ.get("JLAWCITE_DATA") and not os.environ.get("JLAWCITE_DB")
+            and data_dir() == CACHE_DB.parent and default_db() == CACHE_DB)
+
+
+def _background_update() -> None:
+    try:
+        m = download.stage_update(CACHE_DB)
+        if m:
+            print(f"[mcp] snapshot {m['snapshot']} downloaded; it is used from the next start", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001 — offline or the Hub is down: keep serving what is here
+        print(f"[mcp] update check failed: {e}", file=sys.stderr)
+
+
+def update_data() -> bool:
+    """Use a snapshot staged by an earlier run, then look for a newer one in the background.
+    Only for downloaded data; JLAWCITE_NO_UPDATE=1 turns it off. True when a check was started."""
+    if os.environ.get("JLAWCITE_NO_UPDATE") or not _uses_cache():
+        return False
+    try:
+        m = download.apply_staged(CACHE_DB)
+        if m:
+            print(f"[mcp] now using snapshot {m['snapshot']}", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"[mcp] could not apply the staged snapshot: {e}", file=sys.stderr)
+    threading.Thread(target=_background_update, daemon=True).start()
+    return True
 
 
 def ensure_data() -> bool:
@@ -273,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     except ImportError as e:
         print(f'{e}\nthe MCP server needs the extra: pip install "jlawcite[mcp]"', file=sys.stderr)
         return 1
+    update_data()
     if ensure_data():
         print("[mcp] no data found; downloading the latest snapshot in the background",
               file=sys.stderr)
