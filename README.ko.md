@@ -122,9 +122,6 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 v1은 같은 인용이 *나올 때마다* 한 줄씩 기록해서, 121만 줄 중 서로 다른 링크는 173,844개였습니다.
 v2는 (출처, 대상) 쌍을 한 번만 셉니다. 그 뒤의 모든 릴리스는 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
-## 관련 연구
-弁護士ドットコム의 인용 그래프(DDS 2026, 비공개), [DaisukeHori/japan-law](https://github.com/DaisukeHori/japan-law)(CC0, 평가 없음), 법령 참조 해석(Tran 외, ICAIL 2013), 참조 구조를 쓴 조문 검색(Mizuno·狩野, COLIEE 2025 등)이 있습니다. 이 프로젝트는 여기에 같은 법령 안 인용과 지시어, 버전 처리, 규칙별 정확도, 전 법령 대상 검색 평가를 공개 데이터로 더합니다. 자세한 내용은 [README.md](README.md#related-work)에 있습니다.
-
 ## 상세 문서 (한국어)
 [데이터셋 카드](docs/ko/DATASET.md) · [스키마·해석 규칙](docs/ko/GRAPH_SCHEMA.md) · [검색 도구](docs/ko/SEARCH.md) · [개선 핸드북](docs/ko/IMPROVING_THE_GRAPH.md)
 
