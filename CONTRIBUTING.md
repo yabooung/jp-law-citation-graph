@@ -15,6 +15,14 @@ The project's honest limitations *are* the roadmap. High-value contributions, ro
      citation the system missed.
    - Then run `eval/compute_kappa.py` (inter-annotator agreement) and `eval/aggregate_precision.py`.
    - Full protocol: [`eval/EVAL_PROTOCOL.md`](eval/EVAL_PROTOCOL.md). This needs ≥2 annotators.
+   - **Source errata:** read the confirmed and probable findings in [`errata/`](errata/README.md)
+     without looking at our verdicts (two-pass protocol in
+     [`eval/EVAL_PROTOCOL.md`](eval/EVAL_PROTOCOL.md#source-errata-two-pass-reading)). So far both
+     passes were done by the same developer working with an AI assistant, so an independent reader is
+     what is missing. A saving clause we overlooked, or the full 附則 of an amending act from the 官報,
+     is just as useful.
+   - **Pending breaks:** the spot-check of `data/pending_breaks.csv` (20/20) had one reader; a second,
+     blind sample would give it a real number.
 
 2. **Version-aware layer.** ~22% of edges are version-bound (`旧法` / `改正前`) and currently collapse
    to the *current* version. Resolving them to specific versions would enable amendment-propagation
@@ -25,7 +33,8 @@ The project's honest limitations *are* the roadmap. High-value contributions, ro
 
 4. **Report data issues.** A wrong edge or a missing citation is valuable signal — open an issue with
    the **data issue** template (`.github/ISSUE_TEMPLATE/`). Include the source law/article, the
-   target, and an e-Gov link or quoted text if you can.
+   target, and an e-Gov link or quoted text if you can. For a source erratum, give its entry id
+   (`SE-…`).
 
 ## Dev setup
 

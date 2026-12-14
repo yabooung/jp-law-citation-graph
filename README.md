@@ -72,6 +72,7 @@ jlawcite get 民法第七百九条                           # also: 労働基�
 jlawcite search 解雇 予告                             # BM25; --nl for a question sentence
 jlawcite refs 労働基準法第二十条                       # what it cites / what cites it
 jlawcite pending --until 20261231                    # amendments coming into force
+jlawcite pending-breaks --until 20271231             # citations those amendments will break
 ```
 
 ```text
@@ -97,6 +98,8 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 | `cites_edges.jsonl.gz` ¹ | every resolved citation of a named law: v1 fields (`src_article`, `tgt_article`, `via`, `confidence`) + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | **every** edge of the graph: CITES (incl. same-law and 前条/同項), DELEGATES_TO, REFERS_TO_ATTACHMENT, AMENDS, each with `extracted_from` |
 | `pending_versions.csv` | upcoming amendments: 施行日, 施行日備考, amending law, e-Gov URL |
+| `pending_breaks.csv` | current citations whose target becomes 削除 or disappears when an upcoming amendment takes effect, with the date ([below](#citations-about-to-break-and-errata-in-the-source)) |
+| `pending_breaks_stats.json` | its counts |
 | `release_stats.json` | the counts quoted here |
 
 ¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only (`jlawcite download --data DIR`, or the dataset's `data/`, one tag per snapshot). Git keeps every version of a file and cannot store a compressed file as a diff, so these two (~28 MB together) are not committed each month.
@@ -109,6 +112,22 @@ import pandas as pd
 edges = pd.read_csv("data/cites_law_to_law.csv")
 hubs = edges.groupby("tgt_law")["src_law_id"].nunique().sort_values(ascending=False).head(10)
 ```
+
+## Citations about to break, and errata in the source
+**Upcoming breaks.** `jlawcite pending-breaks` lists current citations whose target becomes 削除 or
+disappears when an upcoming amendment takes effect, with the date. A citation that the citing law's
+own pending amendment fixes on or before that date is left out. On the e-Gov bundle of
+<!--v:pb.snapshot-->2026-12-10<!--/v--> it finds **<!--v:pb.open-->1,077<!--/v--> citations** in <!--v:pb.citing_laws-->200<!--/v--> laws pointing into <!--v:pb.target_laws-->49<!--/v--> amended laws,
+after leaving out <!--v:pb.amended-->726<!--/v--> that the citing law already fixes. In a random sample of 20, all 20 were
+genuine according to the published data (one reader, not blind). It is a watch list, not an error
+list: an ordinance may still be amended before the date. It needs a local build (Quick start) and
+the e-Gov XML it was built from.
+
+**Source errata.** [`errata/`](https://github.com/yabooung/jp-law-citation-graph/blob/main/errata/README.md) lists citations in the current e-Gov
+text of provisions that already read 削除: <!--v:se.confirmed-->4<!--/v--> confirmed findings (read twice, and the deleting act's
+附則 checked for a clause that keeps the provision in force), <!--v:se.probable-->45<!--/v--> probable, and <!--v:se.excluded-->12<!--/v--> excluded with
+the reason (mostly our resolver's mistakes). JSON and CSV, notes in English and Japanese. A listed
+citation may be intentional; this is not legal advice.
 
 ## Use it from an LLM: MCP server
 One line for Claude Code (needs [uv](https://docs.astral.sh/uv/); data is downloaded on first start):
@@ -178,7 +197,7 @@ upcoming amendments, per-rule precision, and a retrieval evaluation over the who
 
 ## Documentation
 [CHANGELOG](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md) · [DATA_CARD](https://github.com/yabooung/jp-law-citation-graph/blob/main/DATA_CARD.md) · [METHODOLOGY](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md) ·
-[eval protocol](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/EVAL_PROTOCOL.md) · detailed Korean docs: [dataset](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/DATASET.md),
+[eval protocol](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/EVAL_PROTOCOL.md) · [source errata](https://github.com/yabooung/jp-law-citation-graph/blob/main/errata/README.md) · detailed Korean docs: [dataset](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/DATASET.md),
 [schema & resolution rules](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/GRAPH_SCHEMA.md), [search](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/SEARCH.md),
 [improvement handbook](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/IMPROVING_THE_GRAPH.md)
 

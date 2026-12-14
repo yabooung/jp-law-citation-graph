@@ -62,6 +62,7 @@ jlawcite get 民法第七百九条                           # 労働基準法20
 jlawcite search 解雇 予告                             # BM25, 질문 문장은 --nl
 jlawcite refs 労働基準法第二十条                       # 인용하는 조문 / 인용되는 조문
 jlawcite pending --until 20261231                    # 시행 예정 개정
+jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 인용
 ```
 
 ## 데이터 (`/data`)
@@ -72,10 +73,17 @@ jlawcite pending --until 20261231                    # 시행 예정 개정
 | `cites_edges.jsonl.gz` ¹ | 법령 이름으로 가리킨 인용 전체. v1 필드 + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | 그래프의 모든 엣지 (같은 법령 안·前条/同項·위임·별표 참조·개정) |
 | `pending_versions.csv` | 시행 예정 개정 (시행일·施行日備考·개정법령·e-Gov URL) |
+| `pending_breaks.csv` | 시행 예정 개정이 시행되면 가리키는 조문이 「削除」가 되거나 없어지는 현행 인용과 그 날짜 (아래) |
+| `pending_breaks_stats.json` | 그 집계 |
 
 ¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)에만 있습니다(`jlawcite download --data DIR`, 또는 데이터셋의 `data/`. 스냅샷마다 태그). git은 파일의 모든 버전을 보관하고 압축 파일은 바뀐 부분만 저장할 수 없어서, 합쳐 약 28MB인 이 두 파일은 매달 커밋하지 않습니다.
 
 전체 노드 파일(189만 개, 본문 포함)은 GitHub Release에 첨부되어 있고, 빠른 시작 명령으로 다시 만들 수도 있습니다.
+
+## 끊길 인용과 원문 오류 후보
+**끊길 인용.** `jlawcite pending-breaks`는 시행 예정 개정이 시행되면 가리키는 조문이 「削除」가 되거나 없어지는 현행 인용을 그 날짜와 함께 보여 줍니다. 인용하는 법령이 자기 시행 예정 개정으로 그날까지 고치는 인용은 뺍니다. e-Gov <!--v:pb.snapshot-->2026-12-10<!--/v--> 묶음에서 <!--v:pb.citing_laws-->200<!--/v-->개 법령이 개정되는 <!--v:pb.target_laws-->49<!--/v-->개 법령을 가리키는 **<!--v:pb.open-->1,077<!--/v-->곳**입니다(인용하는 쪽이 이미 고치는 <!--v:pb.amended-->726<!--/v-->곳을 뺀 수). 무작위로 고른 20곳은 모두 공개 데이터 기준으로 실제로 끊기는 인용이었습니다(한 사람이 확인, 블라인드 아님). 오류 목록이 아니라 지켜볼 목록입니다. 정령·성령은 그날 전에 고쳐질 수 있습니다. 로컬 빌드(빠른 시작)와 그 빌드에 쓴 e-Gov XML이 있어야 합니다.
+
+**원문 오류 후보.** [`errata/`](errata/README.md)(영어·일본어)는 현행 e-Gov 본문에서 이미 「削除」인 조문을 가리키는 인용 목록입니다. confirmed <!--v:se.confirmed-->4<!--/v-->건(두 번 읽고, 삭제한 개정법의 부칙에 옛 조문을 살려 두는 규정이 없음을 확인), probable <!--v:se.probable-->45<!--/v-->건, 까닭을 붙인 excluded <!--v:se.excluded-->12<!--/v-->건(대부분 우리 해석기의 오류)입니다. JSON과 CSV로 제공합니다. 실린 인용이 일부러 남긴 것일 수 있으며, 법률 자문이 아닙니다.
 
 ## MCP 서버
 Claude Code에서는 한 줄로 추가합니다([uv](https://docs.astral.sh/uv/) 필요, 데이터는 처음 실행할 때 자동으로 받음):

@@ -39,3 +39,69 @@ Files: `precision_sample.csv`, `recall_gold_sample.csv`, `compute_kappa.py`, `ag
   context, for the blind precision round described in §A. Label column `label_O_X` is empty.
   The preliminary v2 figures in `docs/METHODOLOGY.md` came from a non-blind check during development.
 - The v1 files (`precision_sample.csv`, `recall_gold_sample.csv`) refer to the v1 graph.
+
+## Source errata: two-pass reading
+For [`errata/source_errata.json`](../errata/README.md): citations of provisions that read 削除 or no
+longer exist. The same steps serve the planned blind multi-annotator round.
+
+**Grades.**
+
+| Grade | Rule |
+|---|---|
+| confirmed | Two readings agree on steps 1–3 below; the deleting act is identified; its complete 附則 (or the act's full text in the 官報) has no clause keeping the provision in force. |
+| probable | At least one reading agrees on steps 1–3, but the saving check (step 4) is incomplete: deleting act unknown, 附則 only an excerpt on e-Gov, or a saving clause that may cover it. |
+| candidate | Found by the automatic check only, not read. |
+| excluded | A reading found it is not a source problem (resolver error, staggered commencement, text says it means the old version). Kept with the reason. |
+
+**One reading** (per row, from the e-Gov XML of the current version, never from our parsed text):
+1. The citing provision contains the citation as recorded. Copy a minimal quote (one sentence or less).
+2. Read in context, the citation refers to the recorded target law and provision: it is not inside a
+   quoted 読み替え phrase, not a 同法 that belongs to another law, not the end of a range or an
+   exclusion list, and not marked as old text (改正前の, 旧, 新, 改正後の).
+3. The target reads 削除, lies inside a deleted range (「第X条から第Y条まで　削除」), or is absent.
+4. Saving check. Find the deleting act in the e-Gov API v2 revision history
+   (`https://laws.e-gov.go.jp/api/2/law_revisions/{law_id}`; walk back until the provision is not
+   削除: the act of the revision after that one deleted it). `tools/check_errata.py --verify` prints
+   the 附則 block once the act is recorded). In the cited law's XML, read that act's
+   `SupplProvision`. `Extract="true"` means e-Gov carries only an excerpt (抄): the check is then
+   incomplete unless the act's full text was read in the 官報 (record where). Look for clauses that
+   keep the old provision in force (なお従前の例による, なおその効力を有する, 「旧…第N条」).
+
+**Two passes.**
+- Pass A and pass B are done by different readers. Pass B gets only the row (citing provision,
+  citation, target) and the XML, not pass A's verdict or notes.
+- Each pass records a verdict per row (stale reference yes / no / unsure) and, for "no", the reason.
+- Disagreements are settled with the XML open; both first verdicts are kept. Report first-pass
+  agreement as a raw percentage and Cohen's κ over yes/no.
+- Each pass goes into the entry's `reviews` (pass, date, what was read). Readers are named only if
+  they want credit.
+- A finding that a later reading rejects moves to `excluded` with the reason; it is not deleted.
+
+**What this measures.** It checks the findings that are listed. It says nothing about recall:
+candidates come only from citations the resolver linked to a 削除 provision. Measuring recall would
+need a random sample of all citations read for stale targets, including citations the resolver left
+unresolved.
+
+**Status (2026-12-14).** Pass 1 (2026-12-12) and pass 2 (2026-12-14) were done by the same developer
+working with an AI assistant: neither blind nor independent. The 4 confirmed findings meet steps 1–4
+twice, but not the different-readers rule above. An independent pass over the confirmed and probable
+findings is the open task.
+
+## Pending breaks: spot-check
+For `data/pending_breaks.csv` (`jlawcite pending-breaks`): current citations whose target becomes
+削除 or disappears when a pending amendment takes effect.
+
+1. Draw n `open` rows at random with a fixed, recorded seed.
+2. For each row, from the e-Gov XML: (a) the citing provision contains the citation and, read in
+   context, refers to the target; (b) the target exists in the current version; (c) in the pending
+   version named by `amend_law_num` and `break_date`, the target reads 削除 or is absent;
+   (d) no version of the citing law in force on or before `break_date` changes the citation.
+3. Report k/n with a Wilson interval, the bundle date, and who read it.
+
+A row that passes is a genuine break according to the published data, not a prediction: the citing
+law may still be amended before the date. The same steps on `citing_amended` rows (`--all`) check the
+exclusions.
+
+**Status (2026-12-14).** 20/20 open rows passed (seed 20261214, e-Gov bundle 2026-12-10; Wilson 95%
+lower bound 0.84) and 8/8 sampled `citing_amended` rows were correctly excluded (seed 7). One reader
+(the developer with an AI assistant), not blind.

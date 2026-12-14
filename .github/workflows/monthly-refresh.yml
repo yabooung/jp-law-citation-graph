@@ -54,6 +54,13 @@ jobs:
         run: |
           jlawcite export --parsed work/parsed --csv work/raw/all_law_list.csv \
             --snapshot work/raw/_snapshot.json --out work/release/data
+          # citations that break when pending amendments take effect (reads the XML, so before rm)
+          jlawcite pending-breaks --parsed work/parsed --raw work/raw \
+            --out work/release/data/pending_breaks.csv --stats work/release/data/pending_breaks_stats.json
+          # re-check the source errata against the new bundle; a change is a note for a reader, not a failure
+          python tools/check_errata.py --verify --raw work/raw > work/errata_verify.txt \
+            || echo "::warning::some source errata no longer match the new bundle (work/errata_verify.txt)"
+          { echo '### source errata re-check'; echo '```'; grep -v '  ok  ' work/errata_verify.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cp work/raw/all_law_list.csv work/raw/_snapshot.json work/
           rm -rf work/raw   # free disk before indexing
       - name: search index
@@ -86,7 +93,8 @@ jobs:
         run: |
           if [ ! -f work/published ]; then echo "nothing published; repo unchanged"; exit 0; fi
           git add data eval/v2/nta_retrieval_results.json explorer.html README.md README.ja.md README.ko.md \
-            DATA_CARD.md DATA_LICENSE.md docs/METHODOLOGY.md CITATION.cff tools/hf_card_header.md
+            DATA_CARD.md DATA_LICENSE.md docs/METHODOLOGY.md CITATION.cff tools/hf_card_header.md \
+            errata/README.md errata/README.ja.md eval/EVAL_PROTOCOL.md
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Data: e-Gov snapshot $(cat work/published) (monthly refresh, jlawcite $(python -c 'import jlawcite; print(jlawcite.__version__)'))"

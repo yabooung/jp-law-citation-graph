@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- **`jlawcite pending-breaks`**: current citations (本則 → 条・項・号) whose target becomes 「削除」 or
+  disappears when a pending amendment takes effect, with the date and the amending law. A citation
+  that the citing law's own pending amendment changes on or before that date is reported as
+  `citing_amended` and left out by default (`--all` shows it). `--until YYYYMMDD` stops at a date.
+  Each row says whether the citation sits inside a range, an exclusion list or a quotation. On the
+  e-Gov bundle of 2026-12-10 (as-of 2026-12-11, 1,311 pending versions): 1,803 breaks, 726 fixed by the
+  citing law in time, **1,077 open** (1,006 plain citations; 1,074 from another law; 200 citing laws,
+  49 target laws). The largest groups are 高圧ガス保安法 ordinances (219, 2026-12-21) and 金融商品取引法
+  (289 over two dates). Spot-check: 20 random open rows all genuine according to the data, and 8
+  random `citing_amended` rows all correctly left out; one reader, not blind (Wilson 95% lower bound
+  0.84 for 20/20). Released as `data/pending_breaks.csv` and `pending_breaks_stats.json`, regenerated
+  by the monthly refresh.
+- **Source errata** (`errata/`): citations in the current e-Gov text of provisions that read 削除,
+  graded confirmed (4 findings, 18 citations), probable (45, 71) and excluded (12, 58, with the
+  reason); 5,018 automatic candidates, mostly in 附則, are counted but not listed. "Confirmed" needs two
+  readings and the deleting act's complete 附則 read without finding a saving clause; both readings
+  were by the same developer working with an AI assistant. JSON + CSV, English and Japanese READMEs.
+  `tools/check_errata.py` writes the CSV, enforces the grade rules (tested) and re-checks the entries
+  against a bundle (`--verify`); the monthly refresh runs it and puts changes in the job summary.
+  Grade scheme after [krlaw](https://github.com/CodeBBakGoSu/krlaw); no krlaw data is used.
+- **Eval protocol**: a two-pass reading protocol with the grade definitions for the source errata,
+  and the spot-check steps for pending breaks (`eval/EVAL_PROTOCOL.md`). CONTRIBUTING lists an
+  independent reading of both as open tasks.
 - **Docs: precision caveats.** The precision figures are now described as the rule authors' own
   check: one judge (the developer working with an AI assistant), not blind, sampled again after each
   fix, automatic checks that read the same markers as the resolver, and no measure of citations the

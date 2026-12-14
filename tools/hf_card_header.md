@@ -35,6 +35,10 @@ configs:
   data_files:
   - split: train
     path: data/pending_versions.csv
+- config_name: pending_breaks
+  data_files:
+  - split: train
+    path: data/pending_breaks.csv
 - config_name: nta_retrieval
   data_files:
   - split: test

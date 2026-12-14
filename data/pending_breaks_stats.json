@@ -1,0 +1,36 @@
+{
+  "egov_snapshot": "2026-12-10",
+  "as_of": "20261211",
+  "until": "",
+  "pending_versions": 1311,
+  "laws_with_pending_versions": 723,
+  "citations_into_those_laws": 382526,
+  "cited_nodes_already_gone": 108,
+  "breaks": 1803,
+  "citing_amended": 726,
+  "open": 1077,
+  "open_plain": 1006,
+  "open_by_change": {
+    "deleted": 67,
+    "removed": 1010
+  },
+  "open_by_context": {
+    "excl": 12,
+    "plain": 1006,
+    "quote": 20,
+    "range": 39
+  },
+  "open_cross_law": 1074,
+  "open_citing_laws": 200,
+  "open_target_laws": 49,
+  "open_by_year": {
+    "2026": 219,
+    "2027": 624,
+    "2028": 140,
+    "2029": 68,
+    "2030": 1,
+    "2031": 20,
+    "2032": 3,
+    "2117": 2
+  }
+}
