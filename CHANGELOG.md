@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v2.8.0 — 2026-12-14
+
+A new command, `jlawcite pending-breaks`, and the public source errata. The graph, the resolver
+(v3.5) and the data snapshot (e-Gov 2026-12-11) are the same as in v2.7.0.
 
 - **`jlawcite pending-breaks`**: current citations (本則 → 条・項・号) whose target becomes 「削除」 or
   disappears when a pending amendment takes effect, with the date and the amending law. A citation
