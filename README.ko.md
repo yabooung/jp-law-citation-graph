@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **한국어**
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
@@ -81,7 +81,7 @@ jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 �
 **원문 오류 후보.** [`errata/`](errata/README.md)(영어·일본어)는 현행 e-Gov 본문에서 이미 「削除」인 조문을 가리키는 인용 목록입니다. confirmed <!--v:se.confirmed-->4<!--/v-->건(두 번 읽고, 삭제한 개정법의 부칙에 옛 조문을 살려 두는 규정이 없음을 확인), probable <!--v:se.probable-->45<!--/v-->건, 까닭을 붙인 excluded <!--v:se.excluded-->12<!--/v-->건(대부분 우리 해석기의 오류)입니다. JSON과 CSV로 제공합니다. 실린 인용이 일부러 남긴 것일 수 있으며, 법률 자문이 아닙니다.
 
 ## MCP 서버
-Claude Code에서는 한 줄로 추가합니다([uv](https://docs.astral.sh/uv/) 필요, 데이터는 처음 실행할 때 자동으로 받음):
+Claude Code에서는 한 줄로 추가합니다([uv](https://docs.astral.sh/uv/) 필요, 데이터는 처음 실행할 때 자동으로 받고, 하루 한 번 새 스냅샷을 확인해 다음 실행부터 씀):
 ```bash
 claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 ```
