@@ -14,7 +14,7 @@
       "recall@20": 0.3879,
       "recall@50": 0.4983,
       "mrr@50": 0.17,
-      "sec_per_query": 0.142
+      "sec_per_query": 0.119
     },
     "bm25+graph": {
       "queries": 1186,
@@ -24,7 +24,7 @@
       "recall@20": 0.5506,
       "recall@50": 0.6003,
       "mrr@50": 0.3576,
-      "sec_per_query": 0.149
+      "sec_per_query": 0.124
     }
   }
 }

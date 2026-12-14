@@ -16,13 +16,13 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 
 <sub>[`explorer.html`](https://github.com/yabooung/jp-law-citation-graph/blob/main/explorer.html): pick a law and see what it cites (green) and what cites it (yellow).</sub>
 
-## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v-->)
+## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-14<!--/v-->)
 
 | | |
 |---|---|
-| **Laws** | <!--v:laws-->9,003<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-12<!--/v-->, plus **<!--v:pending-->1,311<!--/v--> upcoming amendments** (施行日 + amending law) |
+| **Laws** | <!--v:laws-->9,003<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-15<!--/v-->, plus **<!--v:pending-->1,314<!--/v--> upcoming amendments** (施行日 + amending law) |
 | **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.42M<!--/v--> citation edges · <!--v:delegates-->67,961<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,581<!--/v--> 別表/様式 references |
-| **Law → law network** | <!--v:pairs-->71,209<!--/v--> distinct pairs · <!--v:article_links-->466,231<!--/v--> distinct article-level links between laws |
+| **Law → law network** | <!--v:pairs-->71,197<!--/v--> distinct pairs · <!--v:article_links-->466,216<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.1%<!--/v--> · cross-law <!--v:res.external-->81.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->90.0%<!--/v--> |
 | **Precision** | ≈99% on the rule authors' own samples of the rules covering 86% of edges (not independent, see below) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
@@ -105,7 +105,7 @@ hubs = edges.groupby("tgt_law")["src_law_id"].nunique().sort_values(ascending=Fa
 **Upcoming breaks.** `jlawcite pending-breaks` lists current citations whose target becomes 削除 or
 disappears when an upcoming amendment takes effect, with the date. A citation that the citing law's
 own pending amendment fixes on or before that date is left out. On the e-Gov bundle of
-<!--v:pb.snapshot-->2026-12-10<!--/v--> it finds **<!--v:pb.open-->1,077<!--/v--> citations** in <!--v:pb.citing_laws-->200<!--/v--> laws pointing into <!--v:pb.target_laws-->49<!--/v--> amended laws,
+<!--v:pb.snapshot-->2026-12-14<!--/v--> it finds **<!--v:pb.open-->1,077<!--/v--> citations** in <!--v:pb.citing_laws-->200<!--/v--> laws pointing into <!--v:pb.target_laws-->49<!--/v--> amended laws,
 after leaving out <!--v:pb.amended-->726<!--/v--> that the citing law already fixes. In a random sample of 20, all 20 were
 genuine according to the published data (one reader, not blind). It is a watch list, not an error
 list: an ordinance may still be amended before the date. It needs a local build (Quick start) and
@@ -133,10 +133,10 @@ specific articles. The question is the query, and hits are counted at the articl
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.103<!--/v--> | <!--v:ret.bm25.recall@5-->0.233<!--/v--> | <!--v:ret.bm25.recall@10-->0.306<!--/v--> | <!--v:ret.bm25.recall@20-->0.388<!--/v--> | <!--v:ret.bm25.recall@50-->0.498<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.289<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.443<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.505<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.551<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.600<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.358<!--/v-->** | <!--v:ret.bm25+graph.s-->0.15<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.103<!--/v--> | <!--v:ret.bm25.recall@5-->0.233<!--/v--> | <!--v:ret.bm25.recall@10-->0.306<!--/v--> | <!--v:ret.bm25.recall@20-->0.388<!--/v--> | <!--v:ret.bm25.recall@50-->0.498<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.12<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.289<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.443<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.505<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.551<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.600<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.358<!--/v-->** | <!--v:ret.bm25+graph.s-->0.12<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-11<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-14<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 The one-hop expansion adds the articles that the top hits cite. A retrieved 施行令 paragraph pulls
 up the parent-act article it implements. Both rows use no embeddings; they are a baseline for dense
@@ -175,8 +175,8 @@ python -m pytest                       # the test suite CI runs
 |---|---|---|
 | Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
 | Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
-| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->466,231<!--/v-->** |
-| Law → law pairs | 55,651 | **<!--v:pairs-->71,209<!--/v-->** |
+| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->466,216<!--/v-->** |
+| Law → law pairs | 55,651 | **<!--v:pairs-->71,197<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
 | Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; the error classes found were fixed |
@@ -219,7 +219,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
   version = {2.8.0},
   year    = {2026},
-  note    = {e-Gov 2026-12-11 snapshot},
+  note    = {e-Gov 2026-12-14 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}
 }
 ```
