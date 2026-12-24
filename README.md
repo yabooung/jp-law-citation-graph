@@ -1,8 +1,8 @@
 # JLaw-CiteGraph 🇯🇵⚖️
 
-**English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md)
+**English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -118,7 +118,8 @@ the reason (mostly our resolver's mistakes). JSON and CSV, notes in English and 
 citation may be intentional; this is not legal advice.
 
 ## Use it from an LLM: MCP server
-One line for Claude Code (needs [uv](https://docs.astral.sh/uv/); data is downloaded on first start):
+One line for Claude Code (needs [uv](https://docs.astral.sh/uv/); data is downloaded on first start and
+checked for a newer snapshot once a day, which is used from the next start):
 ```bash
 claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 ```
@@ -203,7 +204,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.8.0},
+  version = {2.8.1},
   year    = {2026},
   note    = {e-Gov 2026-12-14 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}

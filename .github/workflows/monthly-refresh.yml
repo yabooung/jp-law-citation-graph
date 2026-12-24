@@ -92,7 +92,7 @@ jobs:
       - name: commit data/ and docs (only after a real publish)
         run: |
           if [ ! -f work/published ]; then echo "nothing published; repo unchanged"; exit 0; fi
-          git add data eval/v2/nta_retrieval_results.json explorer.html README.md README.ja.md README.ko.md \
+          git add data eval/v2/nta_retrieval_results.json explorer.html README.md README.ja.md README.ko.md README.zh-CN.md \
             DATA_CARD.md DATA_LICENSE.md docs/METHODOLOGY.md CITATION.cff tools/hf_card_header.md \
             errata/README.md errata/README.ja.md eval/EVAL_PROTOCOL.md
           if git diff --cached --quiet; then echo "no change"; exit 0; fi

@@ -18,6 +18,10 @@ Layout on the Hub (written by the monthly refresh):
                                 sha256/bytes are of the DB as shipped (before unpack)
     data/…                      release data files (see export_release)
 
+A DB downloaded as the latest snapshot can be kept current (`jlawcite mcp` does this): stage_update
+downloads a newer snapshot into <cache>/next/ while the old one stays in use, apply_staged moves it
+into place at the next start. A snapshot pinned with --snapshot is never replaced.
+
 Environment: $JLAWCITE_HF_REPO (default yabooung/jp-law-citation-graph),
 $JLAWCITE_HF_ENDPOINT (default https://huggingface.co), $JLAWCITE_HOME (cache dir).
 """
@@ -29,7 +33,9 @@ import hashlib
 import json
 import lzma
 import os
+import shutil
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -126,6 +132,94 @@ def download_data(revision: str, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name in DATA_FILES:
         _stream(file_url(f"data/{name}", revision), out / name, desc=name)
+
+
+# --- keeping a downloaded DB current (used by `jlawcite mcp`) -------------------------------------
+# The DB in use is never replaced while running: an open SQLite file cannot be replaced on Windows,
+# and the MCP server keeps the law graph in memory. A newer snapshot is downloaded into a temporary
+# folder, renamed to <cache>/next/ only when complete, and moved into place at the next start.
+STAGE_DIR = "next"
+CHECK_FILE = "update_check.json"
+CHECK_EVERY = 24 * 3600      # look at the Hub at most once a day
+STALE_TMP = 24 * 3600        # a temporary folder older than this was left by a killed run
+SPARE_BYTES = 500_000_000    # free space wanted beyond the size of the DB in use
+
+
+def _meta(db: Path) -> dict:
+    fp = db.with_name(db.name + ".json")
+    try:
+        return json.loads(fp.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def stage_update(db: Path = CACHE_DB, *, now: float | None = None, every: float = CHECK_EVERY) -> dict | None:
+    """If `db` was downloaded as the latest snapshot and the Hub has a newer one, download it into
+    <db dir>/next/ and return its manifest. None when there is nothing to do: a pinned snapshot or a
+    DB that was not downloaded, checked within `every` seconds, up to date, already staged, or too
+    little disk space (reported on stderr)."""
+    have = _meta(db)
+    if have.get("revision") != "main" or not db.exists():
+        return None
+    now = time.time() if now is None else now
+    check_fp = db.parent / CHECK_FILE
+    try:
+        last = float(json.loads(check_fp.read_text(encoding="utf-8")).get("checked", 0))
+    except (OSError, ValueError, AttributeError):
+        last = 0.0
+    if now - last < every:
+        return None
+    manifest = fetch_manifest("main")
+    check_fp.write_text(json.dumps({"checked": now, "snapshot": manifest["snapshot"]}), encoding="utf-8")
+    if manifest["sha256"] in (have.get("sha256"), _meta(db.parent / STAGE_DIR / db.name).get("sha256")):
+        return None
+    for old in db.parent.glob(f"{STAGE_DIR}.*.tmp"):
+        if now - old.stat().st_mtime > STALE_TMP:
+            shutil.rmtree(old, ignore_errors=True)
+    need = db.stat().st_size + SPARE_BYTES
+    if shutil.disk_usage(db.parent).free < need:
+        print(f"[update] snapshot {manifest['snapshot']} is available, but {db.parent} has less than "
+              f"{need >> 20} MB free; free some space and run `jlawcite download`", file=sys.stderr)
+        return None
+    tmp = db.parent / f"{STAGE_DIR}.{os.getpid()}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        got = download_db("main", tmp / db.name)
+        final = db.parent / STAGE_DIR
+        shutil.rmtree(final, ignore_errors=True)
+        tmp.rename(final)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return got
+
+
+def apply_staged(db: Path = CACHE_DB) -> dict | None:
+    """Move a snapshot staged by stage_update into place; call before anything opens the DB.
+    Returns its manifest, or None when nothing was applied. A staged snapshot that is older than,
+    or the same as, the DB here, or that arrived after the user pinned a snapshot, is discarded."""
+    stage = db.parent / STAGE_DIR
+    new = _meta(stage / db.name)
+    if not new:
+        return None
+    have = _meta(db)
+    if (have.get("revision", "main") != "main" or new.get("sha256") == have.get("sha256")
+            or new.get("snapshot", "") < have.get("snapshot", "")):
+        shutil.rmtree(stage, ignore_errors=True)
+        return None
+    try:
+        (stage / db.name).replace(db)
+    except OSError as e:   # another process has the DB open (Windows); try again next start
+        print(f"[update] snapshot {new.get('snapshot')} is ready but the DB is in use ({e}); "
+              "it will be used from a later start", file=sys.stderr)
+        return None
+    for f in LAW_FILES:
+        try:
+            (stage / f).replace(db.parent / f)
+        except OSError as e:
+            print(f"[update] could not replace {f}: {e}", file=sys.stderr)
+    (stage / (db.name + ".json")).replace(db.with_name(db.name + ".json"))
+    shutil.rmtree(stage, ignore_errors=True)
+    return new
 
 
 def main(argv: list[str] | None = None) -> int:

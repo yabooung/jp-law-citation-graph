@@ -1,8 +1,8 @@
 # JLaw-CiteGraph 🇯🇵⚖️
 
-[English](README.md) · **日本語** · [한국어](README.ko.md)
+[English](README.md) · **日本語** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
@@ -81,7 +81,7 @@ jlawcite pending-breaks --until 20271231             # その改正で切れる�
 **法令本文の要確認箇所。** [`errata/`](errata/README.ja.md) は、現行の e-Gov 本文のうち、すでに「削除」となった規定を引用している箇所の一覧です。confirmed <!--v:se.confirmed-->4<!--/v--> 件（2回読み、削除した改正法令の附則に効力を残す規定がないことを確認）、probable <!--v:se.probable-->45<!--/v--> 件、理由付きの excluded <!--v:se.excluded-->12<!--/v--> 件（主に当方のリゾルバの誤り）。JSON と CSV、説明は英語と日本語。掲載した引用は意図的な場合があり、法的助言ではありません。
 
 ## MCPサーバー
-Claude Code なら1行で追加できます（[uv](https://docs.astral.sh/uv/) が必要。データは初回起動時に自動ダウンロード）:
+Claude Code なら1行で追加できます（[uv](https://docs.astral.sh/uv/) が必要。データは初回起動時に自動ダウンロードし、新しいスナップショットを1日1回確かめて次の起動から使う）:
 ```bash
 claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 ```
