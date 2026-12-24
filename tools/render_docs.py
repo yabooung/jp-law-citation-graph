@@ -23,7 +23,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ["README.md", "README.ja.md", "README.ko.md", "DATA_CARD.md", "DATA_LICENSE.md",
+DOCS = ["README.md", "README.ja.md", "README.ko.md", "README.zh-CN.md", "DATA_CARD.md", "DATA_LICENSE.md",
         "docs/METHODOLOGY.md", "CITATION.cff", "tools/hf_card_header.md",
         "errata/README.md", "errata/README.ja.md", "eval/EVAL_PROTOCOL.md"]
 MARK = re.compile(r"<!--v:([^>]+?)-->(.*?)<!--/v-->", re.S)
@@ -39,6 +39,7 @@ PATTERNS = [
     ("README.md", r"badge/release-v([\d.]+)-informative", "version"),
     ("README.ja.md", r"badge/release-v([\d.]+)-informative", "version"),
     ("README.ko.md", r"badge/release-v([\d.]+)-informative", "version"),
+    ("README.zh-CN.md", r"badge/release-v([\d.]+)-informative", "version"),
 ]
 
 
