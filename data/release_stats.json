@@ -1,89 +1,89 @@
 {
-  "egov_snapshot": "2026-12-14",
-  "as_of": "20261215",
-  "laws": 9003,
-  "external_edges": 638781,
-  "external_cross_law_edges": 543727,
-  "external_self_edges": 95054,
-  "law_to_law_pairs": 71197,
-  "article_links": 466216,
-  "pre_amendment_edges": 12966,
+  "egov_snapshot": "2026-12-25",
+  "as_of": "20261226",
+  "laws": 9004,
+  "external_edges": 641110,
+  "external_cross_law_edges": 545658,
+  "external_self_edges": 95452,
+  "law_to_law_pairs": 71260,
+  "article_links": 466685,
+  "pre_amendment_edges": 12983,
   "edges_by_rel": {
-    "CITES": 1415784,
-    "DELEGATES_TO": 67961,
-    "REFERS_TO_ATTACHMENT": 37581,
+    "CITES": 1493747,
+    "DELEGATES_TO": 68066,
+    "REFERS_TO_ATTACHMENT": 37622,
     "AMENDS": 119
   },
   "external_by_via": {
-    "defined_abbrev": 247177,
-    "canonical": 141237,
-    "enum_carryover": 99740,
-    "same_as_last": 62862,
-    "promulgation": 56135,
-    "prefix_stripped": 17774,
-    "anaphora_family": 4989,
-    "alias": 2673,
-    "carry_fallback": 2527,
-    "amended_self": 1324,
-    "suffix": 697,
-    "old_name": 579,
+    "defined_abbrev": 248250,
+    "canonical": 140990,
+    "enum_carryover": 100028,
+    "same_as_last": 63271,
+    "promulgation": 56201,
+    "prefix_stripped": 18458,
+    "anaphora_family": 5005,
+    "alias": 2686,
+    "carry_fallback": 2570,
+    "amended_self": 1344,
+    "suffix": 676,
+    "old_name": 562,
     "paren_carry": 464,
-    "division_carry": 288,
+    "division_carry": 290,
     "rule_title": 173,
     "law_number": 142
   },
-  "pending_versions": 1314,
-  "egov_law_versions": 10318,
+  "pending_versions": 1449,
+  "egov_law_versions": 10454,
   "nodes": {
-    "laws": 9003,
-    "hierarchy": 26751,
-    "articles": 244054,
-    "paragraphs": 506229,
-    "items": 517920,
-    "suppl_articles": 241363,
-    "suppl_paragraphs": 328197,
-    "attachments": 21621
+    "laws": 9004,
+    "hierarchy": 26758,
+    "articles": 244166,
+    "paragraphs": 506492,
+    "items": 518455,
+    "suppl_articles": 241602,
+    "suppl_paragraphs": 328443,
+    "attachments": 21648
   },
   "resolution": {
     "internal": [
-      299519,
-      308614
+      299654,
+      308760
     ],
     "external": [
-      689927,
-      844058
+      690697,
+      844357
     ],
     "referential": [
-      465008,
-      516939
+      489792,
+      554312
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 31861,
-    "amending_law": 49707,
-    "amend_suppl": 289356,
-    "self": 123707
+    "pre_amendment": 32125,
+    "amending_law": 51340,
+    "amend_suppl": 289473,
+    "self": 124008
   },
   "top_cited_laws": [
     [
       "地方自治法",
-      1255
+      1258
     ],
     [
       "会社法",
-      653
+      654
     ],
     [
       "独立行政法人通則法",
-      565
+      567
     ],
     [
       "児童福祉法",
-      529
+      531
     ],
     [
       "行政手続法",
-      478
+      479
     ],
     [
       "金融商品取引法",
@@ -99,7 +99,7 @@
     ],
     [
       "学校教育法",
-      393
+      395
     ],
     [
       "行政手続における特定の個人を識別するための番号の利用等に関する法律",
