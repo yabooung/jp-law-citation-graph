@@ -8,7 +8,7 @@ Thanks for your interest — issues and pull requests are welcome.
 The project's honest limitations *are* the roadmap. High-value contributions, roughly in order:
 
 1. **Blind annotation round — turns preliminary metrics into validated ones.**
-   Precision and recall are currently **preliminary** (small, non-blind hand-checked samples). The single most valuable contribution is an *independent, blind* labeling round:
+   Precision and recall have been checked blind only by AI models (2026-12-26, see `docs/METHODOLOGY.md`). The single most valuable contribution is an *independent, blind* labeling round by human readers:
    - **Precision:** for each edge in `eval/precision_sample.csv`, judge whether the resolved law is
      correct (O / X / unsure) **without** looking at the system's answer.
    - **Recall:** for each chunk in `eval/recall_gold_sample.csv`, mark any *external* (law-to-law)

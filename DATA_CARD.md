@@ -1,4 +1,4 @@
-# Data Card — JLaw-CiteGraph v<!--v:version-->2.8.1<!--/v-->
+# Data Card — JLaw-CiteGraph v<!--v:version-->2.9.0<!--/v-->
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
@@ -61,7 +61,16 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `law_number` | a 法令番号 used as the name: `昭和四十二年法律第百四号第一条の十五`, or a short name the law defines for it |
 | `INTERNAL_PAT` | same-law `第N条` |
 | `REFERENTIAL/前条`, `…/同項`, `…/前号`, … | relative references |
+| `REFERENTIAL/前N項`, `…/前N条`, `…/前N号`, `…/前各項`, `…/前各条`, `…/前各号` | grouped references (`前二項`, `前三条`): one edge per provision, `raw` keeps the words of the text |
 | `INTERNAL_PAT/amend_suppl` | `第N条` inside an amending law's 附則 (**low confidence 0.4**) |
+
+### `fallback_level` — how deep the edge goes
+| value | meaning |
+|---|---|
+| `exact` | the target is the provision the text names, at the depth it names |
+| `item_to_paragraph`, `item_to_article` | the text names a 号, but the edge stops at the 項 or 条: no such item, or (`第N条第K号`) more than one paragraph has it |
+| `paragraph_to_article` | the text names a 項 the target article does not have; the edge stops at the 条 |
+| `law_only` | the law as a whole |
 
 Edges whose citation names the pre-amendment text (「旧○○法第N条」, 「改正前の○○法」) carry
 `version: "pre_amendment"` and confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->12,966<!--/v--> edges).
@@ -77,10 +86,12 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
   | cross-law citations | <!--v:res.external.k-->689,927<!--/v--> / <!--v:res.external.n-->844,058<!--/v--> | <!--v:res.external-->81.7%<!--/v--> |
   | relative references | <!--v:res.referential.k-->465,008<!--/v--> / <!--v:res.referential.n-->516,939<!--/v--> | <!--v:res.referential-->90.0%<!--/v--> |
 
-- **Precision (preliminary):** see [docs/METHODOLOGY.md](docs/METHODOLOGY.md). About 99% across the
-  rules that carry 86% of the edges, from small samples the rule authors checked themselves (one
-  judge, not blind, taken after fixes). Not an independent measurement; extraction recall is not
-  measured.
+- **Precision:** 98.8% (257 of 260 random edges, 95% interval 96.7–99.6) outside `amend_suppl`, read
+  blind by three AI models (Claude). Not checked by human experts. `amend_suppl` edges are right about
+  a third of the time (38 of 120).
+- **Recall:** all 416 `第N条` and relative references in 200 random text chunks were extracted; 87%
+  (79–94) of those whose target is in the graph link to the right provision. Details and limits:
+  [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
 ## Known limitations / biases
 - Current law only; `pending_versions.csv` gives dates and amending laws, not the future text.

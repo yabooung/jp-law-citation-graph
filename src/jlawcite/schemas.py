@@ -52,6 +52,8 @@ JpEdgeRel = Literal[
 JpFallbackLevel = Literal[
     "exact",
     "paragraph_to_article",
+    "item_to_article",     # 第N条第K号: no such item, or in several paragraphs (v3.6)
+    "item_to_paragraph",   # 第N条第M項第K号: the paragraph has no such item (v3.6)
     "law_only",
     "promulgation_only",
 ]

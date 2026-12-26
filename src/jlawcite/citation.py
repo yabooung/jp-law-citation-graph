@@ -86,6 +86,9 @@ REFERENTIAL_PAT = re.compile(
     r"|本法|本令|本規則)"                  # this-law refs (v2.1)
 )
 
+# 前二項 / 前三条 / 前二号 / 前各項 / 前各条: several provisions at once (v3.7; 前各号 is above).
+GROUP_PAT = re.compile(rf"前(?:(?P<n>{_NUM})|各)(?P<unit>[条項]|(?<!各)号)(?!目)")
+
 # Text allowed between two article citations for the second to inherit the
 # first one's law: 「会社法第八百三十三条第二項、第八百三十四条」,
 # 「第百八十五条から第百八十七条まで」, 「第十条（責任準備金）及び第十一条」.
@@ -119,6 +122,13 @@ DIVISION_CHAIN_GAP_PAT = re.compile(rf"^{_PAREN2}(?:及び|並びに|又は|若�
 # Locator right after a referential token (同条第二項第三号 / 同項第二号).
 REF_TAIL_PAT = re.compile(
     rf"(?:第(?P<para>{_NUM})項)?(?:第(?P<item>{_NUM})号(?P<item_eda>(?:{_EDA})*))?"
+)
+
+# 第N項(第M号) with no article in front (「第一項の請求があつたときは…同項」). Not an edge (bare
+# paragraphs are not extracted), but the antecedent of a following 同項/同号 (v3.6).
+BARE_PARA_PAT = re.compile(
+    rf"第(?P<para>{_NUM})項(?:第(?P<item>{_NUM})号(?P<item_eda>(?:{_EDA})*))?"
+    rf"|(?<=[^条項号])(?P<row>{_NUM})の項(?!目)"       # a table row (「別表第三の十四の項」)
 )
 
 RANGE_PAT = re.compile(
@@ -276,6 +286,7 @@ class RefRef:
     paragraph: int | None = None
     item: int | None = None
     item_eda: list[int] = field(default_factory=list)
+    count: int | None = None          # 前N項/前N条/前N号 (v3.7)
 
     @property
     def item_path(self) -> str | None:
@@ -373,6 +384,10 @@ _CLAUSE_TAIL_TOKEN = re.compile(
     r"|[、ぁ-ん](?P<bare>法))$")
 # Over-captured prefix up to the last article locator: 「第十条の規定により所得税法」
 _LEADING_LOCATOR = re.compile(rf".*第{_NUM}(?:条|項|号)(?:{_EDA})*")
+# Over-captured prefix up to the last relative reference: 「前項の規定は、抵当証券法」. No law
+# title contains 前項/同条 etc. (同条約・同条例 aside), and leaving it inside the span would
+# hide the 前項 from extract_referential (v3.6).
+_LEADING_RELATIVE = re.compile(rf".*(?:[前次同](?:条(?![約例])|項|号)|前(?:各|{_NUM})[条項号]|本(?:条(?![約例])|項))")
 
 
 def _clean_law_name(raw: str) -> str:
@@ -408,6 +423,12 @@ def extract_external(text: str) -> tuple[list[ExtRef], list[tuple[int, int]]]:
         if tail:
             # 「前項の規定は、法」「削る改正規定、同法」 → the short token only
             law_name, naked = tail.group("tok") or tail.group("bare"), True
+        else:
+            rel = _LEADING_RELATIVE.match(law_name)
+            if rel:
+                law_name = _EXT_LAW_NAME_LEADING_NOISE.sub("", law_name[rel.end():]).strip()
+                if not law_name or NAKED_LAW_PAT.match(text, m.end(1) - len(law_name)):
+                    continue   # 「前条の施行規則第三条」 — the NAKED_LAW_PAT pass below
         ref = _ext_ref(m, law_name, m.group(2))
         if ref:
             # Span starts at the cleaned name, so over-captured clause text
@@ -544,7 +565,24 @@ def extract_referential(text: str, mask_spans: list[tuple[int, int]] | None = No
             ref.raw = text[m.start():t.end()]
             ref.span = (m.start(), t.end())
         out.append(ref)
+    for m in GROUP_PAT.finditer(text):
+        if not in_mask(m.start()):
+            out.append(RefRef(raw=m.group(0), kind=f"前{'N' if m.group('n') else '各'}{m.group('unit')}",
+                              span=m.span(), count=kanji_to_int(m.group("n")) if m.group("n") else None))
+    out.sort(key=lambda r: r.span)
     return out
+
+
+def extract_bare_paragraphs(text: str, taken: list[tuple[int, int]]) -> list[RefRef]:
+    """第N項 written without an article (kind '第N項'), outside the `taken` spans of the
+    other citations; kind '表の項' for a table row. Antecedents of 同項/同号 only; no edge
+    is made for them (v3.6)."""
+    return [RefRef(raw=m.group(0), kind="表の項" if m.group("row") else "第N項", span=m.span(),
+                   paragraph=kanji_to_int(m.group("para") or m.group("row")),
+                   item=kanji_to_int(m.group("item")) if m.group("item") else None,
+                   item_eda=parse_eda(m.group("item_eda") or ""))
+            for m in BARE_PARA_PAT.finditer(text)
+            if not any(s <= m.start() < e for s, e in taken)]
 
 
 def extract_attachment_refs(

@@ -137,7 +137,65 @@ ORD_XML = """<?xml version="1.0" encoding="UTF-8"?>
         <Paragraph Num="8"><ParagraphSentence><Sentence>令和二年法律第二十号第三条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
         <Paragraph Num="9"><ParagraphSentence><Sentence>テスト法第二条第一項第一号（第一条に係る部分に限る。）、第二号（第三条に係る部分に限る。）の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
       </Article>
+      <Article Num="10">
+        <ArticleTitle>第十条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>法第二条第二号に掲げる者は、届け出るものとする。</Sentence></ParagraphSentence><Item Num="1"><ItemTitle>一</ItemTitle><ItemSentence><Sentence>甲</Sentence></ItemSentence></Item></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>前項の規定は、見本法（令和二年法律第二十号）第一条第一項の認可について適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>第一項の請求があつたときは、同項の届出をしなければならない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="4"><ParagraphSentence><Sentence>テスト法第三条第一項及び第二項の規定は、同項の場合に適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="5"><ParagraphSentence><Sentence>見本法第三条の規定中「第一項の届出」とあるのは、「第二項の届出及び同項の認可」と読み替えるものとする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="6"><ParagraphSentence><Sentence>法第二条第一項第九号又は第二条第八号に掲げる者は、この限りでない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="7"><ParagraphSentence><Sentence>第一項第一号に掲げる者は、同号に掲げる届出をする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="8"><ParagraphSentence><Sentence>第九十九項の規定は、同項の場合に適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="9"><ParagraphSentence><Sentence>テスト法第三条（第二項に係る部分に限る。）の規定は、同項の届出に適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="10"><ParagraphSentence><Sentence>別表第一の十四の項に掲げる者は、同項の下欄に掲げる届出をする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="11"><ParagraphSentence><Sentence>次に掲げる者</Sentence></ParagraphSentence>
+          <Item Num="1"><ItemTitle>一</ItemTitle><ItemSentence><Sentence>第一項の届出をした者で同項の認可を受けたもの</Sentence></ItemSentence></Item>
+        </Paragraph>
+      </Article>
+      <Article Num="12">
+        <ArticleTitle>第十二条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>前条第一項の規定は、同項の届出について適用する。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="13">
+        <ArticleTitle>第十三条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>届出をする。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="2"><ParagraphSentence><Sentence>認可を受ける。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="3"><ParagraphSentence><Sentence>前二項の規定は、見本法（令和二年法律第二十号）第一条第一項の認可について適用する。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="4"><ParagraphSentence><Sentence>前各項に定めるもののほか、次に掲げる者とする。</Sentence></ParagraphSentence>
+          <Item Num="1"><ItemTitle>一</ItemTitle><ItemSentence><Sentence>丙</Sentence></ItemSentence></Item>
+          <Item Num="2"><ItemTitle>二</ItemTitle><ItemSentence><Sentence>丁</Sentence></ItemSentence></Item>
+          <Item Num="3"><ItemTitle>三</ItemTitle><ItemSentence><Sentence>その他前二号に掲げる者</Sentence></ItemSentence></Item></Paragraph>
+        <Paragraph Num="5"><ParagraphSentence><Sentence>前九項の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+        <Paragraph Num="6"><ParagraphSentence><Sentence>テスト法第三条第二項中「前項」とあるのは「前条第一項、同項、前二項及び見本法第一条」とする。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="14">
+        <ArticleTitle>第十四条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>前二条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="16">
+        <ArticleTitle>第十六条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>前二条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
     </MainProvision>
+    <SupplProvision AmendLawNum="令和四年政令第一号">
+      <Article Num="1">
+        <ArticleTitle>第一条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>この政令は、公布の日から施行する。ただし、第三条の規定（同条中見本法第一条の改正規定を除く。）は、この限りでない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="2">
+        <ArticleTitle>第二条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>第二条の規定の施行の際現に同条の規定による改正前の見本法第三条の届出をしている者については、なお従前の例による。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="3">
+        <ArticleTitle>第三条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>テスト法第一条の規定は、施行日以後にする同条に規定する届出について適用する。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+      <Article Num="4">
+        <ArticleTitle>第四条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>前各条に定めるもののほか、必要な経過措置は、別に定める。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
+    </SupplProvision>
   </LawBody>
 </Law>
 """
@@ -573,3 +631,75 @@ def test_more_resolver_guards():
         m = t.index(f"第{n}条", p)
         a.append((m + len(f"第{n}条"), "SOZEI", False))
     assert _enum_carry(t, t.rindex("第六十九条"), a)[0] == "HOJIN"
+
+
+def test_item_without_a_paragraph(out):
+    """「法第二条第二号」: the item, since only one paragraph has a 第二号; a missing item
+    is never called exact (v3.6)."""
+    _, cites, _, _ = out
+    e = cites[(f"{ORD_ID}_a10_p1", f"{ACT_ID}_a2_p1_i2")]
+    assert e["fallback_level"] == "exact"
+    src = f"{ORD_ID}_a10_p6"
+    assert cites[(src, f"{ACT_ID}_a2_p1")]["fallback_level"] == "item_to_paragraph"
+    assert cites[(src, f"{ACT_ID}_a2")]["fallback_level"] == "item_to_article"
+
+
+def test_relative_reference_before_a_law_name_is_kept(out):
+    """「前項の規定は、見本法（…）第一条第一項」: two citations, not one law name (v3.6)."""
+    _, cites, _, _ = out
+    src = f"{ORD_ID}_a10_p2"
+    assert cites[(src, f"{ORD_ID}_a10_p1")]["extracted_from"] == "REFERENTIAL/前項"
+    assert cites[(src, f"{SAMPLE_ID}_a1_p1")]["raw"].startswith("見本法")
+
+
+def test_bare_paragraph_is_an_antecedent(out):
+    """「第一項の…同項」 means 第一項; 「A法第三条第一項及び第二項…同項」 A法第三条第二項;
+    in a quotation, or when there is no such paragraph, 同項 has no target (v3.6)."""
+    _, cites, _, _ = out
+    a = f"{ORD_ID}_a10"
+    assert cites[(f"{a}_p3", f"{a}_p1")]["extracted_from"] == "REFERENTIAL/同項"
+    assert cites[(f"{a}_p4", f"{ACT_ID}_a3_p2")]["extracted_from"] == "REFERENTIAL/同項"
+    assert cites[(f"{a}_p7", f"{a}_p1_i1")]["extracted_from"] == "REFERENTIAL/同号"
+    assert {t for (s, t) in cites if s == f"{a}_p5"} == {f"{SAMPLE_ID}_a3"}
+    for src in (f"{a}_p8", f"{a}_p10", f"{ORD_ID}_a12_p1"):   # no such paragraph; a table row; 前条 missing
+        assert not [t for (s, t) in cites if s == src]
+    assert (f"{a}_p9", f"{ACT_ID}_a3_p2") in cites              # 第三条（第二項に係る部分…
+    assert (f"{a}_p11_i1", f"{a}_p1") in cites                  # an item: 「一<newline>第一項の…」
+    assert not [s for (s, t) in cites if s == t and s.startswith(a)]
+
+
+def test_grouped_relative_references(out):
+    """前二項/前各項/前二号/前二条/前各条: one edge per provision, and none at all when one of
+    them is missing (v3.7)."""
+    _, cites, _, _ = out
+    a, s = f"{ORD_ID}_a13", f"{ORD_ID}_asup-sp1-"
+
+    def to(src):
+        return {t for (x, t) in cites if x == src}
+    assert to(f"{a}_p3") == {f"{a}_p1", f"{a}_p2", f"{SAMPLE_ID}_a1_p1"}
+    assert cites[(f"{a}_p3", f"{a}_p1")]["extracted_from"] == "REFERENTIAL/前N項"
+    assert cites[(f"{a}_p3", f"{a}_p1")]["raw"] == "前二項"
+    assert to(f"{a}_p4") == {f"{a}_p1", f"{a}_p2", f"{a}_p3"}
+    assert to(f"{a}_p4_i3") == {f"{a}_p4_i1", f"{a}_p4_i2"}
+    assert to(f"{a}_p5") == set()                                   # 前九項 of a 第五項
+    assert to(f"{ORD_ID}_a14_p1") == {f"{ORD_ID}_a12", a}
+    assert to(f"{ORD_ID}_a16_p1") == set()                          # no 第十五条
+    assert to(f"{s}4_p1") == {f"{s}1", f"{s}2", f"{s}3"}
+
+
+def test_relative_reference_inside_a_quotation(out):
+    """「…中「前項」とあるのは「前条第一項、同項…」」: relative to the place the text is put, so
+    only the laws named outright are cited (v3.7)."""
+    _, cites, _, _ = out
+    assert {t for (s, t) in cites if s == f"{ORD_ID}_a13_p6"} == {f"{ACT_ID}_a3_p2", f"{SAMPLE_ID}_a1"}
+
+
+def test_amending_laws_own_article(out):
+    """In an amending law's 附則, 「第三条の規定（同条中見本法…」 and 「同条の規定による改正前の」 are
+    that law's own article, 「テスト法第一条…同条に規定する」 is not (v3.7)."""
+    _, cites, _, _ = out
+    s = f"{ORD_ID}_asup-sp1-"
+    assert not [e for (x, _), e in cites.items() if x in (f"{s}1_p1", f"{s}2_p1")
+                and e["extracted_from"] == "REFERENTIAL/同条"]
+    assert (f"{s}1_p1", f"{SAMPLE_ID}_a1") in cites and (f"{s}2_p1", f"{SAMPLE_ID}_a3") in cites
+    assert (f"{s}3_p1", f"{ACT_ID}_a1") in cites

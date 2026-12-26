@@ -36,7 +36,8 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
   is not split.
 - Same-law `第N条` and `附則第N条` / `附則第N項`, attachment refs (`別表第二`, `様式第三号`,
   bare `別表`), delegation (`政令で定める`), and relative references (`前条`, `同項`, `前号`,
-  `前各号`, with trailing locators such as `同条第二項`).
+  `前各号`, with trailing locators such as `同条第二項`; grouped forms such as `前二項`, `前三条`, `前二号`,
+  `前各項` from v2.9.0).
 - An over-captured clause in front of a law name is trimmed from the reference span, so any
   `前項` or `第N条` inside it is still extracted.
 
@@ -72,7 +73,16 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    inside a `「…」` quotation (読み替え: `第五条中「第三条第一項」とあるのは…と、同条第二項中`) is not an
    antecedent of a token outside the quotation. `前条`/`次条` must be numerically adjacent (excerpted
    附則 skip articles). `前号`/`前各号` use the item list. `旧法`/`新法`/`同法`/`同条` inside a longer
-   word (`旧法令`, `新法人`, `共同法人`, `同条約`) are not references.
+   word (`旧法令`, `新法人`, `共同法人`, `同条約`) are not references. From v2.9.0:
+   - A bare `第N項` is an antecedent of `同項`/`同号`: in `第一項の請求があつたときは…同項` it is 第一項. When
+     it is unclear whose paragraph it is (inside a quotation, a table row, a paragraph the article does
+     not have), the `同項` after it has no target.
+   - Grouped references (`前二項`, `前三条`, `前二号`, `前各項`) give one edge per provision, and only when
+     every provision meant is in the same block (excerpted 附則 lack some).
+   - `前条`, `次項`, `前二号` … inside a `「…」` quotation have no target: they are relative to the place
+     where the quoted text is put, not to the citing provision.
+   - In an amending law's 附則, `同条` that stands for the amending law's own article
+     (`第四条の規定（同条中消費税法第二条…の改正規定`, `同条の規定による改正前の`) has no target.
 6. **Scopes.** Lookups never mix 本則 and 附則. Citations inside amending-law 附則 blocks are
    flagged `INTERNAL_PAT/amend_suppl` (confidence 0.4) and excluded from the KPIs.
 7. **Bare articles that are not the citing law's** (v2.6.0).
@@ -115,6 +125,11 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    are mostly not in the corpus, nor for `第N条の規定による改正`, nor right after a name that did not
    resolve.
 
+9. **Depth** (v2.9.0). `第三条第一号`, with no paragraph named, links to the item when only one paragraph
+   of the article has it. An edge that stops above the provision the text names says so in
+   `fallback_level` (`item_to_article`, `item_to_paragraph`, `paragraph_to_article`). Before v2.9.0
+   about 50,000 such edges stopped at the article or paragraph and were marked `exact`.
+
 ## Quality
 
 ### Resolution rates
@@ -130,10 +145,44 @@ The numerators and denominators are in `jp_cites_stats.json`. Excluded from the 
 | cross-law | <!--v:res.external-->81.7%<!--/v--> |
 | relative | <!--v:res.referential-->90.0%<!--/v--> |
 
-### Precision (preliminary)
+### Blind check of precision and recall (2026-12-26)
+Edges and text chunks were drawn at random from the whole graph (e-Gov bundle of 2026-12-10). The
+plan, the scoring code and the sample were fixed before anyone read it. Readers saw the sentence and
+the law texts, not the graph's answer, and wrote down which provision is cited.
+- **Who read.** Three Claude models: two read everything independently (Sonnet 5.6, Haiku 5.5); the
+  third (Opus 5.6) re-read, without being told why, the cases where they differed or both differed
+  from the graph, plus a random 10% of the rest. **No human expert has checked the answers.** The
+  rules were written with an assistant from the same model family, so a misreading they share would
+  not show up.
+- **Fresh samples.** Each version was measured on provisions that had not been looked at before,
+  including while its rules were being written.
+
+| | v2.7.0–v2.8.1 | v2.9.0 |
+|---|---|---|
+| edges outside `amend_suppl` (93% of CITES) | 251/260 = 96.5% (93.6–98.2) | **257/260 = 98.8% (96.7–99.6)** |
+| `amend_suppl` (confidence 0.4) | 16/40 = 40% (26–55) | 9/40 = 22.5% (12–38) |
+
+The two columns are different samples, so they do not by themselves show an improvement. On the same
+366 citations, v2.8.1 links 310 to the right provision and v2.9.0 links 323, with none lost (exact
+McNemar p < 0.001). In the v2.8.1 column, edges that stopped at the article or paragraph of a cited
+item count as right; counted as wrong, it is 94.2% (90.7–96.5). The `amend_suppl` rule is the same in
+both; over three samples it is right in 38 of 120 (32%, 24–40).
+
+Of the changed links in v2.9.0, all 80 sampled grouped references were right, and all 50 sampled links
+that were removed had been wrong.
+
+**Recall (v2.9.0).** In 200 random text chunks the readers found 416 `第N条` and relative references;
+all were extracted. Bare `第N項`/`第N号` are not extracted by design; counting them, 87% (82–92). Of the
+366 citations whose target is in the graph, 87% (79–94) link to the right provision, 40 have no edge
+and 3 go to another law.
+
+Releases up to v2.8.1 gave precision as ≈99%. That came from the authors' own samples below and was
+higher than the 96.5% the blind check found for the same version.
+
+### Precision by rule: the authors' own samples
 Edges were drawn at random per resolution rule (290 edges over 18 rules) and checked against the
-source text and the target provision during development. Read the figures as the rule authors' own
-check, not an independent measurement:
+source text and the target provision during development (v2.3–v2.7). Read the figures as the rule
+authors' own check, not an independent measurement:
 - **Who judged.** The people who wrote the rules: the developer working with an AI assistant, which
   read the e-Gov text for the recent samples. One judge per edge, not blind. A pattern misread when a
   rule was written can be misread again when its edges are judged.
@@ -143,8 +192,7 @@ check, not an independent measurement:
   footnote ³, the check of citations to 「削除」 provisions) read the same textual markers as the
   resolver, so an error both share does not show up.
 - **Precision only.** The samples hold edges the resolver made. Citations it never extracted are not
-  in them: how many it misses has not been measured for v2 (resolution rates above count only the
-  citations it extracted).
+  in them (see the blind check above for those).
 
 | rule | edges | sample correct | precision (95% Wilson) |
 |---|---:|---:|---|
@@ -203,12 +251,18 @@ found and fixed were:
   promulgation parenthetical without a number sent to the citing law; articles in a `…に係る部分に限る`
   parenthetical of another law's provision sent to the citing law; a carry from `同法` landing on a
   「削除」 article while the citing law has it (v2.7.0)
+- items cited without a paragraph stopping at the article and marked `exact`; `同項` after a bare
+  `第N項` falling back to the source's own paragraph; `前項`/`同条` swallowed into the law name that
+  follows (`前項の規定は、抵当証券法第三条`); grouped `前二項` never extracted; `前条`/`前項` inside a
+  quotation, and `同条` for the amending law's own article, linked as if they were the source's (v2.9.0)
 
 Remaining error types:
+- a bare `第N条` in an amending law's 附則 that is the amending law's own article (`amend_suppl`; 16,988
+  are followed by `の規定による改正前`/`改正後`, which only fits the amending law)
 - article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`) when the citing law also has
   that article, so the fallback does not apply
-- `同項` after a bare `第N項` of the same article (bare paragraphs are not extracted, so it falls back
-  to the source's own paragraph)
+- `同条`/`同項` inside a quotation that take a citation outside it as antecedent
+- `前項` that jumps over a paragraph an excerpted text leaves out (246 edges)
 - `同章`-style division references, and a 人事院規則 cited by number alone (`規則一四―一七第四条`)
 - a law named without an article is not an antecedent of `同法`
   (`信用金庫法の目次の改正規定、同法第四十六条`)
@@ -218,8 +272,8 @@ Remaining error types:
 - a `除く` parenthetical after another law's provision that excepts the citing law's own article
   (労働組合法 `一般社団法人…法律第七十八条（第八条に規定する場合を除く。）`) goes to the other law
 
-The blind, multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md) is the way to
-turn these into validated figures.
+The multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md), carried out by human
+readers, is the way to turn these into validated figures.
 
 ### Retrieval
 See the README benchmark. On 1,186 NTA questions the citation graph raises Recall@10 from 0.31 to 0.51 over a
@@ -230,8 +284,8 @@ character-trigram BM25 baseline, with no embeddings.
 - No node for repealed laws, amending acts, treaties, case law, 通達 or local ordinances.
 - Subitems (イ・ロ・ハ) are folded into their item. Tables keep text only.
 - DELEGATES_TO targets the delegated-to law, not an article.
-- Precision figures are the rule authors' own check: small, single-judge, non-blind samples taken
-  after fixes. Extraction recall (citations the extractor misses) is not measured for v2.
+- Precision and recall were measured by AI readers, not human experts, on 260 edges and 200 text
+  chunks of one e-Gov bundle. The per-rule figures are the rule authors' own small samples.
 
 ## Related work
 - **弁護士ドットコム (DDS 2026)** built a citation graph over e-Gov statutes (条・項・号) together with

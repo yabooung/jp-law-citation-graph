@@ -1,5 +1,43 @@
 # Changelog
 
+## v2.9.0 — 2026-12-26
+
+Resolver fixes for errors found in the first blind check of precision and recall, and a corrected
+precision figure. Measured by building the same e-Gov bundle (2026-12-10, 9,002 laws, as-of
+2026-12-11) with v2.8.1 and with this version: **CITES 1,415,529 → 1,492,704**; edges that point at
+their own source 8,497 → 1,548.
+
+- **Precision was overstated.** Releases up to v2.8.1 said ≈99%, from the rule authors' own samples. A
+  blind check of that version gives **96.5%** (251 of 260 random edges, 95% interval 93.6–98.2). This
+  version, on a fresh sample, gives **98.8%** (257 of 260, 96.7–99.6). Both leave out `amend_suppl`
+  edges (confidence 0.4), which are right about a third of the time (38 of 120; the docs said about
+  40%). The readers were three Claude models that did not see the graph's answers; **no human expert
+  has checked this**. On the same 366 citations v2.8.1 links 310 to the right provision and this
+  version 323, none lost. Recall is measured for the first time. See `docs/METHODOLOGY.md`.
+- **Grouped references**: `前二項`, `前三条`, `前二号`, `前各項` and the like were never extracted (about
+  27,000 places). They now give one edge per provision (`REFERENTIAL/前N項`, `前N条`, `前N号`, `前各項`,
+  `前各条`), at 24,663 places. When a provision meant is missing from the block (mostly excerpted
+  附則), none is linked. 80 of 80 sampled are right.
+- **Items cited without a paragraph**: `第三条第一号` stopped at the article and was marked `exact`. It
+  now links to the item when only one paragraph has it (58,296 places). Edges that still stop above the
+  cited provision say so with two new `fallback_level` values, `item_to_article` (2,888) and
+  `item_to_paragraph` (5,623). **If you filter on `fallback_level == "exact"`, these are no longer
+  included.**
+- **`同項`/`同号` after a bare `第N項`** (`第一項の請求があつたときは…同項`) took the citing paragraph itself;
+  they now take the bare paragraph (16,474 places), or have no target when it is unclear whose
+  paragraph it is (1,265).
+- **`前項の規定は、○○法第N条`**: the extractor read `前項` as part of the law's name. Both are linked now
+  (6,838 places).
+- **Links removed**: `前条`, `前項` and the like inside a `「…」` quotation (7,490 places; they are relative
+  to where the quoted text goes) with the `同条`/`同項` that depend on them (675), and `同条` for an amending
+  law's own article (1,039). 50 of 50 sampled had been wrong. The counts here and under grouped
+  references are against an intermediate build that already had the other fixes in this list.
+- **Resolution rate of relative references falls** (90.0% → 88.4% on that bundle) because these removed
+  links count as unresolved. Same-law (97.1%) and cross-law (81.7% → 81.8%) rates hardly move.
+- **Retrieval benchmark** (same bundle): BM25 + graph Recall@10 0.5051 → 0.5067, MRR@50 0.3576 → 0.3590;
+  BM25 alone unchanged. `pending-breaks` lists 1,091 open breaks on that bundle instead of 1,077.
+- Numbers in the docs that come from `/data` change with the next Hugging Face snapshot.
+
 ## v2.8.1 — 2026-12-15
 
 `jlawcite mcp` keeps downloaded data current. Until now it downloaded a snapshot only when it found

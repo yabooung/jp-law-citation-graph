@@ -196,16 +196,14 @@ def v07_kpi(stats: dict, totals: dict) -> CheckResult:
     """KPI gating against design doc §5."""
     failed: list[str] = []
 
-    int_resolved = stats.get("internal_resolved_exact", 0) + stats.get(
-        "internal_resolved_paragraph_to_article", 0)
+    int_resolved = sum(v for k, v in stats.items() if k.startswith("internal_resolved_"))
     int_total = int_resolved + stats.get("internal_unresolved", 0)
     if int_total:
         rate = int_resolved / int_total
         if rate < _KPI["internal_resolution_min"]:
             failed.append(f"internal_resolution {rate:.2%} < {_KPI['internal_resolution_min']:.0%}")
 
-    ext_resolved = stats.get("external_resolved_exact", 0) + stats.get(
-        "external_resolved_paragraph_to_article", 0)
+    ext_resolved = sum(v for k, v in stats.items() if k.startswith("external_resolved_"))
     ext_total = ext_resolved + stats.get("external_unresolved_law", 0) + stats.get(
         "external_unresolved_target", 0)
     if ext_total:

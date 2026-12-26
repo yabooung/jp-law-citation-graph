@@ -177,8 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     cs_path = a.parsed / "jp_cites_stats.json"
     cs = json.loads(cs_path.read_text(encoding="utf-8")) if cs_path.exists() else {}
     totals = parse_stats.get("totals", {})
-    int_k = cs.get("internal_resolved_exact", 0) + cs.get("internal_resolved_paragraph_to_article", 0)
-    ext_k = cs.get("external_resolved_exact", 0) + cs.get("external_resolved_paragraph_to_article", 0)
+    int_k = sum(v for k, v in cs.items() if k.startswith("internal_resolved_"))
+    ext_k = sum(v for k, v in cs.items() if k.startswith("external_resolved_"))
     ref_k = cs.get("referential_resolved", 0)
     snap = json.loads(a.snapshot.read_text(encoding="utf-8")) if a.snapshot.exists() else {}
     stats = {
