@@ -31,6 +31,7 @@ from tqdm import tqdm
 from jlawcite.citation import (
     extract_amendments,
     extract_attachment_refs,
+    extract_bare_paragraphs,
     extract_delegations,
     extract_divisions,
     extract_external,
@@ -339,6 +340,10 @@ def main():
                     item_path = rec.raw_attributes.get("item_path") or str(rec.item_num)
                     article_index[scope + (rec.article_path, rec.paragraph_num,
                                            item_path)] = rec.id
+                    # 第N条第K号 (no paragraph): the item, when only one paragraph has it;
+                    # "" marks an item number found in several paragraphs (v3.6).
+                    k = scope + (rec.article_path, None, item_path)
+                    article_index[k] = "" if k in article_index else rec.id
 
             if rec.type == "Attachment" and rec.law_id:
                 # Reverse out the slug from the node id (`{law_id}_at-{slug}`)
@@ -897,14 +902,23 @@ def main():
             explicit.sort()
             ctx = law_contexts.get((src_law_id, src_skey))
             quoted = _quote_spans(text)
-            for ref in extract_referential(text, mask_spans=spans):
+            refs = extract_referential(text, mask_spans=spans)
+            taken = spans + [ir.span for ir in int_refs] + [r.span for r in refs]
+            for ref in sorted(refs + extract_bare_paragraphs(text, taken), key=lambda r: r.span):
+                if ref.kind in ("第N項", "表の項") or (ref.kind == "本条" and ref.paragraph):
+                    explicit.append(_bare_paragraph(ref, text, explicit, own_scope, src_art_path,
+                                                    article_index, quoted))
+                    explicit.sort(key=lambda e: e[0])
+                    if ref.kind != "本条":
+                        continue
                 if ref.kind in _SELF_OR_MODIFIER:
                     # 本条/本項 (self) and 各号 (「次の各号」「第一項各号」 modifier)
                     cites_stats["referential_self"] += 1
                     continue
                 targets = _resolve_referential_ref(
                     ref, explicit, own_scope, src_art_path, src_pnum, src_item_path,
-                    ctx, article_index, quoted)
+                    ctx, article_index, quoted,
+                    amending=in_amend_suppl and _is_amending_article(ref, text, spans))
                 if targets is None:
                     resolved = resolve_referential(
                         ref.kind, src_law_id, src_skey, src_art_path, src_pnum,
@@ -915,6 +929,13 @@ def main():
                     targets = [(resolved.target_id, resolved.fallback_level)] if resolved else []
                 if not targets:
                     reason = getattr(targets, "reason", None)
+                    if reason is None and ref.kind in ("前条", "次条", "前項", "次項"):
+                        # An excerpted 附則 lacks it, but it is still what a following
+                        # 同条/同項 means (「前条第一項の規定…同項」), so that has no target (v3.6).
+                        explicit.append((ref.span[1], ("X", "unresolved_relative"), "",
+                                         ref.paragraph or (0 if ref.kind[1] == "項" else None),
+                                         ref.item_path, ref.kind[1] == "条"))
+                        explicit.sort(key=lambda e: e[0])
                     if reason in _OUT_OF_SCOPE:
                         # 「旧法第十条…同条第二項」: out of scope like its antecedent
                         key = f"referential_{reason}"
@@ -1008,6 +1029,9 @@ def _build_family_index(name_to_id: dict[str, str]) -> dict[str, dict[str, str]]
 
 
 _SELF_OR_MODIFIER = {"本条", "本項", "本法", "本令", "本規則", "各号"}
+_GROUP_KINDS = {"前N条", "前各条", "前N項", "前各項", "前N号"}
+# Relative to the place the text stands in (同条/同項/同号 have an antecedent instead).
+_POSITIONAL = {"前条", "次条", "前項", "次項", "前号", "次号", "前各号"} | _GROUP_KINDS
 
 
 class _OutsideCorpus(list):
@@ -1037,9 +1061,83 @@ def _quote_spans(text: str) -> list[tuple[int, int]]:
     return out
 
 
+# 「第四条の規定の施行の際現に同条の規定による改正前の○○法…」
+_AMENDING_ARTICLE_TAIL = re.compile(r"の規定(?:による(?:改正|廃止)|の施行)")
+
+
+def _is_amending_article(ref, text: str, ext_spans: list[tuple[int, int]]) -> bool:
+    """True if a 同条 in an amending law's 附則 is that law's own article: 「第四条の規定（同条中
+    消費税法第二条…の改正規定」 (an article that amends another law) and 「同条の規定による改正前の」
+    (v3.7)."""
+    if ref.kind != "同条" or ref.paragraph or ref.item:
+        return False
+    end = ref.span[1]
+    return bool(_AMENDING_ARTICLE_TAIL.match(text, end)) or (
+        text[end:end + 1] == "中" and any(s in (end, end + 1) for s, _ in ext_spans))   # the name may keep 中
+
+
+def _resolve_group(kind: str, count: int | None, own_scope, src_art_path, src_pnum, src_item_path,
+                   ctx, index) -> list[tuple[str, str]]:
+    """前N項/前各項, 前N条/前各条, 前N号 → every provision meant, or [] unless all of them are in
+    the block (an excerpted 附則 may lack some) (v3.7)."""
+    if kind in ("前N項", "前各項"):
+        if not src_pnum:
+            return []
+        first = src_pnum - count if count else 1
+        ids = [index.get(own_scope + (src_art_path, p)) for p in range(first, src_pnum)] if first > 0 else []
+    elif kind == "前N号":
+        items = ctx.item_ids_by_para.get((src_art_path, src_pnum), [])
+        idx = next((i for i, (ip, _) in enumerate(items) if ip == src_item_path), None)
+        ids = [i for _, i in items[idx - count:idx]] if idx is not None and idx >= count else []
+    else:
+        paths, idx = ctx.article_paths, ctx.art_path_to_idx.get(src_art_path)
+        if idx is None or idx < (count or 1):
+            return []
+        run = paths[idx - count if count else 0:idx + 1]
+        if not all(_adjacent_articles(a, b) for a, b in zip(run, run[1:])) or (
+                not count and run[0] != "1"):
+            return []
+        ids = [ctx.article_id_by_path.get(p) for p in run[:-1]]
+    return [(i, "exact") for i in ids] if ids and all(ids) else []
+
+
+def _bare_paragraph(ref, text: str, explicit, own_scope, src_art_path, index, quoted) -> tuple:
+    """Antecedent entry (see `explicit`) for a 第N項 written without an article, so that
+    「第一項の請求があつたときは…同項」 means 第一項 and not the citing paragraph (v3.6).
+
+    Article: that of the citation it continues (「法第三条第一項及び第二項」, 「第五条中「第一項」」,
+    「法第三条（第一項に係る部分に限る。）」),
+    otherwise the citing article. Without a known article — inside a 読み替え quotation, after
+    a name (「旧第二項」「別表第一第二項」), or when the citing article has no such paragraph —
+    the entry has no target, so a following 同項 gets none either. names_article is None:
+    同条 skips it, and 同号 does too unless it names an item."""
+    s, end = ref.span
+
+    def entry(scope):
+        return end, scope, src_art_path, ref.paragraph, ref.item_path, None
+
+    if ref.kind == "本条":
+        return entry(own_scope)
+    if ref.kind == "表の項":
+        return entry(("X", "table_row"))
+    prev = next((e for e in reversed(explicit) if e[0] <= s), None)
+    if prev:
+        gap = text[prev[0]:s]
+        if (gap == "（" and prev[3] is None) or gap and ENUM_GAP_PAT.match(gap) and (
+                prev[3] is not None or gap.endswith("中「") or (gap[0] == "（" and gap[-1] == "）")):
+            return end, prev[1], prev[2], ref.paragraph, ref.item_path, None
+    if any(a < s < b for a, b in quoted):
+        return entry(("X", "quoted_paragraph"))
+    if re.search(r"[一-鿿々）](?<!乃至)\Z", text[:s]):   # \Z: 「二<newline>第六項の」 is not a name
+        return entry(("X", "named_paragraph"))
+    return entry(own_scope if index.get(own_scope + (src_art_path, ref.paragraph))
+                 else ("X", "missing_paragraph"))
+
+
 def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
                              src_item_path, ctx, index,
-                             quoted: list[tuple[int, int]] = ()) -> list[tuple[str, str]] | None:
+                             quoted: list[tuple[int, int]] = (),
+                             amending: bool = False) -> list[tuple[str, str]] | None:
     """Structural referential tokens. Returns [(target_id, fallback_level)]
     ([] = unresolved), or None when the token is not handled here (law-level
     tokens like 同法/新法 go to resolve_referential).
@@ -1051,6 +1149,9 @@ def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
     a 「…」 quotation are not antecedents of a token outside it.
     前条/次条/前項/次項/前号/次号 navigate the source's own 本則 or 附則 block. A trailing locator (同条第二項) narrows
     the target. Resolved 同条/同項 become antecedents for later tokens.
+    `amending`: a 同条 that is the amending law's own article (_is_amending_article), not in
+    the corpus. A 前項 etc. inside a 「…」 quotation is relative to the place the quoted text is
+    put (読み替え), not to this provision, so it has no target either (v3.7).
     """
     kind = ref.kind
     before = [e for e in explicit if e[0] <= ref.span[0]]
@@ -1079,6 +1180,15 @@ def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
             explicit.sort()
         return [hit] if hit else []
 
+    if amending:
+        return resolve(("X", "amending_law"), "", None, None)
+    if kind in _POSITIONAL and any(s <= ref.span[0] < e for s, e in quoted):
+        return _OutsideCorpus("quoted_relative") if kind in _GROUP_KINDS or kind == "前各号" \
+            else resolve(("X", "quoted_relative"), "", ref.paragraph or (0 if kind[1] == "項" else None),
+                         ref.item_path)
+    if kind in _GROUP_KINDS:
+        return _resolve_group(kind, ref.count, own_scope, src_art_path, src_pnum, src_item_path,
+                              ctx, index) if ctx else []
     if kind == "同条":
         scope, art = ((prev_article[1], prev_article[2]) if prev_article
                       else (own_scope, src_art_path))
@@ -1093,6 +1203,7 @@ def _resolve_referential_ref(ref, explicit, own_scope, src_art_path, src_pnum,
             return []
         return resolve(own_scope, src_art_path, src_pnum, ref.item_path)
     if kind == "同号":
+        prev = next((e for e in reversed(before) if e[5] is not None or e[4] is not None), None)
         if prev and prev[4] is not None:
             return resolve(prev[1], prev[2], prev[3], prev[4])
         return []
@@ -1474,10 +1585,8 @@ def _suppl_scope(original_suppl: dict[str, str], law_id: str) -> tuple | None:
 def _match_depth(index: dict[tuple, str], scope: tuple, art_path: str,
                  pnum: int | None, item_path: str | None) -> int:
     """How deep a citation matches in `scope`: 3 item, 2 paragraph, 1 article, 0 none.
-    _resolve_target falls back from a missing item to its paragraph and still calls it
-    'exact' (v3.5)."""
-    if pnum is not None and item_path is not None \
-            and index.get(scope + (art_path, pnum, item_path)):
+    pnum None with an item: the item, when a single paragraph has it (v3.6)."""
+    if item_path is not None and index.get(scope + (art_path, pnum, item_path)):
         return 3
     if pnum is not None and index.get(scope + (art_path, pnum)):
         return 2
@@ -1494,7 +1603,9 @@ def _resolve_target(
     """Specificity-aware lookup. See docs §4.1.
 
     Returns (target_id, fallback_level) or None.
-    Fallback levels: 'exact' | 'paragraph_to_article' | 'law_only'.
+    Fallback levels: 'exact' | 'paragraph_to_article' | 'item_to_article' |
+    'item_to_paragraph' | 'law_only'. A target coarser than the citation is never
+    called 'exact' (v3.6; before, a missing item was).
 
     Note: 'law_only' fallback is intentionally NOT used here in Phase 2 —
     Phase 3 wires that in along with promulgation matching. For now,
@@ -1502,8 +1613,8 @@ def _resolve_target(
     """
     if scope is None:
         return None
-    # Item exact
-    if pnum is not None and item_path is not None:
+    # Item exact (pnum None: 第N条第K号, an item only one paragraph of the article has)
+    if item_path is not None:
         tgt = index.get(scope + (art_path, pnum, item_path))
         if tgt:
             return tgt, "exact"
@@ -1511,13 +1622,14 @@ def _resolve_target(
     if pnum is not None:
         tgt = index.get(scope + (art_path, pnum))
         if tgt:
-            return tgt, "exact"
+            return tgt, "exact" if item_path is None else "item_to_paragraph"
     # Article-level (either pnum was None, or specific paragraph not found)
     tgt = index.get(scope + (art_path,))
     if tgt:
         # Distinguish "paragraph requested but only article known" from
         # "article-only request"
-        fb = "paragraph_to_article" if pnum is not None else "exact"
+        fb = ("paragraph_to_article" if pnum is not None
+              else "item_to_article" if item_path is not None else "exact")
         return tgt, fb
     return None
 

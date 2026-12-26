@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.8.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.9.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -24,7 +24,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.42M<!--/v--> citation edges · <!--v:delegates-->67,961<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,581<!--/v--> 別表/様式 references |
 | **Law → law network** | <!--v:pairs-->71,197<!--/v--> distinct pairs · <!--v:article_links-->466,216<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.1%<!--/v--> · cross-law <!--v:res.external-->81.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->90.0%<!--/v--> |
-| **Precision** | ≈99% on the rule authors' own samples of the rules covering 86% of edges (not independent, see below) |
+| **Precision** | 98.8% (95% CI 96.7–99.6; 257 of 260 random edges), read blind by three AI models, **not by human experts**; citations inside amending-law 附則 excluded (see below) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
 | **Updates** | Rebuilt monthly from e-Gov; each snapshot is tagged on Hugging Face (`jlawcite download --list`, `--snapshot YYYY-MM-DD` to pin one) |
@@ -149,13 +149,17 @@ or hybrid retrievers.
 - **Resolution rates** leave out citations whose target is not in a current-law corpus: pre-amendment
   text (旧法), amending acts (改正法), and citations inside amending-law 附則 blocks. A build counts
   these separately in `data/parsed/jp_cites_stats.json`.
-- **Precision is preliminary.** 290 random edges (10–30 per resolution rule) were checked against
-  their source text during development by the rule authors (the developer working with an AI
-  assistant). Each error class that turned up was fixed and the rule sampled again. The rules
-  covering 86% of edges now measure ≈99%. This is not an independent measurement: samples are small
-  (10/10 still has a 72% lower bound), one judge, not blind, taken after the fixes, and they hold
-  only edges the resolver made, not citations it missed. Treat it as indicative. Citations inside amending-law 附則 are about 40% right and are flagged with
-  confidence 0.4. A bare 第N条 the citing law does not have, linked to the law cited last in the same
+- **Precision: 98.8%** (257 of 260 random edges, 95% interval 96.7–99.6). Three AI models (Claude)
+  read each sampled citation in the source text without seeing the graph's answer; the third settled
+  the cases where the first two, or the graph, disagreed. **No human expert has checked this**, and the
+  readers come from the same model family as the assistant that helped write the rules. Releases up to
+  v2.8.1 said ≈99% from the rule authors' own samples; the same blind check gave them 96.5%
+  (93.6–98.2).
+- **Citations it misses.** In 200 random text chunks every 第N条 and relative reference was extracted
+  (416 of 416). Bare 第N項 / 第N号 are not extracted; with those it is 87%. Of the citations whose target
+  is in the graph, 87% (79–94) link to the right provision; most of the rest have no edge.
+- **Low-confidence edges.** Citations inside amending-law 附則 are right about a third of the time
+  (38 of 120), are left out of the precision above and are flagged with confidence 0.4. A bare 第N条 the citing law does not have, linked to the law cited last in the same
   sentence (mostly 読み替え), has confidence 0.7. Citations of pre-amendment text (「旧○○法第N条」) point at the current version and
   carry `version: "pre_amendment"`. Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
 - **Scope.** National statutes in force only: no case law, 通達, local ordinances, or text of repealed
@@ -193,8 +197,7 @@ each (source, target) link once. Every release since is in [CHANGELOG.md](https:
 
 ## Contributing
 Issues and PRs are welcome: [CONTRIBUTING.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CONTRIBUTING.md). A blind annotation round
-(`eval/`) would turn the preliminary precision into a validated number, and it is the most useful
-single contribution.
+by human readers (`eval/`) is the most useful single contribution: so far only AI models have done one.
 
 ## License
 Code: Apache-2.0. Data: CC BY 4.0 (source: e-Gov 法令データ; NTA 質疑応答事例 for `eval/v2/nta_gold.jsonl`).
@@ -204,7 +207,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.8.1},
+  version = {2.9.0},
   year    = {2026},
   note    = {e-Gov 2026-12-14 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}
