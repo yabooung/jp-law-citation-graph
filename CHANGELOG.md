@@ -25,6 +25,7 @@ bundle (2026-12-10, 9,002 laws, as-of 2026-12-11) with v2.9.0 and with this vers
   cited bare in their 附則 and `resolution_excluded.amend_suppl` the other amended laws', so the first
   goes up and the second goes down. Resolution rates leave them out, as before.
 - **Retrieval benchmark** (same bundle): BM25 + graph Recall@10 0.5067 as before, MRR@50 0.3590 → 0.3591.
+  `pending-breaks` lists 1,091 open breaks, as before.
 - Numbers in the docs that come from `/data` change with the next Hugging Face snapshot.
 
 ## v2.9.0 — 2026-12-26
