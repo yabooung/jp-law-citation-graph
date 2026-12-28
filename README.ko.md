@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **한국어** · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.9.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.10.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
@@ -104,9 +104,9 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 ## 품질과 한계
 - 본문 없는 법령은 0개입니다. 무결성 검사 11개를 모두 통과했고, 같은 입력이면 같은 출력이 나옵니다.
 - 해석률의 분모에서는 대상 본문이 코퍼스에 없는 인용(개정 전 법령, 개정법, 개정법 附則 안의 인용)을 뺐습니다. 빌드하면 이 인용들을 `data/parsed/jp_cites_stats.json`에 따로 집계합니다.
-- **정확도는 98.8%입니다**(무작위 엣지 260개 중 257개, 95% 구간 96.7–99.6). AI 모델 셋(Claude)이 그래프의 답을 보지 않고 원문을 읽어 정했고, 앞의 두 모델이나 그래프의 답이 갈린 것은 세 번째 모델이 다시 읽었습니다. **사람 전문가가 검증한 것은 아니며**, 판독한 모델은 규칙 작성을 도운 AI와 같은 계열입니다. v2.8.1까지 적은 "약 99%"는 규칙을 만든 쪽이 직접 점검한 값이었고, 같은 블라인드 방법으로 재면 96.5%(93.6–98.2)였습니다.
+- **정확도는 98.8%입니다**(무작위 엣지 260개 중 257개, 95% 구간 96.7–99.6. v2.9.0에서 쟀고 이 엣지들의 규칙은 그 뒤로 같습니다). AI 모델 셋(Claude)이 그래프의 답을 보지 않고 원문을 읽어 정했고, 앞의 두 모델이나 그래프의 답이 갈린 것은 세 번째 모델이 다시 읽었습니다. **사람 전문가가 검증한 것은 아니며**, 판독한 모델은 규칙 작성을 도운 AI와 같은 계열입니다. v2.8.1까지 적은 "약 99%"는 규칙을 만든 쪽이 직접 점검한 값이었고, 같은 블라인드 방법으로 재면 96.5%(93.6–98.2)였습니다.
 - **놓치는 인용.** 무작위로 뽑은 본문 조각 200개에서 「第N条」와 상대 표현 416개를 모두 찾았습니다. 조 없이 적은 「第N項」「第N号」는 뽑지 않으며, 이것까지 세면 87%입니다. 대상이 그래프에 있는 인용 중 바른 조항으로 이은 것은 87%(79–94)이고, 나머지는 대부분 엣지가 없습니다.
-- **신뢰도가 낮은 엣지.** 개정법 附則 안의 인용은 3분의 1가량(120개 중 38개)만 맞아서 confidence 0.4로 표시했고, 위 정확도에서는 뺐습니다. 인용한 법령에 없는 「第N条」를 같은 문장에서 마지막으로 인용한 법령에 연결한 엣지(주로 읽어바꾸기)는 confidence 0.7입니다. 자세한 내용은 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)와 [docs/ko/DATASET.md](docs/ko/DATASET.md)에 있습니다.
+- **신뢰도가 낮은 엣지.** 개정법 附則 안에 법령 이름 없이 적힌 「第N条」는 위 정확도에서 뺐습니다. v2.9.0까지는 모두 그 附則이 실린 법령의 조로 이었고 3분의 1가량만 맞았습니다. v2.10.0부터는 글귀로 가립니다. 개정법 자신의 조는 잇지 않습니다. 이 법령의 조라고 읽히는 것(「第十四条の改正規定」)은 표본 60개 중 54개(90%, 79.9–95.3)가 맞아 confidence 0.9, 글귀로 가려지지 않는 것은 30개 중 19개(63%, 46–78)가 맞아 confidence 0.4로 표시했습니다. 인용한 법령에 없는 「第N条」를 같은 문장에서 마지막으로 인용한 법령에 연결한 엣지(주로 읽어바꾸기)는 confidence 0.7입니다. 자세한 내용은 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)와 [docs/ko/DATASET.md](docs/ko/DATASET.md)에 있습니다.
 - 범위는 현행 국가 법령뿐입니다. 판례·통달·조례, 폐지 법령과 개정법의 본문은 들어 있지 않습니다. イ·ロ·ハ 세목은 호 본문에 합쳐져 있습니다.
 
 ## v1에서 v2로

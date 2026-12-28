@@ -1,4 +1,4 @@
-# Data Card — JLaw-CiteGraph v<!--v:version-->2.9.0<!--/v-->
+# Data Card — JLaw-CiteGraph v<!--v:version-->2.10.0<!--/v-->
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
@@ -62,7 +62,8 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `INTERNAL_PAT` | same-law `第N条` |
 | `REFERENTIAL/前条`, `…/同項`, `…/前号`, … | relative references |
 | `REFERENTIAL/前N項`, `…/前N条`, `…/前N号`, `…/前各項`, `…/前各条`, `…/前各号` | grouped references (`前二項`, `前三条`): one edge per provision, `raw` keeps the words of the text |
-| `INTERNAL_PAT/amend_suppl` | `第N条` inside an amending law's 附則 (**low confidence 0.4**) |
+| `INTERNAL_PAT/amend_target` | bare `第N条` inside an amending law's 附則 whose wording points at the law the 附則 is printed in: `第十四条の改正規定`, `改正後の第七条` (**confidence 0.9**, v2.10.0) |
+| `INTERNAL_PAT/amend_suppl` | bare `第N条` inside an amending law's 附則 whose wording does not settle whose article it is (**low confidence 0.4**) |
 
 ### `fallback_level` — how deep the edge goes
 | value | meaning |
@@ -86,9 +87,10 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
   | cross-law citations | <!--v:res.external.k-->690,697<!--/v--> / <!--v:res.external.n-->844,357<!--/v--> | <!--v:res.external-->81.8%<!--/v--> |
   | relative references | <!--v:res.referential.k-->489,792<!--/v--> / <!--v:res.referential.n-->554,312<!--/v--> | <!--v:res.referential-->88.4%<!--/v--> |
 
-- **Precision:** 98.8% (257 of 260 random edges, 95% interval 96.7–99.6) outside `amend_suppl`, read
-  blind by three AI models (Claude). Not checked by human experts. `amend_suppl` edges are right about
-  a third of the time (38 of 120).
+- **Precision:** 98.8% (257 of 260 random edges, 95% interval 96.7–99.6) outside `amend_target` and
+  `amend_suppl`, measured on v2.9.0 (those rules have not changed since). `amend_target`: 90% (54 of 60,
+  79.9–95.3). `amend_suppl`: 63% (19 of 30, 46–78). Read blind by three AI models (Claude), not checked
+  by human experts.
 - **Recall:** all 416 `第N条` and relative references in 200 random text chunks were extracted; 87%
   (79–94) of those whose target is in the graph link to the right provision. Details and limits:
   [docs/METHODOLOGY.md](docs/METHODOLOGY.md).

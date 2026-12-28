@@ -287,14 +287,18 @@ scope는 本則 `("M", law_id)` 또는 附則 블록 `("S", law_id, suppl_tag)`�
 범위 밖이면 뒤 조문도 같은 분류로 집계한다(자기 법령으로 오연결하지 않음).
 
 **개정 附則 안의 인용.** 개정법 附則 블록(`suppl_amend_law_num` 있음)의 인용은
-KPI에서 제외하고 `internal_amend_suppl_*`로 따로 집계한다. 맨 「第N条」는 개정법 자신의
-조문일 수 있어(표본 정확도 약 3분의 1, 38/120) 엣지에 `confidence: 0.4`, `extracted_from: INTERNAL_PAT/amend_suppl`을 단다.
+KPI에서 제외하고 `internal_amend_suppl_*`로 따로 집계한다. 맨 「第N条」는 글귀로 누구의 조인지 가른다(v3.8, `jlawcite/amending_refs.py`).
+「第N条の改正規定」「改正後の第N条」는 이 법령의 조다(`INTERNAL_PAT/amend_target`, `confidence: 0.9`).
+「第N条の規定による改正後の」「第N条中○○法…の改正規定」, 개정법에 조가 있을 때의 「第N条の規定は…施行する」는
+개정법 자신의 조라 엣지를 만들지 않고 `internal_amending_law`로 센다. 「第三条中○○法…、第十条の改正規定」의 第十条는
+그 다른 법령의 조라 역시 잇지 않는다(`internal_amend_suppl_other_law`). 글귀로 가려지지 않으면
+`confidence: 0.4`, `INTERNAL_PAT/amend_suppl`로 남긴다.
 「附則第N条」는 e-Gov가 개정 附則을 抄로만 수록해 대상이 없는 경우가 많다.
 
 **`extracted_from` 값**: `EXTERNAL_FULL_PAT/{via}`, `NAKED_LAW_PAT/{via}`,
 `INTERNAL_PAT`, `INTERNAL_PAT/enum_carryover`, `INTERNAL_PAT/division_carry`(v3.3),
 `INTERNAL_PAT/carry_fallback`(v3.4), `INTERNAL_PAT/paren_carry`·`INTERNAL_PAT/rule_title`·
-`INTERNAL_PAT/law_number`(v3.5), `INTERNAL_PAT/amend_suppl`, `REFERENTIAL/{token}`. `via` ∈ promulgation, canonical, old_name, alias,
+`INTERNAL_PAT/law_number`(v3.5), `INTERNAL_PAT/amend_target`(v3.8), `INTERNAL_PAT/amend_suppl`, `REFERENTIAL/{token}`. `via` ∈ promulgation, canonical, old_name, alias,
 prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_abbrev.
 
 ### 4.6 v3.3 이후 해소 규칙
@@ -497,3 +501,4 @@ CI에서 V01–V05, V08–V10이 FAIL이면 머지 차단.
 | v3.5 (공개 v2.7.0) | 2026-12-12 | 범위를 좁히는 괄호(`paren_carry`), 인사원 규칙 제목(`rule_title`), 법률 번호 이름(`law_number`), といふ·번호 없는 공포 괄호, 이어받은 대상이 削除일 때, 及ヒ·並ヒニ (§4.6) |
 | v3.6 (v2.9.0에 포함) | 2026-12-26 | 항 없이 적은 호, `item_to_article`·`item_to_paragraph`, 조 없는 第N項을 同項의 선행사로, 법령 이름 앞의 前項·同条 (§4.6) |
 | v3.7 (공개 v2.9.0) | 2026-12-26 | 前二項·前三条·前二号·前各項 등 묶음 표현, 「」 안의 前条·前項 등과 개정법 자신의 조인 同条는 대상 없음 (§4.6) |
+| v3.8 (공개 v2.10.0) | 2026-12-28 | 개정 附則의 맨 「第N条」를 글귀로 가름: `INTERNAL_PAT/amend_target` 신설, 개정법 자신의 조와 다른 법령의 조는 대상 없음 (§4.5) |

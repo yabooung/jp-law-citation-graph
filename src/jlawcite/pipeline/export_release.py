@@ -208,8 +208,10 @@ def main(argv: list[str] | None = None) -> int:
         "resolution_excluded": {
             # incl. 同条/同項/同号 whose antecedent is such a citation (「旧法第十条…同条第二項」)
             "pre_amendment": cs.get("external_pre_amendment", 0) + cs.get("referential_pre_amendment", 0),
-            "amending_law": cs.get("external_amending_law", 0) + cs.get("referential_amending_law", 0),
-            "amend_suppl": cs.get("internal_amend_suppl_resolved", 0) + cs.get("internal_amend_suppl_unresolved", 0),
+            "amending_law": cs.get("external_amending_law", 0) + cs.get("referential_amending_law", 0)
+                            + cs.get("internal_amending_law", 0),
+            "amend_suppl": cs.get("internal_amend_suppl_resolved", 0) + cs.get("internal_amend_suppl_unresolved", 0)
+                           + cs.get("internal_amend_suppl_other_law", 0),
             "self": cs.get("referential_self", 0),
         },
         "top_cited_laws": [(laws[t]["title"], c) for t, c in cited_by.most_common(10)],
