@@ -283,7 +283,7 @@ cat data/parsed_smoke/jp_cites_stats.json
 jlawcite build --input <XML_DIR> --csv <CSV> --output data/parsed
 jlawcite validate --data data/parsed
 ```
-~3분 (Pass 1 ~30s, Pass 2 ~2.5min).
+약 20분. 무결성 검사는 1분 안팎.
 
 ### 워크플로 D — 결정성 비교 (회귀 의심 시)
 ```bash

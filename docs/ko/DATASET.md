@@ -379,7 +379,7 @@ jlawcite build --input data/raw/law_xml \
     --csv data/raw/law_xml/all_law_list.csv --output data/parsed \
     --as-of 20260929 --dump-unresolved                           # ~20분
 jlawcite validate --data data/parsed                   # V01–V11
-jlawcite index                                  # ~1.5분, 2.6GB
+jlawcite index                                  # ~2분, 2.8GB
 jlawcite eval                                   # NTA 검색 기준선
 ```
 

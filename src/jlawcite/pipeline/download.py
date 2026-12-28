@@ -8,8 +8,8 @@ e-Gov snapshot date (YYYY-MM-DD), and `main` is the latest.
     <prog> download --list                   available snapshots
     <prog> download --data DIR               also all release data files (edges …)
 
-The DB is shipped packed (no chunk table / FTS index, xz, ~115 MB) and unpacked
-locally (~1 min, ~2.6 GB). laws.csv, cites_law_to_law.csv and pending_versions.csv (used by `jlawcite mcp`)
+The DB is shipped packed (no chunk table / FTS index, xz, ~126 MB) and unpacked
+locally (~1 min, ~2.8 GB). laws.csv, cites_law_to_law.csv and pending_versions.csv (used by `jlawcite mcp`)
 are always saved next to the DB.
 
 Layout on the Hub (written by the monthly refresh):

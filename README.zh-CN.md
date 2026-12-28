@@ -41,7 +41,7 @@
 ## 快速开始
 ```bash
 pip install jlawcite                                 # 从 PyPI 安装命令行工具和库
-jlawcite download                                    # 预构建的检索数据库（下载约 115 MB，解包约 1 分钟）
+jlawcite download                                    # 预构建的检索数据库（下载约 126 MB，解包约 1 分钟）
 jlawcite get 民法第七百九条
 
 # 如需自行重建图谱：
@@ -52,7 +52,7 @@ jlawcite fetch                                       # e-Gov 批量 XML（约 32
 jlawcite build --input data/raw/law_xml \
     --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # 约 20 分钟，确定性
 jlawcite validate --data data/parsed                 # 11 项完整性检查
-jlawcite index                                       # 检索索引（约 1.5 分钟，2.6 GB）
+jlawcite index                                       # 检索索引（约 2 分钟，2.8 GB）
 
 jlawcite get 民法第七百九条                           # 也可写作 労働基準法20条1項、激甚法第三条 等
 jlawcite search 解雇 予告                             # BM25；输入完整问句时加 --nl
