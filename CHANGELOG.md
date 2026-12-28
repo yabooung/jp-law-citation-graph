@@ -1,5 +1,41 @@
 # Changelog
 
+## v2.11.0 — 2026-12-29
+
+The citations earlier versions left without an edge. They were read group by group, and a rule was added wherever
+the text and the graph settle the target. Measured by building the same e-Gov bundle (2026-12-10, 9,002 laws,
+as-of 2026-12-11) with v2.10.0 and with this version: **CITES 1,425,995 → 2,013,020**, `REFERS_TO_ATTACHMENT`
+37,575 → 64,175, linked places in the text 1,558,908 → 2,320,280.
+
+- **Accuracy**, read blind by three Claude models on samples not looked at before. **No human expert has checked
+  this.** Edges with confidence ≥ 0.7 (98.0% of CITES): **99.0%** right (297 of 300, 95% interval 97.1–99.7).
+  Recall: **97.9%** of the citations whose target is in the graph link to the right provision (524 of 537,
+  96.2–99.3); it was 87% in v2.9.0, or 76% counting bare `第N項`/`第N号`. Of the citations still
+  without an edge, 14% (21 of 150) could have been linked; the bar was 10%. All bars, and what missed them, are in
+  `docs/METHODOLOGY.md`.
+- **New text.** Tables inside provisions (25,182 of them had been dropped) are part of the provision's text: a tab
+  between cells, a newline between rows. Citations in tables (145,302 places), in 別表 and 様式 (61,525) and
+  in enacting clauses (16,452, `version: "as_enacted"`, source is the Law node) are linked.
+- **New kinds of citation.** Bare `第N項` (205,555 places) and `第N号` (105,223); citations inside `「…」` of a
+  読み替え or of an amendment, read from the provision the quoted text stands in; the 附則 of amending acts
+  (`平成十八年改正法附則第五条`), which are printed with the laws they amended.
+- **Names.** Titles of more than 40 characters or with `、`, former titles, and short names, which now hold only where
+  their definition says.
+- **Wrong links corrected** (40,479 places removed or moved): `旧法`/`新法` alone always went to the citing law; a
+  repealed act that shares its title with a current one (`所得税法（昭和二十二年法律第二十七号）`) went to the current
+  one; `法別表第一` went to the citing law's own annex. About 0.05% of the links that had been right are
+  lost.
+- **If you filter:** `confidence >= 0.7` leaves out `amend_suppl` (0.4), `QUOTED_REF/as_quoted` (≤ 0.65) and `旧法`/`新法`
+  without an article (0.65). New values of `extracted_from` are in `DATA_CARD.md`; new values of `version`
+  (`as_enacted`) and new source node types of CITES (`Law`, `Attachment`) may need a look in your code.
+- **A build takes about 20 minutes** instead of 5, and the text of provisions with tables is longer.
+- **Retrieval benchmark** (same bundle): BM25 + graph Recall@10 0.5067 → 0.5059 (601 → 600 of 1,186
+  questions), MRR@50 0.3591 → 0.3504. BM25 alone goes from 0.3052 to
+  0.3111. More links do not improve this ranking, which adds a score for every citation of the same article; it
+  was left as it is rather than tuned on the benchmark.
+- `pending-breaks` lists 1,421 open breaks on that bundle instead of 1,091.
+- Numbers in the docs that come from `/data` change with the next Hugging Face snapshot.
+
 ## v2.10.0 — 2026-12-28
 
 Bare `第N条` in amending laws' 附則, the graph's least accurate rule. Measured by building the same e-Gov

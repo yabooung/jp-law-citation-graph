@@ -61,6 +61,7 @@ _HIERARCHY_TITLE_TAG: dict[str, str] = {
 # Appendix tag prefix — covers AppdxTable, AppdxStyle, AppdxFormat, AppdxNote,
 # AppdxFig, AppdxNotice, Appdx (bare).
 _APPDX_PREFIX = "Appdx"
+_SUPPL_APPDX_PREFIX = "SupplProvisionAppdx"
 
 
 @dataclass
@@ -129,19 +130,109 @@ def extract_mst_id(xml_dir_name: str) -> str:
 # ---------------------------------------------------------------------------
 # Text collection helpers (scoped — no descendant leakage)
 # ---------------------------------------------------------------------------
+_LAYOUT_BREAK = re.compile(r"[ \t\r]*\n[ \t\r\n]*")
+
+
 def _text(elem: ET.Element | None) -> str:
     """Full text of an element including inline markup (<Ruby>, <Sup>, <Sub>,
     <Line>, <ArithFormula>, <QuoteStruct> …). Ruby readings (<Rt>) are dropped
     so 「激<Ruby>甚<Rt>じん</Rt></Ruby>災害」 reads 激甚災害. `elem.text` alone
-    stops at the first child element and silently truncates the sentence."""
+    stops at the first child element and silently truncates the sentence.
+    A table inside a quotation is written as in `table_text`; the indentation of the file between
+    its elements becomes one line break (v3.9)."""
     if elem is None:
         return ""
+    if elem.tag == "TableStruct":
+        return f"\n{table_text(elem)[0]}\n"
     parts = [elem.text or ""]
     for ch in elem:
         if ch.tag != "Rt":
             parts.append(_text(ch))
         parts.append(ch.tail or "")
-    return "".join(parts)
+    out = "".join(parts)
+    return _LAYOUT_BREAK.sub("\n", out) if "\n" in out else out
+
+
+def _cell_text(cell: ET.Element) -> str:
+    """Text of one table cell on one line; its sentences are set apart by a full-width space."""
+    parts = [re.sub(r"\s*[\n\t]\s*", "", _text(x)).strip() for x in _iter_top(cell, _CELL_TAGS)]
+    return "\u3000".join(p for p in parts if p) or re.sub(r"\s*[\n\t]\s*", "", _text(cell)).strip()
+
+
+def table_text(struct: ET.Element) -> tuple[str, int, int]:
+    """(text, start, end) of a <TableStruct> (v3.9): one line per row, cells separated by a tab. A cell
+    that spans rows or columns is written once and leaves the other places empty, so the n-th field
+    of a line is always the n-th column. text[start:end] is the grid itself, without the
+    title above it and the remarks (備考) below."""
+    before: list[str] = []
+    after: list[str] = []
+    rows: list[str] = []
+    for ch in struct:
+        if ch.tag != "Table":
+            lines = [_text(x).strip() for x in _iter_top(ch, _CELL_TAGS)] or [_text(ch).strip()]
+            (after if rows else before).extend(x for x in lines if x)
+            continue
+        held: dict[int, int] = {}           # column → rows it is still taken by a cell above
+        for tr in ch:
+            if tr.tag not in ("TableRow", "TableHeaderRow"):
+                continue
+            line: list[str] = []
+            cells = [c for c in tr if c.tag in ("TableColumn", "TableHeaderColumn")]
+            while cells or held.get(len(line)):
+                col = len(line)
+                if held.get(col):
+                    held[col] -= 1
+                    line.append("")
+                    continue
+                cell = cells.pop(0)
+                down, across = (int(v) if (v := cell.get(k) or "").isdigit() and int(v) > 0 else 1
+                                for k in ("rowspan", "colspan"))
+                line += [_cell_text(cell)] + [""] * (across - 1)
+                if down > 1:
+                    held.update({c: down - 1 for c in range(col, col + across)})
+            for col in range(len(line), max(held, default=-1) + 1):     # a held column past the end
+                held[col] = max(0, held.get(col, 0) - 1)
+            rows.append("\t".join(line))
+    head = "\n".join(before)
+    start = len(head) + 1 if head else 0
+    grid = "\n".join(rows)
+    return "\n".join(x for x in (head, grid, *after) if x), start, start + len(grid)
+
+
+class _Lines:
+    """Lines of a node's text, and where its tables are."""
+
+    def __init__(self):
+        self.parts: list[str] = []
+        self.size = 0
+        self.tables: list[tuple[int, int]] = []
+
+    def add(self, text: str) -> None:
+        text = text.strip("\n")
+        if text.strip():
+            self.parts.append(text)
+            self.size += len(text) + 1
+
+    def add_table(self, struct: ET.Element) -> None:
+        text, a, b = table_text(struct)
+        if text.strip():
+            self.tables.append((self.size + a, self.size + b))
+            self.parts.append(text)
+            self.size += len(text) + 1
+
+    def add_block(self, elem: ET.Element) -> None:
+        """A <List>, a <FigStruct>, … standing among the sentences."""
+        for sub in _iter_top(elem, _ATTACHMENT_TEXT_TAGS | {"TableStruct"}):
+            if sub.tag == "TableStruct":
+                self.add_table(sub)
+            else:
+                self.add(_text(sub))
+
+    def result(self) -> tuple[str, list[tuple[int, int]]]:
+        text = "\n".join(self.parts)
+        lead = len(text) - len(text.lstrip())
+        text = text.strip()
+        return text, [(max(0, a - lead), min(len(text), b - lead)) for a, b in self.tables]
 
 
 def _iter_top(elem: ET.Element, tags: frozenset[str] | set[str]):
@@ -159,37 +250,48 @@ _SENTENCE = frozenset({"Sentence"})
 _SUBITEM_RE = re.compile(r"Subitem\d+$")
 
 
-def _direct_paragraph_text(para_elem: ET.Element) -> str:
-    """Concatenate Paragraph's direct sentences. Excludes nested Item/Subitem."""
-    parts: list[str] = []
-    for ps in para_elem.findall("ParagraphSentence"):
-        parts += [_text(x) for x in _iter_top(ps, _SENTENCE)]
-    # Some XMLs put <Sentence> directly under Paragraph
-    parts += [_text(x) for x in para_elem.findall("Sentence")]
-    return "\n".join(p for p in parts if p).strip()
+# Blocks that may stand among the sentences of a 項 or 号, besides tables (v3.9).
+_BLOCKS = frozenset({"List", "FigStruct", "StyleStruct", "NoteStruct", "FormatStruct", "AmendProvision", "Class"})
 
 
-def _item_text(item_elem: ET.Element) -> str:
-    """Concatenate Item text including its Subitem* descendants (flattened)."""
-    parts: list[str] = []
-    title = _text(item_elem.find("ItemTitle"))
-    if title:
-        parts.append(title.strip())
-    for ist in item_elem.findall("ItemSentence"):
-        parts += [_text(x) for x in _iter_top(ist, _SENTENCE)]
-    parts += [_text(x) for x in item_elem.findall("Sentence")]
-    # Subitem* are flattened (not emitted as separate nodes in v2.0), in
-    # document order; each level contributes only its own title + sentence.
-    for sub in item_elem.iter():
-        if sub is item_elem or not _SUBITEM_RE.match(sub.tag):
-            continue
-        sub_title = _text(sub.find(f"{sub.tag}Title"))
-        if sub_title:
-            parts.append(sub_title.strip())
-        sent = sub.find(f"{sub.tag}Sentence")
-        if sent is not None:
-            parts += [_text(x) for x in _iter_top(sent, _SENTENCE)]
-    return "\n".join(p for p in parts if p).strip()
+def _paragraph_lines(para_elem: ET.Element) -> _Lines:
+    """The Paragraph's own sentences, lists and tables. Excludes nested Item/Subitem."""
+    out = _Lines()
+    for ch in para_elem:
+        if ch.tag == "ParagraphSentence":
+            for x in _iter_top(ch, _SENTENCE):
+                out.add(_text(x))
+        elif ch.tag == "Sentence":      # some XMLs put <Sentence> directly under Paragraph
+            out.add(_text(ch))
+        elif ch.tag == "TableStruct":
+            out.add_table(ch)
+        elif ch.tag in _BLOCKS:
+            out.add_block(ch)
+    return out
+
+
+def _item_lines(item_elem: ET.Element) -> _Lines:
+    """Item text including its Subitem* descendants, which are flattened (not emitted as separate
+    nodes in v2.0) in document order, and its lists and tables."""
+    out = _Lines()
+
+    def walk(elem: ET.Element) -> None:
+        out.add(_text(elem.find(f"{elem.tag}Title")).strip())
+        for ch in elem:
+            if ch.tag == f"{elem.tag}Sentence":
+                for x in _iter_top(ch, _SENTENCE):
+                    out.add(_text(x))
+            elif ch.tag == "Sentence":
+                out.add(_text(ch))
+            elif ch.tag == "TableStruct":
+                out.add_table(ch)
+            elif ch.tag in _BLOCKS:
+                out.add_block(ch)
+            elif _SUBITEM_RE.match(ch.tag):
+                walk(ch)
+
+    walk(item_elem)
+    return out
 
 
 def _hierarchy_title(elem: ET.Element, tag: str) -> str:
@@ -213,23 +315,18 @@ _ATTACHMENT_TEXT_TAGS = frozenset({
     "FigStructTitle",
     "TableStructTitle",
     "ArithFormulaNum",
+    *(f"Subitem{i}Title" for i in range(1, 11)),        # イ, ロ, … (v3.9)
 })
+_CELL_TAGS = _ATTACHMENT_TEXT_TAGS
 
 
-def _attachment_text(elem: ET.Element) -> str:
-    """Best-effort flatten of Appdx* contents into a single text blob.
-
-    Walks the entire subtree and collects text from a known set of leaf
-    text-bearing tags. The Appdx* title element is captured separately by
-    `_emit_attachment` and may be re-collected here as the recursive walk
-    does not exclude it; that's acceptable for downstream search/citation.
-    """
-    parts: list[str] = []
-    for sub in _iter_top(elem, _ATTACHMENT_TEXT_TAGS):
-        t = _text(sub).strip()
-        if t:
-            parts.append(t)
-    return "\n".join(parts).strip()
+def _attachment_lines(elem: ET.Element) -> _Lines:
+    """Best-effort flatten of Appdx* contents: the text of a known set of leaf text-bearing tags, in
+    document order, and tables as in `table_text`. The title element is captured separately by
+    `_emit_attachment`."""
+    out = _Lines()
+    out.add_block(elem)
+    return out
 
 
 # Attachment ID prefix per Appdx* kind, so 別表第一 and 様式第一 of the same
@@ -312,10 +409,16 @@ def parse_law_xml(
     abbrev = (law_title_elem.get("Abbrev") if law_title_elem is not None else "") or ""
     if abbrev:
         law_attrs["abbrevs"] = [a.strip() for a in abbrev.split(",") if a.strip()]
+    # Preamble, and enacting clause of an order or rule (「電波法（…）の規定に基づき、…を次のように
+    # 定める。」): the text of the law node (v3.9).
+    enact = "\n".join(_text(e).strip() for tag in ("EnactStatement", "Preamble") for e in root.iter(tag)).strip()
+    if enact:
+        law_attrs["enact"] = enact
     records.append(ParsedRecord(
         id=law_id,
         title=title,
         type="Law",
+        text=enact,
         law_id=law_id,
         raw_attributes=law_attrs,
     ))
@@ -335,7 +438,7 @@ def parse_law_xml(
         amend_law_num = sp.get("AmendLawNum", "")
         # AmendLawNum is 和暦 kanji, so this is almost always `sp{i}`. Never
         # fall back to the Extract flag ("true") — that collided across blocks.
-        amend_tag = re.sub(r"[^A-Za-z0-9]+", "", amend_law_num)[:16] or f"sp{spi}"
+        amend_tag = _suppl_tag(amend_law_num, spi)
         ctx.suppl_amend_law_num = amend_law_num
         _walk_container(sp, parent_id=law_id, section="suppl",
                         suppl_tag=amend_tag, ctx=ctx)
@@ -347,8 +450,19 @@ def parse_law_xml(
         if not elem.tag.startswith(_APPDX_PREFIX) or elem.tag.endswith("Title"):
             continue
         _emit_attachment(elem, ctx)
+    # 附則別表, 附則様式: annexes of a 附則 (v3.9; before, they were left out)
+    for spi, sp in enumerate(root.iter("SupplProvision"), start=1):
+        ctx.suppl_amend_law_num = sp.get("AmendLawNum", "")
+        for elem in sp.iter():
+            if elem.tag.startswith(_SUPPL_APPDX_PREFIX) and not elem.tag.endswith("Title"):
+                _emit_attachment(elem, ctx, _suppl_tag(ctx.suppl_amend_law_num, spi))
+    ctx.suppl_amend_law_num = None
 
     return records, edges, stats
+
+
+def _suppl_tag(amend_law_num: str, position: int) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "", amend_law_num)[:16] or f"sp{position}"
 
 
 # ---------------------------------------------------------------------------
@@ -492,10 +606,10 @@ def _emit_article(
     paragraphs = art_elem.findall("Paragraph")
     if not paragraphs:
         # Synthesize a single Paragraph for body-bearing Articles with no <Paragraph>
-        synthetic_text = _direct_paragraph_text(art_elem)
+        synthetic_text, tables = _paragraph_lines(art_elem).result()
         if synthetic_text:
             _emit_paragraph_synthetic(article_id, art_path, synthetic_text,
-                                      section, suppl_tag, ctx)
+                                      section, suppl_tag, ctx, tables)
         return
 
     for idx, para in enumerate(paragraphs, start=1):
@@ -510,7 +624,7 @@ def _emit_article(
         ctx.seen.add(para_id)
 
         para_type = "Paragraph" if section == "main" else "SupplParagraph"
-        text = _direct_paragraph_text(para)
+        text, tables = _paragraph_lines(para).result()
         node_title = art_title if pnum == 1 else f"{art_title} 第{pnum}項"
         ctx.records.append(ParsedRecord(
             id=para_id,
@@ -523,7 +637,7 @@ def _emit_article(
             paragraph_num=pnum,
             suppl_tag=suppl_tag,
             section=section,
-            raw_attributes=dict(base_attrs),
+            raw_attributes={**base_attrs, **({"tables": tables} if tables else {})},
         ))
         ctx.edges.append((article_id, para_id, "CONTAINS"))
         if section == "main":
@@ -548,11 +662,12 @@ def _emit_article(
                 ctx.stats.dup_ids += 1
                 continue
             ctx.seen.add(item_id)
+            text, tables = _item_lines(item).result()
             ctx.records.append(ParsedRecord(
                 id=item_id,
                 type="Item",
                 title=f"{node_title} 第{item_path.replace('-', 'の')}号",
-                text=_item_text(item),
+                text=text,
                 law_id=ctx.law_id,
                 parent_id=para_id,
                 article_path=art_path,
@@ -560,7 +675,8 @@ def _emit_article(
                 item_num=inum,
                 suppl_tag=suppl_tag,
                 section=section,
-                raw_attributes={**base_attrs, "item_path": item_path},
+                raw_attributes={**base_attrs, "item_path": item_path,
+                                **({"tables": tables} if tables else {})},
             ))
             ctx.edges.append((para_id, item_id, "CONTAINS"))
             if section == "main":
@@ -576,6 +692,7 @@ def _emit_paragraph_synthetic(
     section: str,
     suppl_tag: str | None,
     ctx: _Context,
+    tables: list[tuple[int, int]] | None = None,
 ) -> None:
     """Emit a synthetic Paragraph 1 when the Article has body text but no <Paragraph>."""
     para_id = make_article_key(
@@ -599,7 +716,7 @@ def _emit_paragraph_synthetic(
         suppl_tag=suppl_tag,
         section=section,
         raw_attributes={"mst_id": ctx.mst_id, "law_title": ctx.law_title,
-                        "synthetic": True},
+                        "synthetic": True, **({"tables": tables} if tables else {})},
     ))
     ctx.edges.append((article_id, para_id, "CONTAINS"))
     if section == "main":
@@ -608,61 +725,53 @@ def _emit_paragraph_synthetic(
         ctx.stats.suppl_paragraphs += 1
 
 
-def _emit_attachment(elem: ET.Element, ctx: _Context) -> None:
-    """Emit an Attachment node for an Appdx* element."""
-    # Stable annex_id: use Num attr if present, else position-based.
-    raw_num = elem.get("Num") or elem.get("AppdxTableTitle") or ""
-    if not raw_num:
-        # Look for explicit title element
-        for tag in ("AppdxTableTitle", "AppdxStyleTitle",
-                    "AppdxFormatTitle", "AppdxNoteTitle", "AppdxFigTitle",
-                    "AppdxNoticeTitle", "AppdxTitle"):
-            t = _text(elem.find(tag))
-            if t:
-                raw_num = t
-                break
-    if not raw_num:
-        ctx.stats.skipped += 1
-        return
-    annex_slug = _slugify_annex_id(raw_num)
+def _emit_attachment(elem: ET.Element, ctx: _Context, suppl_tag: str | None = None) -> None:
+    """Emit an Attachment node for an Appdx* element; `suppl_tag` for one of a 附則."""
+    title_text = next((t for ch in elem if ch.tag.endswith("Title") and _APPDX_PREFIX in ch.tag
+                       and (t := _text(ch).strip())), "")
+    raw_num = elem.get("Num") or elem.get("AppdxTableTitle") or title_text
+    text, tables = _attachment_lines(elem).result()
+    annex_slug = _slugify_annex_id(raw_num) if raw_num else "0" if text else ""
     if not annex_slug:
         ctx.stats.skipped += 1
         return
-    try:
-        att_id = make_attachment_key(ctx.law_id, attachment_kind_prefix(elem.tag) + annex_slug)
-    except ValueError:
-        ctx.stats.skipped += 1
-        return
-    if att_id in ctx.seen:
-        ctx.stats.dup_ids += 1
-        return
+    tag = elem.tag.removeprefix("SupplProvision")
+    slug = (f"suppl-{suppl_tag}-" if suppl_tag else "") + attachment_kind_prefix(tag) + annex_slug
+    # 別表第六（一）, 別表第六（二）: the first keeps the plain id, the next take their number in
+    # parentheses or their order (v3.9; before, all but the first were dropped).
+    inner = "-".join(re.findall(r"[0-9]+", _ascii_numbers(" ".join(
+        re.findall(r"[（(]([^（）()]*)[）)]", re.sub(r"[（(][^（）()]*関係[）)]", "", raw_num))))))
+    att_id = make_attachment_key(ctx.law_id, slug)
+    if att_id in ctx.seen and inner:
+        slug += f"_{inner}"
+        att_id = make_attachment_key(ctx.law_id, slug)
+    n = 2
+    while att_id in ctx.seen:
+        att_id = make_attachment_key(ctx.law_id, f"{slug}_n{n}")
+        n += 1
     ctx.seen.add(att_id)
-
-    title_text = ""
-    for tag in ("AppdxTableTitle", "AppdxStyleTitle", "AppdxFormatTitle",
-                "AppdxNoteTitle", "AppdxFigTitle", "AppdxNoticeTitle",
-                "AppdxTitle"):
-        t = _text(elem.find(tag))
-        if t:
-            title_text = t.strip()
-            break
-    if not title_text:
-        title_text = raw_num.strip()
-
+    attrs = {"mst_id": ctx.mst_id, "law_title": ctx.law_title, "appdx_tag": elem.tag,
+             "attachment_subtype": _attachment_subtype(tag), **({"tables": tables} if tables else {})}
+    if suppl_tag and ctx.suppl_amend_law_num:
+        attrs["suppl_amend_law_num"] = ctx.suppl_amend_law_num
     ctx.records.append(ParsedRecord(
         id=att_id,
         type="Attachment",
-        title=title_text or annex_slug,
-        text=_attachment_text(elem),
+        title=title_text or raw_num.strip() or annex_slug,
+        text=text,
         law_id=ctx.law_id,
         parent_id=ctx.law_id,
-        section="main",
-        raw_attributes={"mst_id": ctx.mst_id, "law_title": ctx.law_title,
-                        "appdx_tag": elem.tag,
-                        "attachment_subtype": _attachment_subtype(elem.tag)},
+        section="suppl" if suppl_tag else "main",
+        suppl_tag=suppl_tag,
+        raw_attributes=attrs,
     ))
     ctx.edges.append((ctx.law_id, att_id, "CONTAINS"))
     ctx.stats.attachments += 1
+
+
+def _ascii_numbers(raw: str) -> str:
+    """Kanji and full-width numbers as ASCII digits: 「二の三」 → 「2の3」."""
+    return _ANNEX_KANJI_NUM.sub(lambda m: str(kanji_to_int(m.group(0)) or ""), unicodedata.normalize("NFKC", raw))
 
 
 _ANNEX_KANJI_NUM = re.compile(r"[〇一二三四五六七八九十百千]+")

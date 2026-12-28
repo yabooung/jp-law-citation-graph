@@ -40,7 +40,7 @@ The project's honest limitations *are* the roadmap. High-value contributions, ro
 
 ```bash
 pip install -e ".[dev]"            # Python 3.11+; core deps: pydantic, tqdm
-python -m pytest                   # 177 tests, incl. an end-to-end two-law mini corpus
+python -m pytest                   # 346 tests, incl. an end-to-end two-law mini corpus
 
 jlawcite fetch                     # e-Gov bulk XML → data/raw/law_xml
 jlawcite build --input data/raw/law_xml --csv data/raw/law_xml/all_law_list.csv \

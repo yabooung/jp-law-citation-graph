@@ -28,6 +28,9 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
   are removed.
 - Each 附則 block is its own scope (`sp{i}`); the first block without `AmendLawNum` is the enactment
   附則. Attachments get kind-aware ids.
+- **Tables** inside provisions are part of the text (v2.11.0): a tab between cells, a newline between rows.
+  Up to v2.10.0 about 25,000 of them were dropped. Annexes that share a name get numbered ids, and annexes
+  of a 附則 block are kept.
 
 ## Extraction
 - Named law + locator: `法令名（法令番号。以下「X」という。）附則第N条の二第M項第K号の三`.
@@ -38,6 +41,10 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
   bare `別表`), delegation (`政令で定める`), and relative references (`前条`, `同項`, `前号`,
   `前各号`, with trailing locators such as `同条第二項`; grouped forms such as `前二項`, `前三条`, `前二号`,
   `前各項` from v2.9.0).
+- `第N項` with no article and `第N号` with no paragraph (v2.11.0). Rows of a 別表 (`別表第三の十四の項`), items
+  of a form, and words that only contain a number (`第一号被保険者`, `第二項症`) are not citations.
+- The text of tables, annexes and enacting clauses (`○○法第三条の規定に基づき`) is read like any other
+  (v2.11.0).
 - An over-captured clause in front of a law name is trimmed from the reference span, so any
   `前項` or `第N条` inside it is still extracted.
 
@@ -45,8 +52,9 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 1. **Per-law definitions first.** `水先法（…。以下「法」という。）` makes `法` mean 水先法 in that law.
    Definitions of pre-amendment text (`改正前の…`, `旧…`) or of amending acts are marked out of scope.
 2. **Short tokens.** `同法` → latest cited *Act* (outside a `「…」` quotation, not one named only inside
-   it, v2.6.0); `同令` → latest cited order/ordinance. `新法` → the law
-   itself when the kinds match. `旧法` → out of scope. Bare `法`/`令` → the parent act or sibling order.
+   it, v2.6.0); `同令` → latest cited order/ordinance. `新法第N条` → the law
+   itself when the kinds match and no definition says otherwise. `旧法第N条` → out of scope (its article
+   numbers are those of the old text). Bare `法`/`令` → the parent act or sibling order.
 3. **Name index.** 法令番号 → exact title → 旧法令名 → alias / official short name → strip
    `新`/`旧`/`改正前の` → trim over-grab → trailing match. Trimming and trailing match cut only at a
    clause, particle or version boundary, never inside a compound name (so 失業保険法 does not become
@@ -138,6 +146,47 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    of the article has it. An edge that stops above the provision the text names says so in
    `fallback_level` (`item_to_article`, `item_to_paragraph`, `paragraph_to_article`). Before v2.9.0
    about 50,000 such edges stopped at the article or paragraph and were marked `exact`.
+10. **Rules added in v2.11.0.** They were written by reading the citations v2.10.0 left without a target
+   and adding a rule wherever the text and the graph settle it.
+   - **Bare paragraphs and items** (`BARE_LOCATOR`): of the citation they follow
+     (`法第三条第一項及び第二項`), otherwise of the citing article or paragraph. No edge when that
+     provision has no such paragraph.
+   - **Quotations of a 読み替え** are read from where the quoted text stands. In
+     `A法第十七条第二項中「前項」とあるのは`, 前項 is A法第十七条第一項; `法` in the quotation is what A法 calls
+     `法` (`quoted_law`); and when the quoted words are found in the provision they come from, the
+     citation goes where it goes there (`QUOTED_REF/as_quoted`, confidence ≤ 0.65). A 読み替え table is read the same way,
+     row by row. When its first column does not say whose articles it lists, the law whose articles
+     contain the replaced words is taken (`table_words`).
+   - **Wording an amendment changes.** In `第四条第一項の改正規定（「第三十条」を「第三十一条」に改める部分に限る。）`
+     the quoted articles are what 第四条第一項 cites, so they go where they go there; when the words are no
+     longer in it, to the one law (the citing one or its parent act) that has them, or to the law whose
+     neighbouring articles 第四条第一項 cites (`QUOTED_REF/amended_words`). When two laws remain possible
+     there is no edge.
+   - **Other laws of the same amendment.** In `第三条中○○法第八条の改正規定、第十条の改正規定`, 第十条 is ○○法's; an
+     undefined short name (`新養護老人ホーム基準`) is the one law of that amendment whose title fits
+     (`co_amended`). When the numbers fall back to the amending act's own next article
+     (`第一条中○○規則第三条の二の改正規定、第二条の改正規定、第三条の改正規定`), 第二条 and 第三条 are that
+     act's and get no edge.
+   - **`旧法` and `新法` without an article** go to the law they are defined as (confidence 0.65), with
+     `version: "pre_amendment"` when that is the text before an amendment. Up to v2.10.0 they always went to the
+     citing law, which was often wrong: `改正前の本州四国連絡橋公団法（以下「旧法」という。）`. Without a
+     definition they mean the citing law only in an amending act's 附則, and as part of a longer word
+     (`旧法人`, `仮定新法`) they get no edge.
+   - **Names.** The longest known title that ends at the locator is taken, so a title with `、` or of more
+     than 40 characters is found. Former titles are learned from the law number written after them. A name
+     followed by a law number that is not in the corpus gets no edge even when a current law has the same
+     name: `所得税法（昭和二十二年法律第二十七号）` is the repealed act.
+   - **Short names hold where their definition says.** `以下この条において「旧法」という。` is used in that
+     article only, and a definition is not used before it is made.
+   - **Lists.** `A法第一条（第三条を除く。）`, `A法中、次に掲げる規定` followed by items, and tables whose rows
+     each name a law pass that law on to the bare articles in them.
+   - **附則 of amending acts.** An amending act has no node, but its 附則 is printed with every law it
+     amended. `平成十八年改正法附則第五条` goes to that 附則 (`amending_suppl`). A 附則 is often printed only in
+     part, so an article missing from one copy, also a 前条 or 前二条, is looked up in the other copies
+     (`other_copy`).
+   - **Annexes** go to the law they belong to: `法別表第一` is that law's, `別表第一` the citing law's.
+   - **Enacting clauses** are cited from the Law node with `version: "as_enacted"`, since their article
+     numbers are those of the day the order was made.
 
 ## Quality
 
@@ -153,9 +202,54 @@ The numerators and denominators are in `jp_cites_stats.json`. Excluded from the 
 | same-law | <!--v:res.internal-->97.1%<!--/v--> |
 | cross-law | <!--v:res.external-->81.8%<!--/v--> |
 | relative | <!--v:res.referential-->88.4%<!--/v--> |
+| bare 第N項 / 第N号 (from v2.11.0) | <!--v:res.bare_locator-->–<!--/v--> |
 
-### Blind check of precision and recall (2026-12-26)
-Edges and text chunks were drawn at random from the whole graph (e-Gov bundle of 2026-12-10). The
+### Blind check of precision and recall (v2.11.0, 2026-12-29)
+Same method as the earlier checks below: a random sample that had not been looked at while the rules were
+written, read by three Claude models that saw the sentence and the law texts but not the graph's answer.
+The answer two of them agree on counts. **No human expert has checked the answers**, and a misreading that
+models of one family share would not show up. The e-Gov bundle is that of 2026-12-10.
+
+The bars were set before the first sample. A rule that missed its bar was fixed, dropped or given a lower
+confidence, and measured again on a new sample; the table gives the last value for each row. Everything read in
+one round became development material for the next. The released graph is that of
+the fourth round, with the confidence of two groups lowered and two small errors fixed (`旧規則第二号様式` is a form,
+not item 2; a `附則第N条` inside a quotation is looked up in the 附則, not the main articles).
+
+| | right / sample | 95% interval | bar set beforehand |
+|---|---:|---|---|
+| **random edges with confidence ≥ 0.7** (98.0% of CITES) | 297/300 = **99.0%** | 97.1–99.7 | ≥ 97% |
+| **recall**: citations whose target is in the graph, in 220 random text chunks | 524/537 = **97.9%** | 96.2–99.3 | ≥ 95% |
+| · `第N条` and relative references | 434/441 | 96.3–99.7 | |
+| · bare `第N項`, `第N号` | 90/96 | 92.5–99.8 | |
+| bare `第N項` · bare `第N号` | 45/45 · 45/45 | 92.1–100 each | ≥ 95% |
+| citations in tables · in annexes and enacting clauses | 60/60 · 45/45 | 94.0–100 · 92.1–100 | ≥ 95% |
+| 附則 of amending acts (`amending_suppl`) · `other_copy` · `amending_act` | 45/45 · 40/40 · 40/40 | 91.2–100 | ≥ 95% |
+| newly recognised names · parent act and sibling orders | 44/45 · 39/40 | 88.4–99.6 · 87.1–99.6 | ≥ 95% |
+| 読み替え: articles · relative words | 43/45 · 38/40 | 85.2–98.8 · 83.5–98.6 | ≥ 95% |
+| `amended_words` · `co_amended` | 39/40 · 57/60 | 87.1–99.6 · 86.3–98.3 | ≥ 95% |
+| `table_words` · `only_here` · all other new rules together | 40/40 · 40/40 · 45/45 | 91.2–100 | ≥ 95% |
+| 別表 and 様式 (`REFERS_TO_ATTACHMENT`) | 60/60 | 94.0–100 | ≥ 95% |
+| `QUOTED_REF/as_quoted` | 54/60 = 90.0% | 79.9–95.3 | **missed**: confidence now ≤ 0.65 |
+| `旧法`, `新法` and the like without an article | 56/60 = 93.3% | 84.1–97.4 | **missed**: confidence now 0.65 |
+| unresolved citations that could have been linked | 21/150 = 14.0% | 9.3–20.5 | ≤ 10%: **missed** |
+| right v2.10.0 links that were lost (estimated) | 0.05% | 0.01–0.17 | ≤ 0.5% |
+
+- **The two main figures are from the third round.** 99.8% of the edges they were drawn from are unchanged in
+  the released graph; the later changes only touched the groups measured again.
+- **A fifth round was thrown away.** More rules were tried on what the fourth round had shown as linkable. Of the links
+  they added or moved, 49 of 80 sampled were right (61%, 50–71), so they were taken out, as decided beforehand. With
+  them 23 of 200 unresolved citations could still have been linked (11.5%, 7.8–16.7).
+- **Samples of 40 to 60 leave wide intervals.** `co_amended` meets its bar exactly, so its true precision may be
+  below 95%.
+- **The readers make mistakes too.** In the third round four citations scored as wrong turned out, on checking, to be
+  read wrongly and linked rightly. The scores above are as the readers gave them.
+- **Dropped.** A rule that read bare articles after `準用する` as the other law's was right in 31 of 40 and is not in
+  this version.
+- `amend_target` (confidence 0.9) is part of the first row. `amend_suppl` (0.4) is not; its rule is that of v2.10.0.
+
+### Earlier blind checks (v2.9.0 and v2.10.0)
+**v2.9.0 (2026-12-26).** Edges and text chunks were drawn at random from the whole graph (e-Gov bundle of 2026-12-10). The
 plan, the scoring code and the sample were fixed before anyone read it. Readers saw the sentence and
 the law texts, not the graph's answer, and wrote down which provision is cited.
 - **Who read.** Three Claude models: two read everything independently (Sonnet 5.6, Haiku 5.5); the
@@ -181,7 +275,7 @@ Of the changed links in v2.9.0, all 80 sampled grouped references were right, an
 that were removed had been wrong.
 
 **Recall (v2.9.0).** In 200 random text chunks the readers found 416 `第N条` and relative references;
-all were extracted. Bare `第N項`/`第N号` are not extracted by design; counting them, 87% (82–92). Of the
+all were extracted. Bare `第N項`/`第N号` were not extracted before v2.11.0; counting them, 87% (82–92). Of the
 366 citations whose target is in the graph, 87% (79–94) link to the right provision, 40 have no edge
 and 3 go to another law.
 
@@ -220,7 +314,7 @@ authors' own check, not an independent measurement:
   footnote ³, the check of citations to 「削除」 provisions) read the same textual markers as the
   resolver, so an error both share does not show up.
 - **Precision only.** The samples hold edges the resolver made. Citations it never extracted are not
-  in them (see the blind check above for those).
+  in them (see the blind checks above for those).
 
 | rule | edges | sample correct | precision (95% Wilson) |
 |---|---:|---:|---|
@@ -286,21 +380,29 @@ found and fixed were:
 - a bare `第N条` in an amending law's 附則 that is the amending law's own article linked to the law the
   附則 is printed in (v2.10.0)
 
-Remaining error types:
+- citations in tables, annexes and enacting clauses never read; bare `第N項`/`第N号` never extracted;
+  citations inside 読み替え quotations read from the quoting provision, or not linked; `法別表第一` sent to the
+  citing law's own annex; a title that a later act reused (`所得税法（昭和二十二年法律第二十七号）`) sent to the
+  current law; `旧法`/`新法` standing alone always sent to the citing law (v2.11.0)
+
+Remaining error types (v2.11.0):
+- wording an amendment changes, when articles of the amending act stand before the provision it is in
+  (`第五条中A法第五条の二の改正規定（「第三条」を…）`): the provision is sometimes not found, and the quoted articles stay
+  without an edge or with `amend_suppl`
 - `第N条の改正規定` in the 附則 of an act that mainly amends another law, when it is that other law's
   article (`amend_target`), and the bare articles left undecided (`amend_suppl`)
-- article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`) when the citing law also has
-  that article, so the fallback does not apply
-- `同条`/`同項` inside a quotation that take a citation outside it as antecedent
-- `前項` that jumps over a paragraph an excerpted text leaves out (246 edges)
-- `同章`-style division references, and a 人事院規則 cited by number alone (`規則一四―一七第四条`)
-- a law named without an article is not an antecedent of `同法`
-  (`信用金庫法の目次の改正規定、同法第四十六条`)
-- a law defined by a parenthetical (`…法律（以下「整理法」という。）第二条`) is counted as unresolved,
-  not resolved through the definition; a long name may be matched by its tail
-  (`…除染するための業務等に係る電離放射線障害防止規則第二十条` read as 電離放射線障害防止規則)
+- lists that change law halfway, when the change can only be seen from the meaning
+  (`Ａ法第四条、第五条及び第九条` where 第九条 is the citing law's and both laws have one)
 - a `除く` parenthetical after another law's provision that excepts the citing law's own article
   (労働組合法 `一般社団法人…法律第七十八条（第八条に規定する場合を除く。）`) goes to the other law
+- a 読み替え of a 読み替え, and table rows that hold two provisions at once: the quoted `前項` is read from the
+  first of them
+- `前項` that jumps over a paragraph an excerpted text leaves out
+- citations of a table row or of a 号 inside an annex have no node to point at; bare items in annexes and
+  tables are the largest group of missed links
+
+What is left unresolved is mostly not in the graph: articles that no longer exist, amending acts whose
+附則 is not printed with any law, repealed laws, treaties, 告示 and local ordinances.
 
 The multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md), carried out by human
 readers, is the way to turn these into validated figures.
@@ -312,10 +414,11 @@ character-trigram BM25 baseline, with no embeddings.
 ## Limitations
 - Current law only. Upcoming amendments are metadata (date, amending law), not future text.
 - No node for repealed laws, amending acts, treaties, case law, 通達 or local ordinances.
-- Subitems (イ・ロ・ハ) are folded into their item. Tables keep text only.
+- Subitems (イ・ロ・ハ) are folded into their item. Table cells are text, not nodes: a citation inside a table
+  starts from the paragraph or annex that holds it, and a citation of a table row goes to the whole annex.
 - DELEGATES_TO targets the delegated-to law, not an article.
-- Precision and recall were measured by AI readers, not human experts, on 260 edges and 200 text
-  chunks of one e-Gov bundle. The per-rule figures are the rule authors' own small samples.
+- Precision and recall were measured by AI readers, not human experts, on 300 edges and 220 text
+  chunks of one e-Gov bundle. The per-rule figures of v2.3–v2.7 are the rule authors' own small samples.
 
 ## Related work
 - **弁護士ドットコム (DDS 2026)** built a citation graph over e-Gov statutes (条・項・号) together with

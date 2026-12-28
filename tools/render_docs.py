@@ -96,6 +96,7 @@ def values(root: Path = ROOT) -> dict[str, str]:
           "all_edges": _n(sum(rel.values()))}
     for k, (ok, n) in st["resolution"].items():
         v |= {f"res.{k}": f"{ok / n * 100:.1f}%", f"res.{k}.k": _n(ok), f"res.{k}.n": _n(n)}
+    v.setdefault("res.bare_locator", "–")     # not counted in data made before v2.11.0
     v |= {f"excl.{k}": _n(c) for k, c in st["resolution_excluded"].items()}
 
     pb = json.loads((root / "data/pending_breaks_stats.json").read_text(encoding="utf-8"))

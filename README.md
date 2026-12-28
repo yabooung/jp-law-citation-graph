@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.10.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.11.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -24,7 +24,8 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->1.43M<!--/v--> citation edges · <!--v:delegates-->68,066<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->37,622<!--/v--> 別表/様式 references |
 | **Law → law network** | <!--v:pairs-->71,260<!--/v--> distinct pairs · <!--v:article_links-->466,707<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.1%<!--/v--> · cross-law <!--v:res.external-->81.8%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->88.4%<!--/v--> |
-| **Precision** | 98.8% (95% CI 96.7–99.6; 257 of 260 random edges), read blind by three AI models, **not by human experts**; citations inside amending-law 附則 excluded (see below) |
+| **Precision** | 99.0% (95% CI 97.1–99.7; 297 of 300 random edges with confidence ≥ 0.7, 98.0% of all citation edges), read blind by three AI models, **not by human experts** (see below) |
+| **Recall** | 97.9% (95% CI 96.2–99.3): of 537 citations in random text whose target is in the graph, 524 link to the right provision (same readers) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
 | **Updates** | Rebuilt monthly from e-Gov; each snapshot is tagged on Hugging Face (`jlawcite download --list`, `--snapshot YYYY-MM-DD` to pin one) |
@@ -50,7 +51,7 @@ pip install -e .                                     # Python 3.11+
 
 jlawcite fetch                                       # e-Gov bulk XML (~320 MB) → data/raw/law_xml
 jlawcite build --input data/raw/law_xml \
-    --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # ~5 min, deterministic
+    --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # ~20 min, deterministic
 jlawcite validate --data data/parsed                 # 11 integrity checks
 jlawcite index                                       # search index (~1.5 min, 2.6 GB)
 
@@ -149,24 +150,22 @@ or hybrid retrievers.
 - **Resolution rates** leave out citations whose target is not in a current-law corpus: pre-amendment
   text (旧法), amending acts (改正法), and citations inside amending-law 附則 blocks. A build counts
   these separately in `data/parsed/jp_cites_stats.json`.
-- **Precision: 98.8%** (257 of 260 random edges, 95% interval 96.7–99.6; measured on v2.9.0, and the
-  rules for these edges have not changed since). Three AI models (Claude)
-  read each sampled citation in the source text without seeing the graph's answer; the third settled
-  the cases where the first two, or the graph, disagreed. **No human expert has checked this**, and the
-  readers come from the same model family as the assistant that helped write the rules. Releases up to
-  v2.8.1 said ≈99% from the rule authors' own samples; the same blind check gave them 96.5%
-  (93.6–98.2).
-- **Citations it misses.** In 200 random text chunks every 第N条 and relative reference was extracted
-  (416 of 416). Bare 第N項 / 第N号 are not extracted; with those it is 87%. Of the citations whose target
-  is in the graph, 87% (79–94) link to the right provision; most of the rest have no edge.
-- **Low-confidence edges.** A bare 第N条 inside an amending law's 附則 is left out of the precision
-  above. Up to v2.9.0 every one was linked to the law the 附則 is printed in, and about a third were
-  right. From v2.10.0 the wording decides: the amending law's own articles are not linked; where the
-  wording points at this law (`第十四条の改正規定`), 54 of 60 sampled links were right (90%, 79.9–95.3;
-  confidence 0.9); where it settles nothing, 19 of 30 (63%, 46–78; confidence 0.4). A bare 第N条 the
-  citing law does not have, linked to the law cited last in the same sentence (mostly 読み替え), has
-  confidence 0.7. Citations of pre-amendment text (「旧○○法第N条」) point at the current version and
-  carry `version: "pre_amendment"`. Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
+- **Precision: 99.0%** (297 of 300 random edges with confidence ≥ 0.7, 95% interval 97.1–99.7). Three AI models
+  (Claude) read each sampled citation in the source text without seeing the graph's answer; the answer
+  two of them agree on counts. **No human expert has checked this**, and the readers come from the same
+  model family as the assistant that helped write the rules.
+- **Recall: 97.9%** (96.2–99.3). In 220 random text chunks, 524 of the 537 citations whose target is in the
+  graph link to the right provision: articles, 前条/同項, and from v2.11.0 also bare 第N項 / 第N号 and citations in
+  tables, annexes and 読み替え quotations. Up to v2.10.0 it was 87%, without those.
+- **Citations without an edge** mostly point at what the graph does not hold: articles that no longer
+  exist, amending and repealed acts, treaties, 告示. Of 150 sampled, 21 (14%)
+  could have been linked from the text.
+- **Low-confidence edges.** `confidence >= 0.7` leaves out the groups that are less reliable: a bare 第N条
+  in an amending law's 附則 whose wording does not settle whose article it is (`amend_suppl`, 0.4; 19 of 30
+  sampled right), a quotation looked up in the provision it comes from (`as_quoted`, 0.65; 54 of 60), and
+  旧法 or 新法 standing alone (0.65; 56 of 60). Citations of pre-amendment text (「旧○○法第N条」) point at
+  the current version, carry `version: "pre_amendment"` and have confidence 0.7 or less.
+  Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
 - **Scope.** National statutes in force only: no case law, 通達, local ordinances, or text of repealed
   and amending acts. イ/ロ/ハ subitems are folded into their item.
 
@@ -189,7 +188,7 @@ python -m pytest                       # the test suite CI runs
 | Law → law pairs | 55,651 | **<!--v:pairs-->71,260<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
-| Precision | 0 errors / 400 (LLM-proposed labels) | per-rule samples with confidence intervals; the error classes found were fixed |
+| Precision | 0 errors / 400 (LLM-proposed labels) | 99.0% in a blind check by AI readers, recall 97.9%; every round is reported with intervals |
 
 v1 wrote one line per citation *mention*, so its 1.21M lines hold 173,844 distinct links; v2 counts
 each (source, target) link once. Every release since is in [CHANGELOG.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md).
@@ -212,7 +211,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.10.0},
+  version = {2.11.0},
   year    = {2026},
   note    = {e-Gov 2026-12-27 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}

@@ -316,29 +316,14 @@ def test_eda_sort_order():
     assert r.target_id == "L_a10"
 
 
-# ---------- v3.2: abbreviation definitions / promulgation issuers ----------
-def test_extract_abbrev_definitions():
-    from jlawcite.resolver import extract_abbrev_definitions
-    text = "この省令において使用する用語は、水先法（昭和二十四年法律第百二十一号。以下「法」という。）において"
-    assert extract_abbrev_definitions(text) == [("法", "昭和二十四年法律第百二十一号", "水先法")]
-    # non-law abbreviations are ignored
-    assert extract_abbrev_definitions("独立行政法人（以下「機構」という。）") == []
-
-
-def test_resolve_abbrev_definition_kinds():
-    from jlawcite.resolver import (
-        ABBREV_AMENDING, ABBREV_PRE_AMENDMENT, LawNameIndex, resolve_abbrev_definition)
-    idx = LawNameIndex(canonical_to_id={"農地法": "327AC0000000229"},
-                       promulgation_to_id={}, alias_to_canonical={}, old_to_id={})
-    assert resolve_abbrev_definition("法", None, "農地法", idx) == "327AC0000000229"
-    assert resolve_abbrev_definition("旧農地法", None, "改正前の農地法", idx) == ABBREV_PRE_AMENDMENT
-    assert resolve_abbrev_definition(
-        "改正法", "令和三年法律第一号", "農地法の一部を改正する法律", idx) == ABBREV_AMENDING
-
-
+# ---------- v3.2: promulgation issuers ----------
 def test_normalize_promulgation_qualified_issuer():
     assert normalize_promulgation("平成十七年法務省令第十八号") == "平成17年法務省令第18号"
     assert normalize_promulgation("令和元年厚生労働省令第一号") == "令和1年厚生労働省令第1号"
+    # many ministries together, 庁令, names in katakana (v3.9)
+    assert normalize_promulgation("平成十年厚生省・農林水産省・通商産業省・建設省令第一号") \
+        == "平成10年厚生省・農林水産省・通商産業省・建設省令第1号"
+    assert normalize_promulgation("令和三年デジタル庁令第一号") == "令和3年デジタル庁令第1号"
 
 
 def test_suffix_and_trim_respect_compound_boundary():

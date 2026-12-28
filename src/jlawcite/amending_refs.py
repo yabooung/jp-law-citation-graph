@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import re
 
+from .numerals import kanji_to_int
+
 _N = "[〇一二三四五六七八九十百千0-9０-９]+"
 _LAWISH = r"(?:法律|法|令|規則|規程|基準|条例|告示)"
 
@@ -152,6 +154,59 @@ def _governor(text: str, start: int, head: int, title: str) -> str | None:
     return "self" if last == "?" or last in title or title in last else "other"
 
 
+def governor_name(text: str, span: tuple[int, int]) -> tuple[int, int] | None:
+    """Where the law stands that 「第N条中○○法」 names for the list the citation at `span` is in, or None
+    (v3.9)."""
+    h = _enum_start(text, span[0])
+    last = None
+    for m in _GOVERNOR.finditer(text, _sentence_start(text, h), h):
+        if not _GOVERNOR_BARE.match(text, m.end()):
+            name = _GOVERNOR_NAME.match(text[:h], m.end())
+            last = name.span() if name else last
+    return last
+
+
+_AMENDS_A_LAW = re.compile(rf"中(?![第同「])[^第、。（）〓]*{_LAWISH}")      # 「第一条中不動産登記規則第三条」, not 「第八十二条中第五号を」
+_LISTED = re.compile(rf"(附則|本則)?第({_N})条((?:[のノ]{_N})*)")
+
+
+def _mask(text: str) -> str:
+    """text with what stands in （…） and 「…」 blanked, every place kept."""
+    out, depth = [], 0
+    for c in text:
+        depth += c in "（「"
+        out.append("〓" if depth else c)
+        depth -= c in "）」" and depth > 0
+    return "".join(out)
+
+
+def _next_of_the_act(text: str, start: int, a: int) -> bool:
+    """True if the article at `a` goes on with the amending law's own articles: 第二条 and 第三条 in 「第一条中
+    不動産登記規則第三条の二の改正規定、第二条の改正規定、第三条の改正規定」. The articles of the law amended are
+    listed in order, so a number that falls back to the one after the act's own last article is the act's (v3.9)."""
+    before = _mask(text[start:a])
+    if text.count("（", start, a) > text.count("）", start, a) or text.count("「", start, a) > text.count("」", start, a):
+        return False
+    masked, act, last, own = before + text[a:a + 40], None, None, False
+    for m in _LISTED.finditer(masked):
+        if m.start() > a - start:
+            break
+        if m[1]:
+            own = False
+            continue
+        num = tuple(kanji_to_int(x) or 0 for x in re.split("[のノ]", m[2] + m[3]))
+        before = masked[max(0, m.start() - 8):m.start()]
+        if _AMENDS_A_LAW.match(masked, m.end()) and not re.search(rf"{_LAWISH}の?$|中$", before):
+            act, last, own = num[0], (0,), True      # what follows is of the law it names
+        elif act is None or re.search(rf"{_LAWISH}〓*の?$|中$", before):
+            last, own = num, False
+        elif len(num) == 1 and (num[0] > act if last is None else num[0] == act + 1 and num < last):
+            act, last, own = num[0], None, True
+        else:
+            last, own = num, False
+    return own
+
+
 def article_owner(text: str, span: tuple[int, int], quotes: list[tuple[int, int]],
                   ext_spans: list[tuple[int, int]], has_articles: bool, title: str) -> str | None:
     """Owner of the bare 「第N条…」 at span; see the module docstring.
@@ -183,6 +238,8 @@ def article_owner(text: str, span: tuple[int, int], quotes: list[tuple[int, int]
         if _IN_OTHER_LAW.match(plain) or (title and tail.startswith(title, 1)):
             return "amending"
     start = _sentence_start(text, h)
+    if has_articles and "中" in text[start:a] and _next_of_the_act(text, start, a):
+        return "amending"
     if _KAISEI.match(tail) or (_EDIT.match(plain) and not _EDIT_PAST_RULE.match(plain)):
         return "other" if _governor(text, start, h, title) == "other" else "host"
     if has_articles and _IN_FORCE.match(tail):
