@@ -40,7 +40,7 @@
 ## 빠른 시작
 ```bash
 pip install jlawcite                                 # PyPI에서 CLI·라이브러리 설치
-jlawcite download                                    # 미리 빌드한 검색 DB (다운로드 약 115MB, 풀기 약 1분)
+jlawcite download                                    # 미리 빌드한 검색 DB (다운로드 약 126MB, 풀기 약 1분)
 jlawcite get 民法第七百九条
 
 # 그래프를 직접 다시 빌드하려면:
@@ -51,7 +51,7 @@ jlawcite fetch                                       # e-Gov 일괄 XML (약 320
 jlawcite build --input data/raw/law_xml \
     --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # 약 20분, 결정론적
 jlawcite validate --data data/parsed                 # 무결성 검사 11개
-jlawcite index                                       # 검색 인덱스 (약 1.5분, 2.6GB)
+jlawcite index                                       # 검색 인덱스 (약 2분, 2.8GB)
 
 jlawcite get 民法第七百九条                           # 労働基準法20条1項, 激甚法第三条 형식도 가능
 jlawcite search 解雇 予告                             # BM25, 질문 문장은 --nl

@@ -42,7 +42,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 ## Quick start
 ```bash
 pip install jlawcite                                 # CLI + library from PyPI
-jlawcite download                                    # prebuilt search DB (~115 MB download, ~1 min to unpack)
+jlawcite download                                    # prebuilt search DB (~126 MB download, ~1 min to unpack)
 jlawcite get 民法第七百九条
 
 # or, to rebuild the graph:
@@ -53,7 +53,7 @@ jlawcite fetch                                       # e-Gov bulk XML (~320 MB) 
 jlawcite build --input data/raw/law_xml \
     --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # ~20 min, deterministic
 jlawcite validate --data data/parsed                 # 11 integrity checks
-jlawcite index                                       # search index (~1.5 min, 2.6 GB)
+jlawcite index                                       # search index (~2 min, 2.8 GB)
 
 jlawcite get 民法第七百九条                           # also: 労働基準法20条1項, 激甚法第三条, node ids
 jlawcite search 解雇 予告                             # BM25; --nl for a question sentence

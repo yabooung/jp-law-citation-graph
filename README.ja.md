@@ -40,7 +40,7 @@
 ## クイックスタート
 ```bash
 pip install jlawcite                                 # PyPI から CLI とライブラリ
-jlawcite download                                    # 構築済み検索DB（ダウンロード約115MB、展開約1分）
+jlawcite download                                    # 構築済み検索DB（ダウンロード約126MB、展開約1分）
 jlawcite get 民法第七百九条
 
 # グラフを再構築する場合:
@@ -51,7 +51,7 @@ jlawcite fetch                                       # e-Gov 一括XML（約320M
 jlawcite build --input data/raw/law_xml \
     --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # 約20分・決定論的
 jlawcite validate --data data/parsed                 # 整合性チェック11項目
-jlawcite index                                       # 検索インデックス（約1.5分、2.6GB）
+jlawcite index                                       # 検索インデックス（約2分、2.8GB）
 
 jlawcite get 民法第七百九条                           # 労働基準法20条1項、激甚法第三条なども可
 jlawcite search 解雇 予告                             # BM25。質問文は --nl
