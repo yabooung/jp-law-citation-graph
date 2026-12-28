@@ -1,97 +1,122 @@
 {
-  "egov_snapshot": "2026-12-27",
-  "as_of": "20261228",
+  "egov_snapshot": "2026-12-28",
+  "as_of": "20261229",
   "laws": 9004,
-  "external_edges": 641139,
-  "external_cross_law_edges": 545658,
-  "external_self_edges": 95481,
-  "law_to_law_pairs": 71260,
-  "article_links": 466707,
-  "pre_amendment_edges": 12983,
+  "external_edges": 851578,
+  "external_cross_law_edges": 729292,
+  "external_self_edges": 122286,
+  "law_to_law_pairs": 82620,
+  "article_links": 610373,
+  "pre_amendment_edges": 25096,
   "edges_by_rel": {
-    "CITES": 1427029,
-    "DELEGATES_TO": 68066,
-    "REFERS_TO_ATTACHMENT": 37622,
-    "AMENDS": 119
+    "CITES": 2014416,
+    "DELEGATES_TO": 68309,
+    "REFERS_TO_ATTACHMENT": 64232,
+    "AMENDS": 126
   },
   "external_by_via": {
-    "defined_abbrev": 248250,
-    "canonical": 140990,
-    "enum_carryover": 100057,
-    "same_as_last": 63271,
-    "promulgation": 56201,
-    "prefix_stripped": 18458,
-    "anaphora_family": 5005,
-    "alias": 2686,
-    "carry_fallback": 2570,
-    "amended_self": 1344,
-    "suffix": 676,
-    "old_name": 562,
-    "paren_carry": 464,
-    "division_carry": 290,
-    "rule_title": 173,
-    "law_number": 142
+    "defined_abbrev": 327234,
+    "canonical": 164686,
+    "enum_carryover": 135792,
+    "same_as_last": 84006,
+    "promulgation": 68384,
+    "amending_suppl": 27668,
+    "as_quoted": 9447,
+    "第N条": 6792,
+    "co_amended": 5808,
+    "old_name": 3521,
+    "quoted_law": 2527,
+    "amended_words": 2142,
+    "alias": 1905,
+    "row_law": 1631,
+    "anaphora_family": 1545,
+    "carry_fallback": 1233,
+    "paren_name": 1079,
+    "table_words": 1063,
+    "division_carry": 795,
+    "shared": 702,
+    "amended_self": 602,
+    "enabling_act": 564,
+    "paren_carry": 465,
+    "name_paren": 397,
+    "name_before": 395,
+    "prefix_stripped": 386,
+    "rule_title": 385,
+    "law_number": 192,
+    "listed_below": 108,
+    "read_on": 81,
+    "own_title": 28,
+    "other_copy": 9,
+    "family_def": 6
   },
-  "pending_versions": 1449,
-  "egov_law_versions": 10454,
+  "pending_versions": 1465,
+  "egov_law_versions": 10470,
   "nodes": {
     "laws": 9004,
     "hierarchy": 26758,
-    "articles": 244166,
-    "paragraphs": 506492,
-    "items": 518455,
-    "suppl_articles": 241602,
-    "suppl_paragraphs": 328443,
-    "attachments": 21648
+    "articles": 244167,
+    "paragraphs": 506493,
+    "items": 518465,
+    "suppl_articles": 241621,
+    "suppl_paragraphs": 328465,
+    "attachments": 24159
   },
   "resolution": {
     "internal": [
-      299654,
-      308760
+      348329,
+      357149
     ],
     "external": [
-      690697,
-      844357
+      960035,
+      1024197
     ],
     "referential": [
-      489612,
-      554147
+      555181,
+      581988
+    ],
+    "bare_locator": [
+      341643,
+      370927
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 32125,
-    "amending_law": 147262,
-    "amend_suppl": 193716,
-    "self": 124008
+    "pre_amendment": 39448,
+    "amending_law": 135287,
+    "amend_suppl": 186467,
+    "self": 129812
   },
   "top_cited_laws": [
     [
       "地方自治法",
-      1258
+      1292
     ],
     [
       "会社法",
-      654
+      680
     ],
     [
       "独立行政法人通則法",
-      567
-    ],
-    [
-      "児童福祉法",
-      531
-    ],
-    [
-      "行政手続法",
-      479
-    ],
-    [
-      "金融商品取引法",
-      455
+      603
     ],
     [
       "民法",
-      455
+      580
+    ],
+    [
+      "児童福祉法",
+      566
+    ],
+    [
+      "行政手続法",
+      487
+    ],
+    [
+      "金融商品取引法",
+      480
+    ],
+    [
+      "自然公園法",
+      477
     ],
     [
       "市町村の合併の特例に関する法律",
@@ -99,11 +124,7 @@
     ],
     [
       "学校教育法",
-      395
-    ],
-    [
-      "行政手続における特定の個人を識別するための番号の利用等に関する法律",
-      391
+      441
     ]
   ]
 }

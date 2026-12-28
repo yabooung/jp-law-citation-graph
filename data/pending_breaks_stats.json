@@ -1,35 +1,38 @@
 {
-  "egov_snapshot": "2026-12-27",
-  "as_of": "20261228",
+  "egov_snapshot": "2026-12-28",
+  "as_of": "20261229",
   "until": "",
-  "pending_versions": 1449,
-  "laws_with_pending_versions": 808,
-  "citations_into_those_laws": 402551,
-  "cited_nodes_already_gone": 108,
-  "breaks": 1558,
-  "citing_amended": 696,
-  "open": 862,
-  "open_plain": 803,
+  "pending_versions": 1465,
+  "laws_with_pending_versions": 819,
+  "citations_into_those_laws": 601506,
+  "cited_nodes_already_gone": 90,
+  "breaks": 2453,
+  "citing_amended": 1303,
+  "open": 1150,
+  "open_plain": 1039,
   "open_by_change": {
-    "deleted": 68,
-    "removed": 794
+    "deleted": 73,
+    "removed": 1077
   },
   "open_by_context": {
-    "excl": 12,
-    "plain": 803,
-    "quote": 10,
-    "range": 37
+    "excl": 19,
+    "excl+quote": 4,
+    "excl+range": 5,
+    "plain": 1039,
+    "quote": 15,
+    "quote+range": 2,
+    "range": 66
   },
-  "open_cross_law": 858,
-  "open_citing_laws": 191,
-  "open_target_laws": 52,
+  "open_cross_law": 1076,
+  "open_citing_laws": 254,
+  "open_target_laws": 71,
   "open_by_year": {
-    "2027": 617,
-    "2028": 146,
-    "2029": 68,
+    "2027": 821,
+    "2028": 189,
+    "2029": 88,
     "2030": 6,
-    "2031": 20,
-    "2032": 3,
+    "2031": 40,
+    "2032": 4,
     "2117": 2
   }
 }

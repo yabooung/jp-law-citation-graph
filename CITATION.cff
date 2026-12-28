@@ -10,9 +10,9 @@ authors:
 abstract: >-
   An open, reproducible citation graph and search index of Japanese national statutory
   law, built deterministically from official e-Gov law XML: 9,004 laws at article /
-  paragraph / item level (1.90M nodes, 1.43M resolved citation edges; 71,260 distinct
+  paragraph / item level (1.90M nodes, 2.01M resolved citation edges; 82,620 distinct
   law-to-law pairs), upcoming-amendment metadata, an embedding-free search CLI, and a
-  retrieval benchmark on NTA tax Q&A. Snapshot: e-Gov 2026-12-27.
+  retrieval benchmark on NTA tax Q&A. Snapshot: e-Gov 2026-12-28.
 keywords:
   - Japanese law
   - legal NLP
