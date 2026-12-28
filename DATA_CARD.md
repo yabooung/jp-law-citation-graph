@@ -2,8 +2,8 @@
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
-  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2026-12-25<!--/v-->**.
-- **As-of date <!--v:as_of-->2026-12-26<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
+  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2026-12-27<!--/v-->**.
+- **As-of date <!--v:as_of-->2026-12-28<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
   later 施行日 are listed in `pending_versions.csv`.
 - Japanese statutes are not subject to copyright (Copyright Act Art. 13). e-Gov law data is provided
   for reuse with source attribution.
@@ -21,7 +21,7 @@
 | Nodes | count | | Edges | count |
 |---|---:|---|---|---:|
 | Law | <!--v:nodes.laws-->9,004<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,887,564<!--/v--> |
-| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,758<!--/v--> | | CITES | <!--v:cites-->1,493,747<!--/v--> |
+| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,758<!--/v--> | | CITES | <!--v:cites-->1,427,029<!--/v--> |
 | Article | <!--v:nodes.articles-->244,166<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->68,066<!--/v--> |
 | Paragraph | <!--v:nodes.paragraphs-->506,492<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->37,622<!--/v--> |
 | Item | <!--v:nodes.items-->518,455<!--/v--> | | AMENDS | <!--v:amends-->119<!--/v--> |
@@ -38,11 +38,11 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 | File | Rows | Notes |
 |---|---:|---|
 | `laws.csv` | <!--v:laws-->9,004<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
-| `cites_edges.jsonl.gz` | <!--v:ext_edges-->641,110<!--/v--> | citations of a named law (<!--v:ext_cross-->545,658<!--/v--> to another law, <!--v:ext_self-->95,452<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
+| `cites_edges.jsonl.gz` | <!--v:ext_edges-->641,139<!--/v--> | citations of a named law (<!--v:ext_cross-->545,658<!--/v--> to another law, <!--v:ext_self-->95,481<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
 | `cites_law_to_law.csv` | <!--v:pairs-->71,260<!--/v--> | distinct src_law → tgt_law pairs with counts |
-| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,599,554<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->1,532,836<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
 | `pending_versions.csv` | <!--v:pending-->1,449<!--/v--> | upcoming amendments (<!--v:pending_laws-->808<!--/v--> laws) |
-| `pending_breaks.csv` | <!--v:pb.open-->862<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-25<!--/v-->) |
+| `pending_breaks.csv` | <!--v:pb.open-->862<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-27<!--/v-->) |
 | `pending_breaks_stats.json` | – | counts for `pending_breaks.csv` |
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
@@ -85,7 +85,7 @@ Edges whose citation names the pre-amendment text (「旧○○法第N条」, �
   |---|---:|---:|
   | same-law citations | <!--v:res.internal.k-->299,654<!--/v--> / <!--v:res.internal.n-->308,760<!--/v--> | <!--v:res.internal-->97.1%<!--/v--> |
   | cross-law citations | <!--v:res.external.k-->690,697<!--/v--> / <!--v:res.external.n-->844,357<!--/v--> | <!--v:res.external-->81.8%<!--/v--> |
-  | relative references | <!--v:res.referential.k-->489,792<!--/v--> / <!--v:res.referential.n-->554,312<!--/v--> | <!--v:res.referential-->88.4%<!--/v--> |
+  | relative references | <!--v:res.referential.k-->489,612<!--/v--> / <!--v:res.referential.n-->554,147<!--/v--> | <!--v:res.referential-->88.4%<!--/v--> |
 
 - **Precision:** 98.8% (257 of 260 random edges, 95% interval 96.7–99.6) outside `amend_target` and
   `amend_suppl`, measured on v2.9.0 (those rules have not changed since). `amend_target`: 90% (54 of 60,
