@@ -1,6 +1,7 @@
 {
   "_format": "alias → canonical LawTitle. Used by jlawcite.resolver.LawNameIndex.",
   "_extend": "Add new aliases over time. Conflicts (one alias mapping to two canonicals) are reported by the loader.",
+  "租税条約の実施に伴う所得税法、法人税法及び地方税法の特例等に関する法律": "租税条約等の実施に伴う所得税法、法人税法及び地方税法の特例等に関する法律",
   "所税法": "所得税法",
   "所税": "所得税法",
   "法税法": "法人税法",
@@ -106,5 +107,9 @@
   "私学共済法": "私立学校教職員共済法",
   "震災特例法": "東日本大震災の被災者等に係る国税関係法律の臨時特例に関する法律",
   "育成就労法": "外国人の育成就労の適正な実施及び育成就労外国人の保護に関する法律",
-  "_mined": "23 standard abbreviations mined from corpus in-law definitions (2026-06-26)"
+  "_mined": "23 standard abbreviations mined from corpus in-law definitions (2026-06-26)",
+  "障害福祉サービス基準": "障害者の日常生活及び社会生活を総合的に支援するための法律に基づく障害福祉サービス事業の設備及び運営に関する基準",
+  "指定障害者支援施設基準": "障害者の日常生活及び社会生活を総合的に支援するための法律に基づく指定障害者支援施設等の人員、設備及び運営に関する基準",
+  "指定通所支援基準": "児童福祉法に基づく指定通所支援の事業等の人員、設備及び運営に関する基準",
+  "指定入所施設基準": "児童福祉法に基づく指定障害児入所施設等の人員、設備及び運営に関する基準"
 }

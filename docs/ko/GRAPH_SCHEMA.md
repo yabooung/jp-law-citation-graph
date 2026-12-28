@@ -157,9 +157,9 @@ class GraphNode:
 | `rel` | source 타입 | target 타입 | 의미 |
 |---|---|---|---|
 | `CONTAINS` | Law/Hierarchy/Article/Paragraph | 직계 자식 | 구조적 포함. 부모 정확히 1개. |
-| `CITES` | Article/Paragraph/Item/SupplArticle | Article/Paragraph/Item/SupplArticle | 본문 내 인용. 동일/타 법령 무관. |
+| `CITES` | Paragraph/Item/SupplParagraph, Attachment·Law(제정문)(v3.9) | Law/Article/Paragraph/Item/SupplArticle/SupplParagraph | 본문 내 인용. 동일/타 법령 무관. |
 | `DELEGATES_TO` | Paragraph (上位法) | Article/Paragraph (下位法) | 「○○の規定により命令で定める」 위임. |
-| `REFERS_TO_ATTACHMENT` | Paragraph/Item | Attachment | 「別表第N」 참조. |
+| `REFERS_TO_ATTACHMENT` | Paragraph/Item/SupplParagraph/Attachment | Attachment | 「別表第N」「様式第N」 참조. 다른 법령의 별표도(v3.9). |
 | `SUPERSEDES` | Law (new mst_id) | Law (old mst_id) | 시계열 — **별도 파일** `jp_versions_edges.jsonl`. |
 | `AMENDS` | SupplArticle (개정 부칙) | Article/Paragraph | 부칙이 본문을 수정한 관계. |
 
@@ -221,7 +221,7 @@ Item(号) > Paragraph(項) > Article(条) > Law
 | `同法` / `新法` / `旧法` (조문 번호 없이 단독) | Law 노드 (`law_only`) |
 
 토큰 뒤의 위치 표현(「同条第二項」「前条第一項第三号」)은 목표를 좁힌다. 앞뒤를 가리키는 토큰(前条·次項·前二号 등)이
-읽어 바꾸기·개정문의 「」 안에 있으면 잇지 않는다(v3.7, §4.6).
+읽어 바꾸기·개정문의 「」 안에 있으면 그 글이 놓이는 조항을 기준으로 풀고, 그 조항을 모르면 잇지 않는다(v3.7·v3.9, §4.6).
 v3.2 이전에는 `同条`가 항상 현 조문을 가리켰고, 附則 블록들이 한 시퀀스로 합쳐져
 있었다. `--dump-unresolved` 로 미해소 목록을 `jp_unresolved_cites.jsonl`에 기록한다.
 
@@ -265,7 +265,7 @@ scope는 本則 `("M", law_id)` 또는 附則 블록 `("S", law_id, suppl_tag)`�
    `pre_amendment`, 해소되지 않는 一部改正法·整備法이면 `amending_law`로 표시.
 2. 짧은 토큰 (`NAKED_LAW_PAT`, 앞 글자가 한자가 아닌 경우만):
    - `法`/`令`/`規則`/`省令`/`施行令`/`施行規則` → 모법·시행령 family (`anaphora_family`)
-   - `同法`/`同令`/… → 같은 텍스트의 직전 외부 인용 법령 (`same_as_last`)
+   - `同法`/`同令`/`同規則`/… → 같은 텍스트의 직전 외부 인용 법령 (`same_as_last`)
    - `新法`/`新令`/`新規則` → 토큰 종류가 출처와 같으면 출처 자신 (`amended_self`), 아니면 family
    - `旧法`/`旧令`/`旧規則` → `pre_amendment` (개정 전 본문은 코퍼스에 없음)
 3. 전역 `LawNameIndex` (promulgation → canonical → old_name → alias → 접두 제거 → suffix).
@@ -298,8 +298,12 @@ KPI에서 제외하고 `internal_amend_suppl_*`로 따로 집계한다. 맨 「�
 **`extracted_from` 값**: `EXTERNAL_FULL_PAT/{via}`, `NAKED_LAW_PAT/{via}`,
 `INTERNAL_PAT`, `INTERNAL_PAT/enum_carryover`, `INTERNAL_PAT/division_carry`(v3.3),
 `INTERNAL_PAT/carry_fallback`(v3.4), `INTERNAL_PAT/paren_carry`·`INTERNAL_PAT/rule_title`·
-`INTERNAL_PAT/law_number`(v3.5), `INTERNAL_PAT/amend_target`(v3.8), `INTERNAL_PAT/amend_suppl`, `REFERENTIAL/{token}`. `via` ∈ promulgation, canonical, old_name, alias,
-prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_abbrev.
+`INTERNAL_PAT/law_number`(v3.5), `INTERNAL_PAT/amend_target`(v3.8), `INTERNAL_PAT/amend_suppl`,
+`INTERNAL_PAT/name_paren`·`listed_below`·`paren_name`·`read_on`(v3.9), `REFERENTIAL/{token}`,
+`QUOTED_REF/{token}`·`QUOTED_REF/第N条`·`QUOTED_REF/as_quoted`·`QUOTED_REF/amended_words`(v3.9), `BARE_LOCATOR/第N項`·`第N号`·`本条`(v3.9),
+`INTERNAL_PAT/row_law`·`name_before`·`only_here`·`amending_act`·`co_amended`(v3.9), `…/other_copy`(v3.9),
+`ATTACHMENT_REF_PAT/own`·`name`·`enum_carryover`·`quoted_law`·`article_before`·`named_before`(v3.9). `via` ∈ promulgation, canonical, old_name, alias,
+prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_abbrev, enabling_act·shared·quoted_law·amending_suppl·own_title·family_def·co_amended·table_words(v3.9).
 
 ### 4.6 v3.3 이후 해소 규칙
 
@@ -369,6 +373,73 @@ prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_ab
   말이라 인용하는 조항의 앞뒤가 아니다. 대상을 두지 않고, 같은 「」 안에서 그것을 받는 同条·同項도 잇지 않는다.
 - **개정법 자신의 조인 同条.** 개정 附則의 「第四条の規定（同条中消費税法第二条…の改正規定」(다른 법령을 고치는 조)와
   「同条の規定による改正前の」「同条の規定の施行」은 개정법의 조라 말뭉치 밖이다(`referential_amending_law`).
+
+**v3.9 (공개 v2.11.0)**: 못 잇던 인용을 갈래별로 읽고, 가리키는 조항이 그래프에 있는 것을 모두 잇는 것을 목표로 고쳤다
+(계획과 기준: `eval/20261228_완성_v39/계획.md`).
+- **조 없는 「第N項」, 항 없는 「第N号」도 인용이다** (`BARE_LOCATOR/第N項`·`第N号`·`本条`). 앞 인용에 이어지면 그 조(항)의
+  것이고(「法第三条第一項及び第二項」), 아니면 인용하는 조(항)의 것이다. 표의 행(「別表第三の十四の項」), 様式·別表의 호, 이름
+  뒤(「旧第二項」), 이 조에 없는 항은 대상을 두지 않는다. 첫 항·호까지만 있는 말(第一号被保険者, 法律第三号)은 인용이 아니다.
+- **「」 안의 인용은 그 글이 놓이는 자리에서 푼다** (`QUOTED_REF/…`). 「A法第十七条第二項中「前項」とあるのは」의 前項은
+  A法 第十七条 第一項이다. 「」 안의 맨 「第N条」는 A法의 조(`QUOTED_REF/第N条`), 「法」「令」은 A法이 정의한 뜻(`…/quoted_law`)이다.
+  이 법령에만 정확히 있는 조면 이 법령으로 둔다. 「…」と、第三十条中「…」とあるのは」처럼 A法을 계속 읽어 바꾸는 조는
+  `INTERNAL_PAT/read_on`. 바탕 조항을 모르면 대상을 두지 않는다.
+- **법령 이름** (`jlawcite/law_names.py`). 추출기 패턴은 이름을 40자와 「、」에서 끊으므로, 그 자리에서 끝나는 가장 긴 아는
+  이름을 찾는다. 옛 제목은 뒤에 적힌 법령번호로 배운다(「老人保健法（昭和五十七年法律第八十号）」 = 高齢者の医療の確保に
+  関する法律, `old_name`). 번호가 말뭉치에 없으면 지금 이름이 같아도 잇지 않는다(「所得税法（昭和二十二年法律第二十七号）」).
+  여러 부처가 함께 낸 명령의 긴 번호도 읽는다.
+- **줄임말은 정의가 미치는 곳에서만.** 「以下この条において「旧法」という。」은 그 조에서만, 「以下」만 있으면 그 뒤에서만 쓴다.
+  정의표(「法⏎電波法をいう」)와 「「法」とは…をいう」, 「「A法」、「B法」とは、それぞれ…をいう」도 읽는다. 별표에서 정의한 말은 같은
+  본칙·부칙의 뒤 별표에서도 쓴다. 어느 법령이나 같은 뜻으로 정의하는 줄임말(通則法)은 정의가
+  없는 곳에서도 그 뜻이다(`shared`). 같은 개정법의 附則이 여러 법령에 나뉘어 실렸으면 다른 쪽에 있는 정의도 쓴다.
+- **「法」「令」의 모법.** 제목에 모법이 없는 부령은 제정문(「○○法第三条の規定に基づき」)에서 찾는다(`enabling_act`).
+  제정문에 정령만 있으면(航空法関係手数料規則) 그 정령의 모법이다.
+  「○○法施行法」의 法은 ○○法이다. 개정 附則의 「改正後の法」은 이 법령이다(`amended_self`).
+- **괄호와 목록.** 「A法（第二十六条を除く。）の規定」의 第二十六条는 A法의 조다(`INTERNAL_PAT/name_paren`). 개정 附則의
+  「この法律（第一条を除く。）」는 개정법의 조라 대상이 없다. 「A法第七編第二章第四節（…）、同編第三章第一節（第N条…）」처럼 편·장과
+  조를 늘어놓은 것은 끝까지 A法이다(`division_carry`; 「の規定」이나 줄바꿈에서 끝난다). 「A法中、次に掲げる規定」 아래 각 호의
+  맨 「第N条」는 A法의 조다(`listed_below`). 이름과 조 사이에 정의 괄호가 있어도 그 이름의 조다(`paren_name`).
+- **개정 전 조문.** 아는 이름의 「旧○○法第N条」는 전처럼 잇고 `version: "pre_amendment"`, confidence 0.7 이하다. 그것에 이어지는
+  第N条·第N項·同項도 같은 표시를 단다. 「旧法第N条」처럼 이름이 없는 것은 전처럼 대상이 없다.
+- 「規則八―一八第三条…同規則第五条」, 「A法附則第三項」도 잇는다.
+- **표도 문장이다** (`jlawcite/xml_parser.py`, `reading_tables.py`). 조문 안의 표 약 2만 5천 개는 v3.8까지 그래프에 없던
+  글이다. 칸은 탭, 줄은 줄바꿈으로 적어 그 항·호의 글에 넣었다. 읽어 바꾸기 표(「次の表の上欄に掲げる同法の規定中同表の中欄に
+  掲げる字句は…」)는 첫 칸의 조항에서 가운데 칸의 말을 읽는다. 줄마다 법령 이름을 적은 표에서 그 줄의 맨 조항과 「法」은 그
+  줄 법령의 것이다(`INTERNAL_PAT/row_law`). 읽어 바꾸기 표에서 조항 바로 왼쪽 칸이 모두 법령 이름이면 앞 문장에 말이 없어도 그
+  줄의 법령이다. 「上欄に掲げる同令の規定」의 同令은 그 말이 놓인 자리에서 푼다.
+- **별표와 양식.** 별표의 글도 인용의 출발점이다. 「別表第一」은 이 법령(부칙 안이면 그 부칙)의 별표(`ATTACHMENT_REF_PAT/own`),
+  「法別表第一」은 그 법의 별표다(`…/name`, 이어지는 것은 `…/enum_carryover`, 「」 안은 `…/quoted_law`, 앞에 적힌 조의 별표는
+  `…/article_before`). 별표가 하나도 없는 법령의 「」·표 안에 적힌 「別表」는, 앞에 이름이 나온 법령 가운데 그 별표를 가진 하나뿐인
+  것으로 잇는다(`…/named_before`). 附則별표는 본칙 별표와 따로 센다. v3.8까지는 모두 이 법령의 별표로 이었다. 이름이 같은 별표가 둘이면 두 번째부터 id 끝에 번호가 붙는다.
+- **제정문.** 「○○法第三条の規定に基づき、この政令を制定する」의 인용은 Law 노드에서 나가고 `version: "as_enacted"`다.
+  그 명령을 만든 날의 조 번호라 그 뒤 옮겨진 조일 수 있다.
+- **개정법의 附則.** 개정법은 그래프에 없지만 그 附則은 고친 법령마다 실려 있다. 「平成十八年改正法附則第五条」를 그 부칙으로
+  잇는다(`EXTERNAL_FULL_PAT/amending_suppl`). 이 법령에 실리지 않은 附則의 조는 같은 개정법의 附則이 실린 다른 법령의 것으로
+  잇고(`…/other_copy`), 개정법 자신이 그래프에 있으면(整備法 등) 「第N条の規定による改正後の」도 잇는다(`INTERNAL_PAT/amending_act`).
+- **원문을 찾아 읽기** (`QUOTED_REF/as_quoted`). 읽어 바꾸기의 「」 안 글이 바탕 조항에 그대로 있으면, 거기서 그 인용이 풀린
+  대로 잇는다. 「同法第百条第三項中「第九十八条第一項」とあるのは」의 第九十八条第一項은 그 법 第百条第三項이 가리키는 조다.
+  블라인드 측정에서 54/60 = 90%라 **confidence는 0.65를 넘지 않는다**.
+- **이 법령에만 있는 조** (`INTERNAL_PAT/only_here`). 「第五条において準用する銀行法第N条…及び第二十条」의 第二十条가 이어받은 법에는
+  없고 이 법령에 항·호까지 있으면 이 법령의 조다. 목록 한가운데의 것은 옛 조일 수 있어 두지 않는다.
+- **고치는 말 안의 인용** (`QUOTED_REF/amended_words`). 「第四条第一項の改正規定（「第三十条」を「第三十一条」に改める部分に
+  限る。）」의 第三十条는 第四条第一項의 글이다. 지금 그 조항에 그 글이 있으면 거기서 풀린 대로 잇는다(`as_quoted`). 없으면
+  조가 이 명령에만, 또는 모법에만 있을 때 그쪽으로, 고쳐진 조항이 다른 법의 바로 가까운 조(번호 차 3 이하, 이 법령의 가까운
+  조보다 5 이상 더 가까울 때)를 인용하고 있으면 그 법의 조로 잇는다. 둘 다 되면 어느 쪽인지 모르므로 잇지 않는다. 目次의
+  조는 늘 이 법령의 것이다.
+- **읽어 바꾸는 말 속의 「附則第N条」** (`QUOTED_REF/第N条`, confidence 0.8)은 그 법령의 제정부칙에서 찾는다.
+- **같은 개정법이 고친 다른 법령** (`…/co_amended`). 「第三条中○○法第八条の改正規定、第十条の改正規定」의 第十条는 ○○法의
+  조다. 「新養護老人ホーム基準」처럼 정의 없이 쓴 줄임말은 그 개정법이 고친 법령 가운데 제목이 맞는 하나뿐인 것으로 푼다.
+- **표의 바꾸는 말로 법을 안다** (`EXTERNAL_FULL_PAT/table_words`, confidence 0.85). 표의 첫 칸이 어느 법의 조인지 적혀 있지
+  않으면, 가운데 칸의 말이 그 조에 그대로 있는 법을 고른다.
+- **「旧法」「新法」만 쓴 말** (`REFERENTIAL/旧法` 등, `law_only`). 정의(「改正前の○○法（以下「旧法」という。）」)를 찾아 그 법으로 잇고,
+  개정 전 글이면 `version: pre_amendment`를 붙인다. 정의가 없으면 일부개정 부칙에서만 이 법으로 보고, 「旧法人」「仮定新法」처럼 더 긴 말의
+  일부면 잇지 않는다. v3.8까지는 언제나 이 법으로 이었다. 블라인드 측정에서 56/60 = 93%라 **confidence 0.65**다.
+- **이 사본에 안 실린 앞뒤 조** (`REFERENTIAL/other_copy`). 부칙의 前条·次条·前二条·前号가 이 법령의 사본(抄)에 없으면 같은 개정법의
+  다른 사본에서 번호로 찾는다.
+- **개정법 자신의 이어지는 조**. 「第一条中A規則第三条の二の改正規定、第二条の改正規定、第三条の改正規定」의 第二条·第三条는 A規則이 아니라
+  개정법의 조라 잇지 않는다.
+- 끝이 法·令이 아닌 이름(`name_before`), 제 규칙을 「施行規則」이라 부르는 말(`own_title`), 같은 법 아래 다른 명령이 정의한
+  줄임말(`family_def`), 각 호 안의 「同法」(앞 호나 머리글의 법)도 잇는다.
+- **`version`이 있는 엣지**는 지금 조문을 가리킨다고 볼 수 없는 것이다: `pre_amendment`(개정 전 조문), `as_enacted`(제정문).
 
 ---
 
@@ -502,3 +573,4 @@ CI에서 V01–V05, V08–V10이 FAIL이면 머지 차단.
 | v3.6 (v2.9.0에 포함) | 2026-12-26 | 항 없이 적은 호, `item_to_article`·`item_to_paragraph`, 조 없는 第N項을 同項의 선행사로, 법령 이름 앞의 前項·同条 (§4.6) |
 | v3.7 (공개 v2.9.0) | 2026-12-26 | 前二項·前三条·前二号·前各項 등 묶음 표현, 「」 안의 前条·前項 등과 개정법 자신의 조인 同条는 대상 없음 (§4.6) |
 | v3.8 (공개 v2.10.0) | 2026-12-28 | 개정 附則의 맨 「第N条」를 글귀로 가름: `INTERNAL_PAT/amend_target` 신설, 개정법 자신의 조와 다른 법령의 조는 대상 없음 (§4.5) |
+| v3.9 (공개 v2.11.0) | 2026-12-29 | 맨 第N項·第N号(`BARE_LOCATOR`), 「」 안의 인용(`QUOTED_REF`, `quoted_law`, `read_on`), 옛 제목·범위 있는 줄임말·제정문의 모법(`law_names.py`), 법령 이름 뒤 괄호와 목록(`name_paren`, `listed_below`, `division_carry`), 개정 전 조문에 이어지는 인용의 표시, 표·별표·제정문의 글, 별표를 법령별로, 개정법의 附則(`amending_suppl`, `other_copy`, `amending_act`), 원문을 찾아 읽기(`as_quoted`, confidence 0.65), 조 없이 쓴 旧法·新法을 정의한 법으로(confidence 0.65) (§4.6) |

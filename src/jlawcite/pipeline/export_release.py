@@ -34,11 +34,21 @@ from pathlib import Path
 # extracted_from prefixes that denote a citation of a law named in the text (directly, or
 # earlier in the enumeration / division / sentence: carry_fallback, v3.4; a parenthetical
 # after it, a 人事院規則 title or a law number as the name: paren_carry, rule_title,
-# law_number, v3.5)
+# law_number, v3.5; the exceptions or items listed under a law's name, a name before a
+# parenthetical, wording read into its provisions: name_paren, listed_below, paren_name,
+# read_on, QUOTED_REF/第N条; a law named in a row of a table, a name with no usual ending, wording
+# looked up in the provision that has it, words an act puts in a provision, another law the act
+# amends: row_law, name_before, QUOTED_REF/as_quoted,
+# QUOTED_REF/amended_words, co_amended, v3.9).
+# …/other_copy and INTERNAL_PAT/amending_act are left out: no law is named, the target is another part
+# of the amending law the 附則 belongs to.
 _EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryover",
              "INTERNAL_PAT/division_carry", "INTERNAL_PAT/carry_fallback",
              "INTERNAL_PAT/paren_carry", "INTERNAL_PAT/rule_title",
-             "INTERNAL_PAT/law_number")
+             "INTERNAL_PAT/law_number", "INTERNAL_PAT/name_paren", "INTERNAL_PAT/listed_below",
+             "INTERNAL_PAT/paren_name", "INTERNAL_PAT/read_on", "QUOTED_REF/第N条",
+             "INTERNAL_PAT/row_law", "INTERNAL_PAT/name_before", "INTERNAL_PAT/co_amended",
+             "QUOTED_REF/as_quoted", "QUOTED_REF/amended_words")
 
 
 def _jsonl(path: Path):
@@ -137,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
                 if e["rel"] != "CITES" or not xf.startswith(_EXTERNAL):
                     continue
                 s_law, t_law = law_of(e["source"]), law_of(e["target"])
+                if xf in ("QUOTED_REF/as_quoted", "QUOTED_REF/amended_words") and s_law == t_law:
+                    continue        # a citation of this law, by its place or number
                 s_art, s_sec = where.get(e["source"], ("", "main"))
                 t_art, _ = where.get(e["target"], ("", "main"))
                 via = _via(xf)
@@ -204,6 +216,9 @@ def main(argv: list[str] | None = None) -> int:
             "internal": [int_k, int_k + cs.get("internal_unresolved", 0)],
             "external": [ext_k, ext_k + cs.get("external_unresolved_law", 0) + cs.get("external_unresolved_target", 0)],
             "referential": [ref_k, ref_k + cs.get("referential_unresolved", 0)],
+            # 第N項 without an article, 第N号 without a paragraph (v3.9)
+            "bare_locator": [cs.get("bare_locator_resolved", 0),
+                             cs.get("bare_locator_resolved", 0) + cs.get("bare_locator_unresolved", 0)],
         },
         "resolution_excluded": {
             # incl. 同条/同項/同号 whose antecedent is such a citation (「旧法第十条…同条第二項」)

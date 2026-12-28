@@ -407,14 +407,27 @@ def test_adjacent_articles():
     assert not _adjacent_articles("0", "1")
 
 
+def _namer(text, law_id="X", **kw):
+    from jlawcite.law_names import Definitions, LawNames
+    from jlawcite.pipeline.ingest_full import _Namer
+    names = LawNames({"テスト法": ACT_ID, "テスト法施行令": ORD_ID}, {}, {}, {})
+    d = dict(names=names, defs=Definitions(), family={}, parents={}, enabling=(), titles={}, quotes=[])
+    return _Namer(text, law_id, 0, "main", None, "1", **{**d, **kw})
+
+
 def test_same_law_token_matches_kind():
+    """同法/同令 is the law of that kind named last before it, article or not (v3.9); a law
+    outside the corpus named last leaves it open instead of pointing further back."""
     from types import SimpleNamespace
     from jlawcite.pipeline.ingest_full import _resolve_naked
-    hist = [ACT_ID, ORD_ID]                      # テスト法 …, then テスト法施行令 …
-    tok = lambda n: SimpleNamespace(law_name_raw=n)
-    assert _resolve_naked(tok("同法"), "X", hist, {}, {})[0].law_id == ACT_ID
-    assert _resolve_naked(tok("同令"), "X", hist, {}, {})[0].law_id == ORD_ID
-    assert _resolve_naked(tok("同規則"), "X", hist, {}, {})[0] is None
+    text = "テスト法及びテスト法施行令の規定により、同法第一条、同令第二条、同規則第三条"
+    tok = lambda n: SimpleNamespace(law_name_raw=n, span=(text.index(n), 0))
+    n = _namer(text)
+    assert _resolve_naked(tok("同法"), n)[0].law_id == ACT_ID
+    assert _resolve_naked(tok("同令"), n)[0].law_id == ORD_ID
+    assert _resolve_naked(tok("同規則"), n)[0] is None
+    text = "テスト法第一条及び滅失法（昭和二十年法律第九号）第二条の規定により、同法第三条"
+    assert _resolve_naked(tok("同法"), _namer(text)) == (None, None)
 
 
 def test_pre_amendment_prefix_detection():
@@ -578,7 +591,7 @@ def test_law_number_used_as_the_name(out):
             ("昭和五十四年法律第七十三号第三条", {}, None),
             ("法律第三十四号第三条", {}, None)):
         k = t.index("号") + 1
-        assert _law_number_law(t, k, defs, proms) == want, t
+        assert _law_number_law(t, k, lambda s, _: defs.get(s), proms) == want, t
 
 
 def test_v35_unparsed_names_and_connectors(out):
@@ -657,14 +670,14 @@ def test_relative_reference_before_a_law_name_is_kept(out):
 
 
 def test_bare_paragraph_is_an_antecedent(out):
-    """「第一項の…同項」 means 第一項; 「A法第三条第一項及び第二項…同項」 A法第三条第二項;
+    """「第一項の…同項」 means 第一項, itself a citation since v3.9; 「A法第三条第一項及び第二項…同項」 A法第三条第二項;
     in a quotation, or when there is no such paragraph, 同項 has no target (v3.6)."""
     _, cites, _, _ = out
     a = f"{ORD_ID}_a10"
-    assert cites[(f"{a}_p3", f"{a}_p1")]["extracted_from"] == "REFERENTIAL/同項"
-    assert cites[(f"{a}_p4", f"{ACT_ID}_a3_p2")]["extracted_from"] == "REFERENTIAL/同項"
-    assert cites[(f"{a}_p7", f"{a}_p1_i1")]["extracted_from"] == "REFERENTIAL/同号"
-    assert {t for (s, t) in cites if s == f"{a}_p5"} == {f"{SAMPLE_ID}_a3"}
+    assert cites[(f"{a}_p3", f"{a}_p1")]["extracted_from"] == "BARE_LOCATOR/第N項"
+    assert cites[(f"{a}_p4", f"{ACT_ID}_a3_p2")]["extracted_from"] == "BARE_LOCATOR/第N項"
+    assert cites[(f"{a}_p7", f"{a}_p1_i1")]["extracted_from"] == "BARE_LOCATOR/第N項"
+    assert {t for (s, t) in cites if s == f"{a}_p5"} == {f"{SAMPLE_ID}_a3", f"{SAMPLE_ID}_a3_p1"}
     for src in (f"{a}_p8", f"{a}_p10", f"{ORD_ID}_a12_p1"):   # no such paragraph; a table row; 前条 missing
         assert not [t for (s, t) in cites if s == src]
     assert (f"{a}_p9", f"{ACT_ID}_a3_p2") in cites              # 第三条（第二項に係る部分…
@@ -692,10 +705,11 @@ def test_grouped_relative_references(out):
 
 
 def test_relative_reference_inside_a_quotation(out):
-    """「…中「前項」とあるのは「前条第一項、同項…」」: relative to the place the text is put, so
-    only the laws named outright are cited (v3.7)."""
+    """「テスト法第三条第二項中「前項」とあるのは「前条第一項、同項…」」: relative to the place the text is
+    put, テスト法第三条 (no target in v3.7, linked there since v3.9); it has no 前二項."""
     _, cites, _, _ = out
-    assert {t for (s, t) in cites if s == f"{ORD_ID}_a13_p6"} == {f"{ACT_ID}_a3_p2", f"{SAMPLE_ID}_a1"}
+    assert {t for (s, t) in cites if s == f"{ORD_ID}_a13_p6"} == {
+        f"{ACT_ID}_a3_p2", f"{SAMPLE_ID}_a1", f"{ACT_ID}_a3_p1", f"{ACT_ID}_a2_p1"}
 
 
 def test_amending_laws_own_article(out):

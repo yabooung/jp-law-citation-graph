@@ -33,7 +33,8 @@ _ERA_RE = re.compile(
     r"(明治|大正|昭和|平成|令和)"
     r"(元|[一二三四五六七八九十百千]+|\d+)年"
     # Issuer may be qualified: 法務省令 / 内閣府令 / 国家公安委員会規則 / …告示
-    r"([一-鿿・]{0,16}?(?:法律|政令|省令|府令|規則|条約|勅令|告示)|太政官布告|太政官達)"
+    # Up to thirteen ministries make one order together (v3.9).
+    r"([一-鿿ァ-ー・、]{0,110}?(?:法律|政令|省令|府令|庁令|閣令|官房令|規則|規程|条約|勅令|告示)|太政官布告|太政官達)"
     r"第(元|[一二三四五六七八九十百千]+|\d+)号"
 )
 
@@ -48,6 +49,9 @@ def _to_int(token: str) -> str:
     return str(n) if n is not None else token
 
 
+_FULLWIDTH = str.maketrans("０１２３４５６７８９", "0123456789")   # 「昭和２８年法律第３３号」 (v3.9)
+
+
 def normalize_promulgation(raw: str) -> str | None:
     """Normalize a promulgation-no string to a canonical key.
 
@@ -58,7 +62,7 @@ def normalize_promulgation(raw: str) -> str | None:
     """
     if not raw:
         return None
-    s = raw.strip("（）()【】 　\t\n")
+    s = raw.strip("（）()【】 　\t\n").translate(_FULLWIDTH)
     m = _ERA_RE.search(s)
     if not m:
         return None
@@ -66,7 +70,7 @@ def normalize_promulgation(raw: str) -> str | None:
     year = _to_int(m.group(2))
     kind = m.group(3)
     num = _to_int(m.group(4))
-    return f"{era}{year}年{kind}第{num}号"
+    return f"{era}{year}年{kind.replace('、', '・')}第{num}号"
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +125,7 @@ class ResolvedLaw:
     law_id: str
     confidence: float
     via: str  # 'promulgation' | 'canonical' | 'old_name' | 'alias' | 'prefix_stripped' | 'suffix'
+    pre_amendment: bool = False     # 「旧民法」, 「改正前の消防法」 (v3.9)
 
 
 # Strip noise that the regex over-captures from the LEFT of a law name.
@@ -486,52 +491,12 @@ def resolve_referential(
 
 
 # ---------------------------------------------------------------------------
-# Per-law abbreviation definitions (以下「法」という。)
+# Titles of amending laws
 # ---------------------------------------------------------------------------
-# 「水先法（昭和二十四年法律第百二十一号。以下「法」という。）」
-# 「改正前の農地法（以下「旧農地法」という。）」
-ABBREV_DEF_PAT = re.compile(
-    r"（(?:(?P<prom>(?:明治|大正|昭和|平成|令和)[^（）。]{1,30}?号)[。、]\s*)?"
-    r"以下[^「」（）]{0,30}?「(?P<abbr>[^」]{1,30})」という。?）"
-)
-_LAWLIKE_ABBR = re.compile(r"(?:法|令|規則|省令|府令|法律|条約|協定|命令)$")
-# Law-name candidate = text after the last clause boundary before the definition.
-_NAME_BOUNDARY = re.compile(r".*[、。）」「\n\s]|.*(?:による|により|に基づく|において)")
 _AMENDING_LAW_HINT = re.compile(
     r"(?:一部を改正する|改正する|廃止する|整備(?:等)?に関する)(?:法律|政令|省令|府令|規則|命令)$"
     r"|改正(?:法|令|省令|規則)$|整備法$"
 )
-
-ABBREV_PRE_AMENDMENT = "pre_amendment"
-ABBREV_AMENDING = "amending_law"
-
-
-def extract_abbrev_definitions(text: str) -> list[tuple[str, str | None, str]]:
-    """[(abbr, promulgation | None, full_name_candidate)] for law-like abbreviations."""
-    out = []
-    for m in ABBREV_DEF_PAT.finditer(text):
-        abbr = m.group("abbr")
-        if not _LAWLIKE_ABBR.search(abbr):
-            continue
-        pre = text[max(0, m.start() - 100):m.start()]
-        b = _NAME_BOUNDARY.match(pre)
-        name = pre[b.end():] if b else pre
-        out.append((abbr, m.group("prom"), name))
-    return out
-
-
-def resolve_abbrev_definition(
-    abbr: str, prom: str | None, name: str, index: "LawNameIndex",
-) -> str | None:
-    """law_id, ABBREV_PRE_AMENDMENT, ABBREV_AMENDING, or None (unknown)."""
-    if abbr.startswith("旧") or "改正前の" in name or "廃止前の" in name:
-        return ABBREV_PRE_AMENDMENT
-    hit = index.resolve(name, prom) if (name or prom) else None
-    if hit:
-        return hit.law_id
-    if _AMENDING_LAW_HINT.search(name) or _AMENDING_LAW_HINT.search(abbr):
-        return ABBREV_AMENDING
-    return None
 
 
 def is_amending_law_name(name: str) -> bool:

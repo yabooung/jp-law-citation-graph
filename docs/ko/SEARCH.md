@@ -21,7 +21,7 @@
 pip install -e .
 jlawcite fetch  --output data/raw/law_xml          # e-Gov 원천 (약 320MB)
 jlawcite build --input data/raw/law_xml \
-    --csv data/raw/law_xml/all_law_list.csv --output data/parsed  # 약 5분
+    --csv data/raw/law_xml/all_law_list.csv --output data/parsed  # 약 20분
 jlawcite index                                           # 약 1.5분 → data/search/jp_search.sqlite
 ```
 
@@ -202,5 +202,5 @@ jlawcite eval --gold eval/v2/nta_gold.jsonl --out eval/v2/nta_retrieval_results.
 - **1–2자 검색어**는 색인을 쓰지 않아 느리다(수백 ms–수 초). 가능하면 3자 이상 검색어와 함께 쓴다.
 - **현행 버전만 있다.** 개정 예정 본문은 `pending`의 URL·XML 경로로만 제공한다. 개정 예정판이 깨뜨릴 인용은
   `jlawcite pending-breaks`(원문 묶음 필요)로 따로 본다.
-- **표·그림 본문**: 별표의 표(TableStruct) 셀 텍스트와 그림은 일부만 들어 있다.
+- **표·그림**: 표는 글로만 들어 있다(칸 사이는 탭, 줄 사이는 줄바꿈. 조문 안의 표는 v3.9부터). 그림은 파일 경로만 남는다.
 - **인용 엣지 정확도**: `extracted_from`별 신뢰도가 다르다([GRAPH_SCHEMA_V2 §4.5](GRAPH_SCHEMA.md)).

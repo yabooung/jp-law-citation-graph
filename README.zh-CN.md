@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **简体中文**
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.10.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.11.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **开放的日本法令引用图谱与检索索引，引用关系全部以确定性方法解析。**
 
@@ -23,7 +23,8 @@
 | **图谱** | <!--v:nodes_man-->190万<!--/v-->个节点（条、项、号、附则、附表）· <!--v:cites_man-->143万<!--/v-->条引用边 · <!--v:delegates-->68,066<!--/v--> 条委任边（政令で定める）· <!--v:attachment_refs-->37,622<!--/v--> 条附表/样式（別表/様式）引用 |
 | **法令间网络** | <!--v:pairs-->71,260<!--/v--> 个法令对 · <!--v:article_links-->466,707<!--/v--> 条条文级的跨法令链接 |
 | **引用解析率** | 同一法令内 <!--v:res.internal-->97.1%<!--/v--> · 跨法令 <!--v:res.external-->81.8%<!--/v--> · 前条、同項 等指代 <!--v:res.referential-->88.4%<!--/v--> |
-| **精确率** | 98.8%（95% 区间 96.7–99.6，随机抽取的 260 条边中 257 条正确）。由三个 AI 模型在看不到图谱答案的情况下判读，**并非人类专家验证**；不含修正法附则内的引用（见下文） |
+| **精确率** | 99.0%（95% 区间 97.1–99.7；从 confidence ≥ 0.7 的边中随机抽取 300 条，297 条正确，这类边占全部引用边的 98.0%）。由三个 AI 模型在看不到图谱答案的情况下判读，**并非人类专家验证**（见下文） |
+| **召回率** | 97.9%（95% 区间 96.2–99.3）：随机抽取的正文中，所指对象存在于图谱的 537 处引用有 524 处连到了正确的条款（同一批判读） |
 | **检索** | `jlawcite get 民法第七百九条` · BM25 检索 · 在 <!--v:queries-->1,186<!--/v--> 个真实税务问题上，加入引用图谱后 Recall@10 从 <!--v:ret.bm25.r10-->0.31<!--/v--> 提高到 <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **方法** | 100% 确定性（规则 + 词典 + 文档内上下文），不使用 LLM，可从 e-Gov 公开的批量下载数据复现 |
 | **更新** | 每月从 e-Gov 重新构建，每个快照都在 Hugging Face 上打标签（`jlawcite download --list` 查看，`--snapshot YYYY-MM-DD` 固定版本） |
@@ -49,7 +50,7 @@ pip install -e .                                     # Python 3.11+
 
 jlawcite fetch                                       # e-Gov 批量 XML（约 320 MB）
 jlawcite build --input data/raw/law_xml \
-    --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # 约 5 分钟，确定性
+    --csv data/raw/law_xml/all_law_list.csv --output data/parsed      # 约 20 分钟，确定性
 jlawcite validate --data data/parsed                 # 11 项完整性检查
 jlawcite index                                       # 检索索引（约 1.5 分钟，2.6 GB）
 
@@ -112,9 +113,10 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 ## 质量与局限
 - 没有缺少正文的法令，11 项完整性检查全部通过，相同输入得到相同输出。
 - 解析率的分母不含所指对象不在语料中的引用（修正前的旧法、修正法，以及修正法附则内的引用）。构建时会将其另行统计到 `data/parsed/jp_cites_stats.json`。
-- **精确率为 98.8%**（随机抽取的 260 条边中 257 条正确，95% 区间 96.7–99.6；在 v2.9.0 上测得，此后这些边的规则未变）。三个 AI 模型（Claude）在看不到图谱答案的情况下阅读原文作出判定；前两个模型之间、或与图谱答案不一致时，由第三个模型重新判读。**尚未经过人类专家验证**，而且判读模型与协助编写规则的 AI 属于同一系列。v2.8.1 及更早版本所写的“约 99%”来自规则编写方的自查；用同样的盲评方法测得的是 96.5%（93.6–98.2）。
-- **遗漏的引用。** 在随机抽取的 200 段正文中，「第N条」和指代表达共 416 处全部被提取。不带条号的「第N項」「第N号」不提取，若计入则为 87%。在所指对象存在于图谱的引用中，87%（79–94）连到了正确的条款，其余大多没有边。
-- **低置信度的边。** 修正法附则中未写明法令名称的「第N条」不计入上述精确率。v2.9.0 及之前，这类引用一律连到刊载该附则的法令，只有约三分之一正确。自 v2.10.0 起按措辞区分：属于修正法自身的条文不再连接；措辞表明是本法令条文的（如「第十四条の改正規定」），抽样 60 条中 54 条正确（90%，79.9–95.3），标为 confidence 0.9；措辞无法判定的，30 条中 19 条正确（63%，46–78），标为 confidence 0.4。如果引用方法令中并不存在某个「第N条」，解析器会将其连到同一句中最后引用的法令（多为 読み替え，即准用时的字句替换），这类边的 confidence 为 0.7。详见 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)（英文）。
+- **精确率为 99.0%**（从 confidence ≥ 0.7 的边中随机抽取 300 条，297 条正确，95% 区间 97.1–99.7）。三个 AI 模型（Claude）在看不到图谱答案的情况下阅读原文，以至少两个模型一致的答案为准。**尚未经过人类专家验证**，而且判读模型与协助编写规则的 AI 属于同一系列。
+- **召回率为 97.9%**（96.2–99.3）。在随机抽取的 220 段正文中，所指对象存在于图谱的 537 处引用有 524 处连到了正确的条款。自 v2.11.0 起，不带条号的「第N項」「第N号」，以及表格、附表和 読み替え（准用时的字句替换）引文中的引用也会连接；v2.10.0 及之前不含这些引用，召回率为 87%。
+- **没有边的引用**大多指向图谱中不存在的内容：已不存在的条文、修正法和已废止法令、条约、告示。抽取 150 处阅读后，本来可以连接的有 21 处（14%）。
+- **低置信度的边。** 用 `confidence >= 0.7` 过滤，可以去掉不太可靠的几类：修正法附则中措辞无法判定属于哪部法令的「第N条」（`amend_suppl`，0.4，抽样 30 条中 19 条正确）、在原条款中查找 読み替え 引文后连接的边（`as_quoted`，0.65，60 条中 54 条正确）、单独出现的 旧法、新法（0.65，60 条中 56 条正确）。指向修正前条文的引用（「旧○○法第N条」）连到现行条文，带有 `version: "pre_amendment"`，confidence 不高于 0.7。详见 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)（英文）。
 - 范围仅限现行的国家法令，不含判例、通达（行政机关内部通知）、地方条例，也不含已废止法令和修正法的正文。イ、ロ、ハ 细目并入所属的号。
 
 ## 从 v1 到 v2
@@ -127,7 +129,7 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 | 法令对 | 55,651 | **<!--v:pairs-->71,260<!--/v-->** |
 | 版本 | 每部法令的最新文件 | 基准日施行中的版本 + 待施行的修正 |
 | 检索 | – | `jlawcite` 命令行（条文查询、BM25、图遍历）+ 检索基准 |
-| 精确率 | 0 错误 / 400（LLM 建议的标签） | 按规则抽样并给出置信区间；发现的错误类型已修正 |
+| 精确率 | 0 错误 / 400（LLM 建议的标签） | AI 盲评测得 99.0%，召回率 97.9%；每一轮结果都附区间公布 |
 
 v1 对引用的*每次出现*都写一行，因此 121 万行中不同的链接只有 173,844 条；v2 对每个（来源，目标）组合只计一次。此后的各次发布见 [CHANGELOG.md](CHANGELOG.md)。
 
