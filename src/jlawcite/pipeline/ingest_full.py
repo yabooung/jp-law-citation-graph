@@ -28,6 +28,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
+from jlawcite.amending_refs import article_owner, names_own_articles
 from jlawcite.citation import (
     extract_amendments,
     extract_attachment_refs,
@@ -488,11 +489,24 @@ def main():
         "external_amending_law": 0,           # 改正法第N条 — amending acts are not in e-Gov
         "internal_amend_suppl_resolved": 0,   # 第N条 inside an amending law's 附則
         "internal_amend_suppl_unresolved": 0,
+        "internal_amending_law": 0,           # 「第一条の規定による改正後の」 — the amending law's own (v3.8)
+        "internal_amend_suppl_other_law": 0,  # 「第三条中○○法…、第十条の改正規定」 — another amended law (v3.8)
     }
 
     deleted_ids = _deleted_provisions(all_records)
     text_records = [r for r in all_records if r["type"] in _TEXT_BEARING]
     unresolved_dump: list[dict] | None = [] if args.dump_unresolved else None
+
+    # Amending laws known to have articles of their own (v3.8): they amended several laws in the
+    # corpus, or their 附則 says 「第N条の規定による改正」.
+    amended_by: dict[str, set[str]] = {}
+    with_articles: set[tuple[str, str]] = set()
+    for r in all_records:
+        num = r.get("suppl_amend_law_num")
+        if num:
+            amended_by.setdefault(num, set()).add(r["law_id"])
+            if names_own_articles(r.get("text") or ""):
+                with_articles.add((r["law_id"], r.get("suppl_tag")))
 
     def note_unresolved(kind: str, rec: dict, span: tuple[int, int], raw: str, **extra):
         if unresolved_dump is None:
@@ -787,6 +801,22 @@ def main():
                 explicit.append((ir.span[1], ("X", _UNRESOLVED_LAW), ir.article_path,
                                  ir.paragraph, ir.item_path, True))
                 continue
+            owner = None
+            if in_amend_suppl and not suppl:
+                num = rec["suppl_amend_law_num"]
+                owner = article_owner(
+                    text, ir.span, quoted_ext, [e.span for e in ext_refs],
+                    len(amended_by[num]) > 1 or (src_law_id, rec.get("suppl_tag")) in with_articles,
+                    law_titles.get(src_law_id, ""))
+            if owner in ("amending", "other"):
+                # Not this law's article: no edge, and a following 同条 has no target either.
+                reason = "amending_law" if owner == "amending" else _UNRESOLVED_LAW
+                cites_stats["internal_amending_law" if owner == "amending"
+                            else "internal_amend_suppl_other_law"] += 1
+                explicit.append((ir.span[1], ("X", reason), ir.article_path, ir.paragraph,
+                                 ir.item_path, True))
+                ext_anchors.append((ir.span[1], _SELF, suppl))
+                continue
             scope = own_suppl_scope if suppl else ("M", src_law_id)
             explicit.append((ir.span[1], scope, ir.article_path, ir.paragraph, ir.item_path, True))
             ext_anchors.append((ir.span[1], _SELF, suppl))
@@ -795,9 +825,9 @@ def main():
             # Citations inside an amending law's 附則 block are kept out of the
             # KPI: bare 第N条 may denote the amending law's own article, and
             # 附則第N条 its own 附則, which e-Gov usually carries only as 抄.
-            # Bare 第N条 edges (usually the 改正規定 target in this law) are
-            # kept but flagged with lower confidence.
-            ambiguous = in_amend_suppl and not suppl
+            # Bare 第N条 whose wording says it is this law's (「第十四条の改正規定」) is tagged
+            # amend_target; one that says nothing is kept with lower confidence (v3.8).
+            ambiguous = in_amend_suppl and not suppl and owner is None
             if edge is None and not in_amend_suppl and not suppl \
                     and not _AMENDING_TITLE.search(law_titles.get(src_law_id, "")):
                 # This law has no such article: a bare 第N条 left over from an
@@ -832,11 +862,13 @@ def main():
             e = {
                 "source": src_key, "target": tgt_id, "rel": "CITES",
                 "raw": ir.raw, "fallback_level": fb,
-                "extracted_from": "INTERNAL_PAT/amend_suppl" if ambiguous else "INTERNAL_PAT",
+                "extracted_from": ("INTERNAL_PAT/amend_suppl" if ambiguous else
+                                   "INTERNAL_PAT/amend_target" if owner == "host" else "INTERNAL_PAT"),
             }
             if ambiguous:
-                # ~40% correct in a 10-edge hand-labelled sample (v3.2 evaluation)
                 e["confidence"] = 0.4
+            elif owner == "host":
+                e["confidence"] = 0.9   # 54 of 60 in the blind sample of v3.8
             if in_amend_suppl:
                 cites_stats["internal_amend_suppl_resolved"] += 1
             else:

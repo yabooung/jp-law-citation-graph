@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.10.0 — 2026-12-28
+
+Bare `第N条` in amending laws' 附則, the graph's least accurate rule. Measured by building the same e-Gov
+bundle (2026-12-10, 9,002 laws, as-of 2026-12-11) with v2.9.0 and with this version: **CITES
+1,492,704 → 1,425,995**. The graph is smaller because wrong links were removed.
+
+- **What was wrong.** In an amending law's 附則, `第三条` can be an article of the law the 附則 is printed
+  in, of the amending law itself, or of another law the same act amends. All of them were linked to the
+  first, with confidence 0.4 (`INTERNAL_PAT/amend_suppl`), and about a third were right.
+- **Links removed**: 69,975 citations of the amending law's own articles (`第一条の規定による改正後の…`,
+  `第三条中○○法…の改正規定`, `第二条及び第三条の規定は…施行する`), 684 of another amended law's, and 179
+  `同条`/`同項`/`同号` that depended on them. In a blind check 78 of 80 sampled removals were right; about
+  0.2% of the links that had been right are lost.
+- **New rule name `INTERNAL_PAT/amend_target`** (confidence 0.9): 19,777 citations whose wording points
+  at this law (`第十四条の改正規定`, `改正後の第七条`). 54 of 60 sampled are right (90.0%, 95% interval
+  79.9–95.3). **If you drop `INTERNAL_PAT/amend_suppl` or filter on confidence, decide whether to keep
+  these**: they used to be in that group.
+- **`INTERNAL_PAT/amend_suppl`** (confidence 0.4) now holds only the 24,832 citations whose wording does
+  not settle it; 19 of 30 sampled are right (63%, 46–78).
+- Read by three Claude models that did not see the rule's decision. **No human expert has checked
+  this.** Everything else is unchanged; its precision was 98.8% in v2.9.0. See `docs/METHODOLOGY.md`.
+- `release_stats.json`: `resolution_excluded.amending_law` now includes the amending laws' own articles
+  cited bare in their 附則 and `resolution_excluded.amend_suppl` the other amended laws', so the first
+  goes up and the second goes down. Resolution rates leave them out, as before.
+- **Retrieval benchmark** (same bundle): BM25 + graph Recall@10 0.5067 as before, MRR@50 0.3590 → 0.3591.
+- Numbers in the docs that come from `/data` change with the next Hugging Face snapshot.
+
 ## v2.9.0 — 2026-12-26
 
 Resolver fixes for errors found in the first blind check of precision and recall, and a corrected

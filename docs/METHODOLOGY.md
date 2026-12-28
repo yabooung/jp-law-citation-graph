@@ -84,7 +84,16 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    - In an amending law's 附則, `同条` that stands for the amending law's own article
      (`第四条の規定（同条中消費税法第二条…の改正規定`, `同条の規定による改正前の`) has no target.
 6. **Scopes.** Lookups never mix 本則 and 附則. Citations inside amending-law 附則 blocks are
-   flagged `INTERNAL_PAT/amend_suppl` (confidence 0.4) and excluded from the KPIs.
+   excluded from the KPIs. A bare `第N条` there may be an article of the law the 附則 is printed in, of
+   the amending law itself (not in the corpus), or of another law the same act amends. From v2.10.0 the
+   wording decides (`amending_refs.py`):
+   - `第十四条の改正規定`, `改正後の第七条` → this law's article, `INTERNAL_PAT/amend_target`
+     (confidence 0.9).
+   - `第一条の規定による改正後の…`, `第三条中○○法…の改正規定`, and, when the amending law is known to
+     have articles, `第二条及び第三条の規定は…施行する` → the amending law's own article, no edge.
+   - `第三条中○○法第八条及び第十条の改正規定` → 第十条 is ○○法's, no edge.
+   - Wording that settles nothing → this law's article, `INTERNAL_PAT/amend_suppl` (confidence 0.4).
+     Up to v2.9.0 all of them went here.
 7. **Bare articles that are not the citing law's** (v2.6.0).
    - `この省令第三条`, `この政令`, `この法律`, `本令` → the citing law's own article; inside an amending
      law's 附則, the amending law's (`amending_law`); `改正前のこの法律` → `pre_amendment`.
@@ -135,7 +144,7 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 ### Resolution rates
 The numerators and denominators are in `jp_cites_stats.json`. Excluded from the denominators:
 - 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->32,125<!--/v-->
-- 改正法 references (likewise): <!--v:excl.amending_law-->51,340<!--/v-->
+- 改正法 references (likewise; from v2.10.0 with the amending law's own articles cited bare in its 附則): <!--v:excl.amending_law-->51,340<!--/v-->
 - citations inside amending-law 附則: <!--v:excl.amend_suppl-->289,473<!--/v-->
 - self and modifier tokens (本条, 各号): <!--v:excl.self-->124,008<!--/v-->
 
@@ -166,7 +175,7 @@ The two columns are different samples, so they do not by themselves show an impr
 366 citations, v2.8.1 links 310 to the right provision and v2.9.0 links 323, with none lost (exact
 McNemar p < 0.001). In the v2.8.1 column, edges that stopped at the article or paragraph of a cited
 item count as right; counted as wrong, it is 94.2% (90.7–96.5). The `amend_suppl` rule is the same in
-both; over three samples it is right in 38 of 120 (32%, 24–40).
+both; over three samples it is right in 38 of 120 (32%, 24–40). v2.10.0 replaces it (next section).
 
 Of the changed links in v2.9.0, all 80 sampled grouped references were right, and all 50 sampled links
 that were removed had been wrong.
@@ -175,6 +184,25 @@ that were removed had been wrong.
 all were extracted. Bare `第N項`/`第N号` are not extracted by design; counting them, 87% (82–92). Of the
 366 citations whose target is in the graph, 87% (79–94) link to the right provision, 40 have no edge
 and 3 go to another law.
+
+**Bare articles in amending-law 附則 (v2.10.0, 2026-12-28).** The new rule was fixed first, then 170
+citations it had not been developed on were drawn, stratified by its decision, and read by the same
+three models, each reading all of them without seeing the decision; the answer two of them agree on
+counts (all three agree on 158). Again **no human expert** has checked them. Counts are citations in
+the e-Gov bundle of 2026-12-10. The bar set beforehand was 90% for links kept as `amend_target` and
+for links removed, and at most 5% of the right links lost.
+
+| decision | citations | right | |
+|---|---:|---:|---|
+| this law's article (`amend_target`, confidence 0.9) | 19,777 | 54/60 | 90.0% (79.9–95.3) |
+| the amending law's own article, no edge | 69,975 | 60/60 | 100% (94.0–100) |
+| another amended law's article, no edge | 684 | 18/20 | 90.0% (69.9–97.2) |
+| undecided (`amend_suppl`, confidence 0.4) | 24,832 | 19/30 | 63.3% (45.5–78.1) |
+
+`amend_target` meets the bar exactly, so its true precision may be below 90%; drop it by
+`extracted_from` if that matters to you. Weighted by these counts, 29% of the v2.9.0 links at the same places were
+right, and about 0.2% of the right ones are lost. Of the 6 wrong `amend_target` links, 3 are in the 附則
+of an act that mainly amends another law, where `第五条の改正規定` is that other law's article.
 
 Releases up to v2.8.1 gave precision as ≈99%. That came from the authors' own samples below and was
 higher than the 96.5% the blind check found for the same version.
@@ -255,10 +283,12 @@ found and fixed were:
   `第N項` falling back to the source's own paragraph; `前項`/`同条` swallowed into the law name that
   follows (`前項の規定は、抵当証券法第三条`); grouped `前二項` never extracted; `前条`/`前項` inside a
   quotation, and `同条` for the amending law's own article, linked as if they were the source's (v2.9.0)
+- a bare `第N条` in an amending law's 附則 that is the amending law's own article linked to the law the
+  附則 is printed in (v2.10.0)
 
 Remaining error types:
-- a bare `第N条` in an amending law's 附則 that is the amending law's own article (`amend_suppl`; 16,988
-  are followed by `の規定による改正前`/`改正後`, which only fits the amending law)
+- `第N条の改正規定` in the 附則 of an act that mainly amends another law, when it is that other law's
+  article (`amend_target`), and the bare articles left undecided (`amend_suppl`)
 - article numbers inside 読み替え quotations (`…中「第X条」とあるのは…`) when the citing law also has
   that article, so the fallback does not apply
 - `同条`/`同項` inside a quotation that take a citation outside it as antecedent

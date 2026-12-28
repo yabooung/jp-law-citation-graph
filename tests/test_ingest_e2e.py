@@ -195,6 +195,10 @@ ORD_XML = """<?xml version="1.0" encoding="UTF-8"?>
         <ArticleTitle>第四条</ArticleTitle>
         <Paragraph Num="1"><ParagraphSentence><Sentence>前各条に定めるもののほか、必要な経過措置は、別に定める。</Sentence></ParagraphSentence></Paragraph>
       </Article>
+      <Article Num="5">
+        <ArticleTitle>第五条</ArticleTitle>
+        <Paragraph Num="1"><ParagraphSentence><Sentence>第一条の改正規定及び第二条の規定は、公布の日から施行する。第二条の規定による改正後の見本法第三条の規定は、適用しない。</Sentence></ParagraphSentence></Paragraph>
+      </Article>
     </SupplProvision>
   </LawBody>
 </Law>
@@ -703,3 +707,14 @@ def test_amending_laws_own_article(out):
                 and e["extracted_from"] == "REFERENTIAL/同条"]
     assert (f"{s}1_p1", f"{SAMPLE_ID}_a1") in cites and (f"{s}2_p1", f"{SAMPLE_ID}_a3") in cites
     assert (f"{s}3_p1", f"{ACT_ID}_a1") in cites
+
+
+def test_bare_article_in_an_amending_laws_suppl(out):
+    """「第一条の改正規定」 is this law's article; 「第二条の規定は…施行する」 and 「第二条の規定による改正後
+    の」 are the amending law's and get no edge (v3.8)."""
+    _, cites, _, _ = out
+    s = f"{ORD_ID}_asup-sp1-5_p1"
+    got = {t: e for (x, t), e in cites.items() if x == s}
+    assert set(got) == {f"{ORD_ID}_a1", f"{SAMPLE_ID}_a3"}
+    e = got[f"{ORD_ID}_a1"]
+    assert e["extracted_from"] == "INTERNAL_PAT/amend_target" and e["confidence"] == 0.9
