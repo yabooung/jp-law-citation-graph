@@ -8,7 +8,7 @@ Thanks for your interest — issues and pull requests are welcome.
 The project's honest limitations *are* the roadmap. High-value contributions, roughly in order:
 
 1. **Blind annotation round — turns preliminary metrics into validated ones.**
-   Precision and recall have been checked blind only by AI models (2026-12-26, see `docs/METHODOLOGY.md`). The single most valuable contribution is an *independent, blind* labeling round by human readers:
+   Precision and recall have been checked blind only by AI models (December 2026, see `docs/METHODOLOGY.md`; every answer is in [`eval/blind/`](eval/blind/README.md)). The single most valuable contribution is an *independent, blind* labeling round by human readers:
    - **Precision:** for each edge in `eval/precision_sample.csv`, judge whether the resolved law is
      correct (O / X / unsure) **without** looking at the system's answer.
    - **Recall:** for each chunk in `eval/recall_gold_sample.csv`, mark any *external* (law-to-law)
@@ -40,7 +40,7 @@ The project's honest limitations *are* the roadmap. High-value contributions, ro
 
 ```bash
 pip install -e ".[dev]"            # Python 3.11+; core deps: pydantic, tqdm
-python -m pytest                   # 346 tests, incl. an end-to-end two-law mini corpus
+python -m pytest                   # incl. an end-to-end two-law mini corpus
 
 jlawcite fetch                     # e-Gov bulk XML → data/raw/law_xml
 jlawcite build --input data/raw/law_xml --csv data/raw/law_xml/all_law_list.csv \

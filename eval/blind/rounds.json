@@ -1,0 +1,174 @@
+{
+ "r1": {
+  "seed": 20261228,
+  "population": {
+   "random_edges": 1755290,
+   "bare_paragraph": 174940,
+   "bare_item": 91049,
+   "reading_relative": 5370,
+   "reading_article": 4700,
+   "new_names": 19119,
+   "family": 1052,
+   "other_new_rules": 1991,
+   "unresolved_citations": 133553,
+   "links_only_in_previous_version": 23092
+  },
+  "questions": 950,
+  "chunk_population": {
+   "no_citation_pattern": 620688,
+   "amending_suppl": 162845,
+   "main": 562834
+  },
+  "links_in_previous_version": 1643228
+ },
+ "r2": {
+  "seed": 20261229,
+  "population": {
+   "random_edges": 1977438,
+   "bare_paragraph": 187644,
+   "bare_item": 94776,
+   "reading_relative": 6064,
+   "reading_article": 9194,
+   "new_names": 27717,
+   "family": 1587,
+   "other_new_rules": 4272,
+   "tables": 71244,
+   "annex_and_enacting_clause": 66151,
+   "amending_suppl": 27660,
+   "as_quoted": 9434,
+   "other_copy": 41742,
+   "amending_act": 3313,
+   "only_here": 304,
+   "unresolved_citations": 198877,
+   "links_only_in_previous_version": 31839,
+   "annex_links": 63968,
+   "annex_unresolved": 9822
+  },
+  "questions": 1395,
+  "chunk_population": {
+   "no_citation_pattern": 643132,
+   "amending_suppl": 163610,
+   "main": 568966,
+   "tables_and_annexes": 46330
+  },
+  "links_in_previous_version": 1643228
+ },
+ "r3": {
+  "seed": 20261229,
+  "population": {
+   "random_edges": 1991064,
+   "only_here": 312,
+   "family": 1524,
+   "as_quoted": 10141,
+   "reading_relative": 6358,
+   "amending_act": 3511,
+   "amended_words": 3230,
+   "co_amended": 6046,
+   "table_words": 1063,
+   "applied_here": 160,
+   "unresolved_citations": 184061,
+   "links_only_in_previous_version": 33909,
+   "annex_links": 64175,
+   "annex_unresolved": 8506
+  },
+  "questions": 1110,
+  "chunk_population": {
+   "no_citation_pattern": 642960,
+   "amending_suppl": 162863,
+   "main": 568446,
+   "tables_and_annexes": 45671
+  },
+  "links_in_previous_version": 1643228
+ },
+ "r3b": {
+  "seed": 2026122903,
+  "population": {
+   "links_only_in_previous_version": 33326
+  },
+  "questions": 100,
+  "links_in_previous_version": 1643228
+ },
+ "r4": {
+  "seed": 2026122904,
+  "population": {
+   "as_quoted": 10187,
+   "co_amended": 5808,
+   "old_new_law_words": 8868,
+   "other_copy": 43656,
+   "unresolved_citations": 183491,
+   "links_only_in_previous_version": 40004,
+   "annex_links": 64175,
+   "annex_unresolved": 8506
+  },
+  "questions": 370,
+  "chunk_population": {
+   "no_citation_pattern": 642903,
+   "amending_suppl": 162238,
+   "main": 568148,
+   "tables_and_annexes": 45328
+  },
+  "links_in_previous_version": 1643228
+ },
+ "r4b": {
+  "seed": 2026122904,
+  "population": {
+   "links_only_in_previous_version": 39421
+  },
+  "questions": 100,
+  "links_in_previous_version": 1643228
+ },
+ "r5": {
+  "seed": 2026122905,
+  "population": {
+   "changed_links": 1161,
+   "unresolved_citations": 182850,
+   "links_only_in_previous_version": 2474,
+   "annex_links": 64176,
+   "annex_unresolved": 8504
+  },
+  "questions": 340,
+  "chunk_population": {
+   "no_citation_pattern": 642883,
+   "amending_suppl": 161654,
+   "main": 568003,
+   "tables_and_annexes": 45118
+  },
+  "links_in_previous_version": 2410399
+ },
+ "r6": {
+  "seed": 2026122906,
+  "population": {
+   "leftover": 4231,
+   "unresolved_citations": 176217,
+   "links_only_in_previous_version": 0,
+   "annex_links": 64175,
+   "annex_unresolved": 8506
+  },
+  "questions": 460,
+  "chunk_population": {
+   "no_citation_pattern": 642849,
+   "amending_suppl": 161194,
+   "main": 567889,
+   "tables_and_annexes": 44787
+  },
+  "links_in_previous_version": 2410636
+ },
+ "r7": {
+  "seed": 2026122907,
+  "population": {
+   "leftover": 3394,
+   "unresolved_citations": 178042,
+   "links_only_in_previous_version": 0,
+   "annex_links": 64175,
+   "annex_unresolved": 8506
+  },
+  "questions": 200,
+  "chunk_population": {
+   "no_citation_pattern": 642849,
+   "amending_suppl": 160893,
+   "main": 567868,
+   "tables_and_annexes": 44740
+  },
+  "links_in_previous_version": 2410636
+ }
+}
