@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.13.0 — 2026-12-29
+
+**A question sentence is now ranked with the citation graph, as in the benchmark.** The README reported Recall@10 0.51
+for "BM25 + 1-hop citation graph", but only `jlawcite eval` did that: `jlawcite search --nl` and the MCP tool
+`search_statutes(natural=true)` ranked by BM25 alone. They now add the articles that the best matches cite. The data
+does not change.
+
+- **What a user of `search --nl` gets**, on the 1,186 NTA tax questions with the default options: a right article among the
+  first 10 results for 600 questions (50.6%) instead of 341 (28.8%). 282 questions gain one and 23 lose it. The
+  questions are all about tax; other fields have not been measured.
+- **One row per article**, not per paragraph. A row says which results cite it (`← 引用元`, `cited_by` in JSON).
+  `--law`, `--type` and `--section` hold for the cited articles too.
+- **If you read the JSON of `search --nl`:** `score` is now larger for better rows (it was BM25, smaller for better).
+  `--no-graph` gives the old output.
+- New in the Python API: `SearchDB.search_question(...)`. `SearchDB.search(..., natural=True)` is as before.
+- `jlawcite eval` calls `search_question`, so the benchmark measures what is shipped. Its figures are the same: the ranking
+  is that of the earlier benchmark, with the same weights. Keyword search (without `--nl`) is as before.
+
 ## v2.12.1 — 2026-12-29
 
 **Some links of v2.12.0 and earlier were marked surer than the links they rest on.** This version corrects their

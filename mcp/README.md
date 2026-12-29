@@ -15,7 +15,7 @@ network for grounding** — something a text-only law lookup cannot do.
 | `get_law(query)` | law metadata + in/out degree + e-Gov link |
 | `pending_amendments(law)` | upcoming amendments: 施行日, amending law, 施行日備考 *(v2)* |
 | `get_provision(citation)` | `民法第七百九条` → article text + what it cites / what cites it *(v2, needs index)* |
-| `search_statutes(query)` | BM25 keyword or natural-language search over provisions *(v2, needs index)* |
+| `search_statutes(query)` | keyword search over provisions (BM25); with `natural=true`, a Japanese question sentence: BM25 plus the articles that the best matches cite *(v2, needs index; citations since v2.13.0)* |
 
 The server ships in the `jlawcite` package (`jlawcite mcp`). On first start, if no data is found,
 it downloads the latest snapshot in the background (as `jlawcite download` does): graph tools are

@@ -7,7 +7,7 @@
 |---|---|---|
 | 조문 직접 조회 | `get 民法第七百九条` | 인용 문자열·약칭·공포번호로 정확한 조문 본문 |
 | 키워드 검색 | `search 解雇 予告` | BM25 전문검색 (trigram) |
-| 자연어 질의 | `search --nl "…場合の居住者の判定"` | 문장형 질의, 문자 trigram OR + BM25 |
+| 자연어 질의 | `search --nl "…場合の居住者の判定"` | 문장형 질의, 문자 trigram OR + BM25 + 인용 따라가기 |
 | 그래프 탐색 | `refs 労働基準法第二十条` | 인용하는/인용되는 조문, 위임, 별표 |
 | 법령 정보 | `law 民法 --toc`, `pending` | 현행 시행일, 개정 예정, 목차 |
 
@@ -80,7 +80,10 @@ jlawcite search --nl "海外勤務から1年未満で帰国した場合の居住
   **1–2자**(解雇, 税額 등 일본어에 흔함)는 부분문자열 필터로 처리하고, 검색어가 모두 짧으면
   길이 대비 출현 빈도로 정렬한다.
 - `--nl`: 문장을 받아 한자·가타카나·숫자 구간의 문자 trigram을 OR로 묶는다. 조사·활용어미(히라가나)는
-  구분자로 본다. 분할 없는 일본어에서 흔히 쓰는 n-gram 기준선이다.
+  구분자로 본다. 분할 없는 일본어에서 흔히 쓰는 n-gram 기준선이다. 이어서 상위 20개 청크가 **인용하는 조문**에도
+  점수를 주므로, 질문과 겹치는 단어가 없는 모법 조문도 그것을 인용한 施行令 항을 거쳐 올라온다. 결과는 조문마다 한 줄이고,
+  `← 引用元`은 그 조문을 인용한 상위 결과다. `--law`·`--type`·`--section` 조건은 인용된 조문에도 적용한다.
+- `--no-graph`: `--nl`에서 인용을 따라가지 않고 글자가 겹치는 정도로만 매긴다(항마다 한 줄). 공개 v2.12.1까지의 `--nl`이 이것이다.
 - 필터: `--law`(이름·ID·공포번호), `--type act|cabinet_order|ministerial|imperial_order|dajokan|other`,
   `--section main|suppl`, `--include-inactive`(미시행 법령 포함). 기본은 시행 중인 법령만.
 - `--full`: 청크 전문 출력.
@@ -135,6 +138,7 @@ jlawcite pending-breaks --parsed data/parsed --raw data/raw/law_xml \
 | 명령 | 레코드 |
 |---|---|
 | `search` | `{node_id, law_id, article_id, section, heading, score, snippet[, body]}` (score = BM25, 작을수록 적합) |
+| `search --nl` | 위와 같고 `cited_by`(그 조문을 인용한 상위 청크)가 더 있다. **score는 클수록 적합**하다 |
 | `get` | `{node, law, text, pending[], note?}` — `node`는 `nodes` 테이블 행, `law`는 `laws` 행 |
 | `refs` | `{node, out: [edge…], in: [edge…]}` — edge = `{source, target, rel, raw, extracted_from, fallback_level, confidence, *_title, *_law_title}` |
 | `law` | `{law, pending[], toc[]}` |
@@ -151,7 +155,8 @@ from jlawcite.search import SearchDB, build_index, parse_citation
 db = SearchDB(Path("data/search/jp_search.sqlite"))
 db.lookup("民法第七百九条")["text"]
 db.search("解雇 予告", law="労働基準法", limit=10)
-db.search("退職金の課税", natural=True)
+db.search_question("退職金の課税はどうなるか")            # --nl: BM25 + 인용, 조문마다 한 줄
+db.search("退職金の課税", natural=True)                 # --nl --no-graph: BM25만
 db.refs("322AC0000000049_a20", direction="in", rels=["CITES"])
 db.pending(until="20261231")
 db.resolve_law("独禁法")             # → laws 행
@@ -188,8 +193,9 @@ jlawcite eval --gold eval/v2/nta_gold.jsonl --out eval/v2/nta_retrieval_results.
 
 (1,186 queries, e-Gov snapshot 2026-09-27, `eval/v2/nta_retrieval_results.json`)
 
-- **bm25**: `search --nl`의 청크를 조문으로 묶고, 조문마다 처음 나온 순위를 쓴다.
-- **bm25+graph**: 상위 20개 청크가 CITES로 가리키는 조문에 역순위 점수의 절반을 더한다(1-hop).
+- **bm25**: `search --nl --no-graph`의 청크를 조문으로 묶고, 조문마다 처음 나온 순위를 쓴다.
+- **bm25+graph**: `search --nl`이 돌려주는 순위 그대로다(`SearchDB.search_question`, 공개 v2.13.0부터. 그전에는 이 계산이
+  시험에만 있었다). 상위 20개 청크가 CITES로 가리키는 조문에 역순위 점수의 절반을 더한다(1-hop).
   예를 들어 施行令의 항이 검색되면 그 항이 인용한 모법 조문이 함께 올라온다.
 - 임베딩 모델이나 학습 데이터를 쓰지 않는 기준선이다. dense·hybrid 검색과 비교할 때의 하한선으로 쓴다.
 

@@ -39,6 +39,8 @@ def test_db_tools(data):
     p = mcp_server.get_provision("テスト法第一条")
     assert p["law"] == "テスト法" and p["text"]
     assert "hits" in mcp_server.search_statutes("規定")
+    hits = mcp_server.search_statutes("第一章及び第二章の処分について", natural=True)["hits"]
+    assert any(h["cited_by"] for h in hits)
 
 
 def test_missing_data_is_reported_not_raised(tmp_path, monkeypatch):
