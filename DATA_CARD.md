@@ -119,7 +119,8 @@ a measured probability. From v2.12.1 a reference back (`同条`, `同項`, a bar
   (Claude), not checked by human experts.
 - **Recall:** 97.9% (524 of 537, 96.2–99.3) of the citations in 220 random text chunks whose target is in the
   graph link to the right provision. Of the citations left without an edge, an estimated 9.2% (6–12) could have been linked.
-  Details and limits: [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+  Details and limits: [docs/METHODOLOGY.md](docs/METHODOLOGY.md). Questions, answers and verdicts: `eval/blind/` in the
+  [GitHub repository](https://github.com/yabooung/jp-law-citation-graph/tree/main/eval/blind).
 
 ## Known limitations / biases
 - Current law only; `pending_versions.csv` gives dates and amending laws, not the future text.

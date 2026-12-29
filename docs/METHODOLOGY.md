@@ -222,7 +222,8 @@ The rates are counted before the last stage (`LEFTOVER`), so the links it adds a
 Same method as the earlier checks below: a random sample that had not been looked at while the rules were
 written, read by three Claude models that saw the sentence and the law texts but not the graph's answer.
 The answer two of them agree on counts. **No human expert has checked the answers**, and a misreading that
-models of one family share would not show up. The e-Gov bundle is that of 2026-12-10.
+models of one family share would not show up. The e-Gov bundle is that of 2026-12-10. All questions, answers and
+verdicts of the seven rounds are in [eval/blind](../eval/blind/README.md), with a script that recounts the figures below.
 
 The bars were set before the first sample. A rule that missed its bar was fixed, dropped or given a lower
 confidence, and measured again on a new sample; the table gives the last value for each row. Everything read in

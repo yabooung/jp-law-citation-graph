@@ -1,6 +1,7 @@
 # Evaluation protocol — turning preliminary figures into validated measurements
 
-`docs/METHODOLOGY.md` reports precision and recall from a blind check **read by AI models** (2026-12-26).
+`docs/METHODOLOGY.md` reports precision and recall from a blind check **read by AI models** (December 2026).
+Its questions, answers and verdicts are in [`blind/`](blind/README.md).
 This is the protocol to upgrade them to validated, review-grade measurements. It requires **human
 annotation** (the one thing the pipeline cannot self-supply).
 

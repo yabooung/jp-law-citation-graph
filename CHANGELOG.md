@@ -1,5 +1,13 @@
 # Changelog
 
+## Evaluation data — 2026-12-30 (no new package version)
+
+- **The blind check behind the 99.0% and 97.9% can now be recounted.** [`eval/blind/`](eval/blind/README.md) has all seven rounds: 4,385
+  questions about single citations and 640 passages with 1,999 citations, what each of the three AI readers answered, the verdicts, and `score.py`,
+  which gives the published figures from them. Rounds whose rules were dropped are included. The answers are still those of AI models, not of legal experts.
+- **Corrected:** the README said that the citations without a link are published as a list. They are only counted in `release_stats.json`; a
+  local build writes the list (`jlawcite build … --dump-unresolved`).
+
 ## v2.13.0 — 2026-12-29
 
 **A question sentence is now ranked with the citation graph, as in the benchmark.** The README reported Recall@10 0.51

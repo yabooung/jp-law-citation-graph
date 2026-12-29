@@ -8,7 +8,7 @@
 
 Every Japanese law in force is parsed from official [e-Gov](https://laws.e-gov.go.jp/) XML down
 to article (条), paragraph (項) and item (号), and citations in the text are resolved to the provision
-they point at: <!--v:res.internal-->97.5%<!--/v--> of same-law and <!--v:res.external-->93.7%<!--/v--> of cross-law citations, with the unresolved ones listed.
+they point at: <!--v:res.internal-->97.5%<!--/v--> of same-law and <!--v:res.external-->93.7%<!--/v--> of cross-law citations. The rest have no link; a local build lists them (`--dump-unresolved`).
 The result ships as data files, a single-file explorer, a `jlawcite` command-line tool
 that looks up and searches provisions without embeddings, and an MCP server for LLMs.
 
@@ -155,7 +155,8 @@ or hybrid retrievers.
 - **Precision: 99.0%** (297 of 300 random edges with confidence ≥ 0.7, 95% interval 97.1–99.7). Three AI models
   (Claude) read each sampled citation in the source text without seeing the graph's answer; the answer
   two of them agree on counts. **No human expert has checked this**, and the readers come from the same
-  model family as the assistant that helped write the rules.
+  model family as the assistant that helped write the rules. The questions, every answer and a script that
+  recounts these figures are in [`eval/blind`](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/blind/README.md).
 - **Recall: 97.9%** (96.2–99.3). In 220 random text chunks, 524 of the 537 citations whose target is in the
   graph link to the right provision: articles, 前条/同項, and from v2.11.0 also bare 第N項 / 第N号 and citations in
   tables, annexes and 読み替え quotations. Up to v2.10.0 it was 87%, without those.
@@ -198,7 +199,7 @@ each (source, target) link once. Every release since is in [CHANGELOG.md](https:
 
 ## Documentation
 [CHANGELOG](https://github.com/yabooung/jp-law-citation-graph/blob/main/CHANGELOG.md) · [DATA_CARD](https://github.com/yabooung/jp-law-citation-graph/blob/main/DATA_CARD.md) · [METHODOLOGY](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md) ·
-[eval protocol](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/EVAL_PROTOCOL.md) · [source errata](https://github.com/yabooung/jp-law-citation-graph/blob/main/errata/README.md) · detailed Korean docs: [dataset](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/DATASET.md),
+[eval protocol](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/EVAL_PROTOCOL.md) · [blind check data](https://github.com/yabooung/jp-law-citation-graph/blob/main/eval/blind/README.md) · [source errata](https://github.com/yabooung/jp-law-citation-graph/blob/main/errata/README.md) · detailed Korean docs: [dataset](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/DATASET.md),
 [schema & resolution rules](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/GRAPH_SCHEMA.md), [search](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/SEARCH.md),
 [improvement handbook](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/ko/IMPROVING_THE_GRAPH.md)
 
