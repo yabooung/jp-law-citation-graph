@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -24,7 +24,7 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->2.02M<!--/v--> citation edges · <!--v:delegates-->68,309<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->64,232<!--/v--> 別表/様式 references |
 | **Law → law network** | <!--v:pairs-->82,640<!--/v--> distinct pairs · <!--v:article_links-->611,181<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.5%<!--/v--> · cross-law <!--v:res.external-->93.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->95.4%<!--/v--> |
-| **Precision** | 99.0% (95% CI 97.1–99.7; 297 of 300 random edges with confidence ≥ 0.7, 97.8% of all citation edges), read blind by three AI models, **not by human experts** (see below) |
+| **Precision** | 99.0% (95% CI 97.1–99.7; 297 of 300 random edges with confidence ≥ 0.7, 97.7% of all citation edges), read blind by three AI models, **not by human experts** (see below) |
 | **Recall** | 97.9% (95% CI 96.2–99.3): of 537 citations in random text whose target is in the graph, 524 link to the right provision (same readers) |
 | **Search** | `jlawcite get 民法第七百九条` · BM25 search · on <!--v:queries-->1,186<!--/v--> real tax questions the citation graph lifts Recall@10 from <!--v:ret.bm25.r10-->0.31<!--/v--> to <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **Method** | 100% deterministic (rules + dictionaries + document context), no LLM, reproducible from the public e-Gov bulk download |
@@ -164,7 +164,7 @@ or hybrid retrievers.
   in an amending law's 附則 whose wording does not settle whose article it is (`amend_suppl`, 0.4; 19 of 30
   sampled right), a quotation looked up in the provision it comes from (`as_quoted`, 0.65; 54 of 60),
   旧法 or 新法 standing alone (0.65; 56 of 60), and links made last, from evidence elsewhere in the graph
-  (`LEFTOVER`, 0.65; 182 of 200). Citations of pre-amendment text (「旧○○法第N条」) point at
+  (`LEFTOVER`, 0.65 or less; 182 of 200). Citations of pre-amendment text (「旧○○法第N条」) point at
   the current version, carry `version: "pre_amendment"` and have confidence 0.7 or less.
   Details: [docs/METHODOLOGY.md](https://github.com/yabooung/jp-law-citation-graph/blob/main/docs/METHODOLOGY.md).
 - **Scope.** National statutes in force only: no case law, 通達, local ordinances, or text of repealed
@@ -212,7 +212,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.12.0},
+  version = {2.12.1},
   year    = {2026},
   note    = {e-Gov 2026-12-28 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}

@@ -7,7 +7,8 @@ citation is linked only if the evidence points to one provision. Links with a co
 evidence (a citation that has one counts as not linked) except in `other_copy` and `same_in_law`, where the
 citation itself was linked before.
 
-The links get confidence 0.65: 182 of 200 were right in the blind check, under the 95% set for new rules.
+The links get confidence 0.65: 182 of 200 were right in the blind check, under the 95% set for new rules. A
+link of `other_copy` gets no more than the link it is copied from has, and what is listed after it no more than it.
 
 The kinds of evidence, as `extracted_from` gives them:
 
@@ -126,7 +127,8 @@ def _above(target: str, unit: str) -> str | None:
 
 
 _SURE = 0.8             # the least confidence of a link that is used as evidence
-_CONFIDENCE = 0.65      # of the links this stage adds
+_CONFIDENCE = 0.65      # of the links this stage adds, at most
+_AFTER_ANOTHER = {"list", "quoted_list", "applied", "bracket"}      # read from the link before them
 
 
 def _without_target(edge: dict) -> dict:
@@ -162,6 +164,7 @@ class _Leftovers:
         for src in self.all_edges:
             self.sources.setdefault(src.split("_")[0], []).append(src)
         self.new: dict[str, dict[tuple[int, int], str]] = {}
+        self.weak: dict[tuple[str, int, int], float] = {}   # new links with a confidence below _CONFIDENCE
         # the texts of 附則 printed in more than one law, and the highest article number of each law
         wanted = {self.text(s) for s in self.open if "_asup-" in s}
         copies: dict[str, list[str]] = {}
@@ -458,16 +461,31 @@ class _Leftovers:
         twins = [t for t in self.copies.get(text, ()) if t != src]
         if not twins or not self._in_amending_clause(text, end):
             return None
-        found = set()
+        found: dict[str, float] = {}        # target → the confidence of the link there
         for twin in twins:
-            links = [e["target"] for e in self.all_edges.get(twin, ()) if tuple(e["span"]) == (start, end)]
-            if len(links) == 1 and links[0].split("_")[0] == twin.split("_")[0]:
-                found.add(links[0])
+            links = [e for e in self.all_edges.get(twin, ()) if tuple(e["span"]) == (start, end)]
+            if len(links) == 1 and links[0]["target"].split("_")[0] == twin.split("_")[0]:
+                target = links[0]["target"]
+                found[target] = max(found.get(target, 0), links[0].get("confidence", 1))
         names = [x for x in self.names_in(src) if x[1] <= start and _same_level(text, x[1], start, "（）")
                  and not any(a < x[0] < b for a, b in self.quotes(src))]
         if names:       # 「同法」 and its like: the law named last
-            found = {t for t in found if t.split("_")[0] == names[-1][2]}
-        return (found.pop(), "other_copy") if len(found) == 1 else None
+            found = {t: c for t, c in found.items() if t.split("_")[0] == names[-1][2]}
+        if len(found) != 1:
+            return None
+        (target, confidence), = found.items()
+        if confidence < _CONFIDENCE:
+            self.weak[src, start, end] = confidence
+        return target, "other_copy"
+
+    def confidence(self, u, kind):
+        """No link is surer than the one it was made from."""
+        src, (start, end) = u["source"], u["span"]
+        if kind != "other_copy" and kind in _AFTER_ANOTHER:
+            last = self.before(src, start)
+            if last and (src, last[1], last[0]) in self.weak:
+                self.weak[src, start, end] = self.weak[src, last[1], last[0]]
+        return self.weak.get((src, start, end), _CONFIDENCE)
 
     # ---------- names, lists, tables ----------
     def named(self, u):
@@ -727,10 +745,11 @@ def link_leftovers(mentions: list[dict], unresolved: list[dict], wording, text_o
                 rest.append(u)
                 continue
             target, kind = found
+            confidence = stage.confidence(u, kind)
             stage.new.setdefault(u["source"], {})[tuple(u["span"])] = target
             mentions.append({"source": u["source"], "target": target, "rel": "CITES", "raw": u["raw"],
                              "span": list(u["span"]), "fallback_level": stage.level(u, target),
-                             "extracted_from": f"LEFTOVER/{kind}", "confidence": _CONFIDENCE})
+                             "extracted_from": f"LEFTOVER/{kind}", "confidence": confidence})
             solved.add(id(u))
             counts[kind] += 1
         if len(rest) == len(todo):

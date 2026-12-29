@@ -1924,6 +1924,8 @@ def link_corpus(args, corpus: SimpleNamespace, only_laws: set[str] | None = None
                               law_titles, names.names, order_of.__contains__, original_suppl)
         cites_stats["leftovers"] = dict(late)
         print(f"[ingest] Leftovers linked: {sum(late.values()):,}", file=sys.stderr)
+        print(f"[ingest] Confidence lowered to that of the citation referred back to: {_no_surer_than_antecedent(cites_edges):,}",
+              file=sys.stderr)
     if args.dump_mentions:
         write_jsonl(args.output / "jp_mentions.jsonl", cites_edges)
         write_jsonl(args.output / "jp_annex_mentions.jsonl", attaches_edges)
@@ -1970,6 +1972,31 @@ def link_corpus(args, corpus: SimpleNamespace, only_laws: set[str] | None = None
           f"DELEGATES_TO={len(delegates_dedup):,}, "
           f"REFERS_TO_ATTACHMENT={len(attaches_dedup):,}, "
           f"AMENDS={len(amends_dedup):,}", file=sys.stderr)
+
+
+_REFERS_BACK = ("REFERENTIAL/同", "BARE_LOCATOR/第N")
+
+
+def _no_surer_than_antecedent(mentions: list[dict]) -> int:
+    """「同条第二項」 or 「第三項」 is right only if the citation it refers back to is: it gets at most the confidence
+    of the nearest citation before it, in the same provision, of the article it points at (v3.10). Links stay as
+    they are. Returns the number of citations lowered."""
+    article = lambda node: re.sub(r"_[pi].*", "", node)
+    by_source: dict[str, list[dict]] = {}
+    for e in mentions:
+        by_source.setdefault(e["source"], []).append(e)
+    lowered = 0
+    for source, cited in by_source.items():
+        if all(e.get("confidence", 1.0) >= 1.0 for e in cited):
+            continue
+        nearest: dict[str, float] = {}
+        for e in sorted(cited, key=lambda e: tuple(e["span"])):
+            there, sure = article(e["target"]), e.get("confidence", 1.0)
+            if there != article(source) and e["extracted_from"].startswith(_REFERS_BACK) and nearest.get(there, 1.0) < sure:
+                e["confidence"] = sure = nearest[there]
+                lowered += 1
+            nearest[there] = sure
+    return lowered
 
 
 class _Tally(dict):
