@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.11.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
@@ -22,7 +22,7 @@
 | **グラフ** | <!--v:nodes_man-->190万<!--/v-->ノード（条・項・号・附則・別表）· 引用エッジ <!--v:cites_man-->201万<!--/v--> · 委任（政令で定める）<!--v:delegates-->68,309<!--/v--> · 別表/様式参照 <!--v:attachment_refs-->64,232<!--/v--> |
 | **法令間ネットワーク** | 法令ペア <!--v:pairs-->82,620<!--/v--> · 条レベルの法令間リンク <!--v:article_links-->610,373<!--/v--> |
 | **引用解決率** | 同一法令内 <!--v:res.internal-->97.5%<!--/v--> · 他法令 <!--v:res.external-->93.7%<!--/v--> · 前条/同項などの指示語 <!--v:res.referential-->95.4%<!--/v--> |
-| **精度** | 99.0%（95%区間 97.1–99.7。confidence 0.7以上のエッジから無作為抽出した300件中297件。このエッジは引用エッジ全体の98.0%）。AIモデル3種がグラフの答えを見ずに判読した値で、**人間の専門家による検証ではありません**（下記参照） |
+| **精度** | 99.0%（95%区間 97.1–99.7。confidence 0.7以上のエッジから無作為抽出した300件中297件。このエッジは引用エッジ全体の97.8%）。AIモデル3種がグラフの答えを見ずに判読した値で、**人間の専門家による検証ではありません**（下記参照） |
 | **再現率** | 97.9%（95%区間 96.2–99.3）。無作為に選んだ本文で、参照先がグラフにある引用537件中524件が正しい条項に結ばれています（同じ判読による） |
 | **検索** | `jlawcite get 民法第七百九条` · BM25検索 · 実際の税務質問<!--v:queries-->1,186<!--/v-->件で引用グラフを使うと Recall@10 が <!--v:ret.bm25.r10-->0.31<!--/v--> → <!--v:ret.bm25+graph.r10-->0.51<!--/v--> |
 | **手法** | 100%決定論的（規則＋辞書＋文書内文脈）。LLMなし。e-Gov一括ダウンロードから再現可能 |
@@ -107,8 +107,8 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 - 解決率の分母からは、コーパス外を参照する引用（改正前の法令、改正法、改正法附則内の引用）を除いています。件数はビルド時に `data/parsed/jp_cites_stats.json` に別途記録されます。
 - **精度は99.0%です**（confidence 0.7以上のエッジから無作為抽出した300件中297件、95%区間 97.1–99.7）。AIモデル3種（Claude）がグラフの答えを見ずに原文を読み、2種以上が一致した答えを正解としました。**人間の専門家による検証は受けていません**。判読したモデルは、規則の作成を補助したAIと同じ系列です。
 - **再現率は97.9%です**（96.2–99.3）。無作為に選んだ本文220か所で、参照先がグラフにある引用537件中524件が正しい条項に結ばれていました。v2.11.0からは、条を伴わない「第N項」「第N号」と、表・別表・読替えの引用文の中の引用も結びます。これらを含まなかったv2.10.0までは87%でした。
-- **エッジのない引用**の大半は、グラフにないものを指しています（すでに存在しない条、改正法や廃止法令、条約、告示）。150件を抽出して読んだところ、結べたはずのものは21件（14%）でした。
-- **信頼度の低いエッジ。** `confidence >= 0.7` で絞ると、精度の低いグループが外れます。改正法附則の中で、どの法令の条か文言では決まらない「第N条」（`amend_suppl`、0.4、標本30件中19件が正しい）、読替えの引用文を元の条項から探して結んだもの（`as_quoted`、0.65、60件中54件）、条を伴わない旧法・新法（0.65、60件中56件）です。改正前の条文を指す引用（「旧○○法第N条」）は現行の条文に結び、`version: "pre_amendment"` を付け、confidence は0.7以下です。詳細は [docs/METHODOLOGY.md](docs/METHODOLOGY.md)。
+- **エッジのない引用**の大半は、グラフにないものを指しています（すでに存在しない条、改正法や廃止法令、条約、告示）。原文から結べたはずのものは、推定で9.2%（95%区間 6.1–12.4）です。
+- **信頼度の低いエッジ。** `confidence >= 0.7` で絞ると、精度の低いグループが外れます。改正法附則の中で、どの法令の条か文言では決まらない「第N条」（`amend_suppl`、0.4、標本30件中19件が正しい）、読替えの引用文を元の条項から探して結んだもの（`as_quoted`、0.65、60件中54件）、条を伴わない旧法・新法（0.65、60件中56件）、グラフの他の箇所を根拠に最後に結んだもの（`LEFTOVER`、0.65、200件中182件）です。改正前の条文を指す引用（「旧○○法第N条」）は現行の条文に結び、`version: "pre_amendment"` を付け、confidence は0.7以下です。詳細は [docs/METHODOLOGY.md](docs/METHODOLOGY.md)。
 - 対象は現行の国の法令のみです。判例・通達・条例・廃止法令や改正法の本文は含みません。イ・ロ・ハの細目は号に含めています。
 
 ## v1 から v2 へ

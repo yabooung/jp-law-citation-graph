@@ -187,6 +187,18 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    - **Annexes** go to the law they belong to: `法別表第一` is that law's, `別表第一` the citing law's.
    - **Enacting clauses** are cited from the Law node with `version: "as_enacted"`, since their article
      numbers are those of the day the order was made.
+11. **A last look with the finished graph** (v2.12.0, `LEFTOVER`, confidence 0.65). The rules above read a citation where it
+   stands. This stage takes the ones they left without a target and looks for evidence elsewhere in the graph. It only
+   adds links, and only when the evidence points to one provision; a link with a confidence below 0.8 is no evidence,
+   except for `other_copy` and `same_in_law`.
+   - **What the amended provision cites** (`quoted_article`). In `第三十九条第二項の改正規定（「第五条」を…」` the 第五条 belongs to
+     the law whose 第五条 that provision cites, unless the amended law has or had an article of that number itself.
+   - **The same 附則 in another law** (`other_copy`). An amending act's 附則 is printed with every law it amends, and in one
+     of them the citation may be linked.
+   - **Tables**: the row a label names (`row_label`), the act a row of a 別表 is about (`annex_row`), the next cell of a
+     table of readings (`next_cell`).
+   - **Lists, names and the rest**: `list`, `quoted_list`, `name`, `applied`, `part`, `bracket`, `main_item`, `same_in_law`
+     (see `DATA_CARD.md`).
 
 ## Quality
 
@@ -197,6 +209,8 @@ The numerators and denominators are in `jp_cites_stats.json`. Excluded from the 
 - citations inside amending-law 附則: <!--v:excl.amend_suppl-->186,467<!--/v-->
 - self and modifier tokens (本条, 各号): <!--v:excl.self-->129,812<!--/v-->
 
+The rates are counted before the last stage (`LEFTOVER`), so the links it adds are not in them.
+
 | | rate |
 |---|---:|
 | same-law | <!--v:res.internal-->97.5%<!--/v--> |
@@ -204,7 +218,7 @@ The numerators and denominators are in `jp_cites_stats.json`. Excluded from the 
 | relative | <!--v:res.referential-->95.4%<!--/v--> |
 | bare 第N項 / 第N号 (from v2.11.0) | <!--v:res.bare_locator-->92.1%<!--/v--> |
 
-### Blind check of precision and recall (v2.11.0, 2026-12-29)
+### Blind check of precision and recall (v2.11.0 and v2.12.0, 2026-12-29)
 Same method as the earlier checks below: a random sample that had not been looked at while the rules were
 written, read by three Claude models that saw the sentence and the law texts but not the graph's answer.
 The answer two of them agree on counts. **No human expert has checked the answers**, and a misreading that
@@ -212,13 +226,14 @@ models of one family share would not show up. The e-Gov bundle is that of 2026-1
 
 The bars were set before the first sample. A rule that missed its bar was fixed, dropped or given a lower
 confidence, and measured again on a new sample; the table gives the last value for each row. Everything read in
-one round became development material for the next. The released graph is that of
-the fourth round, with the confidence of two groups lowered and two small errors fixed (`旧規則第二号様式` is a form,
-not item 2; a `附則第N条` inside a quotation is looked up in the 附則, not the main articles).
+one round became development material for the next, except the unresolved citations of the sixth round, which were not
+looked at again. v2.11.0 is the graph of the fourth round, with the confidence of two groups lowered and two small errors fixed (`旧規則第二号様式` is a form,
+not item 2; a `附則第N条` inside a quotation is looked up in the 附則, not the main articles). v2.12.0 is v2.11.0 plus the links measured in the seventh round;
+every link of v2.11.0 is unchanged.
 
 | | right / sample | 95% interval | bar set beforehand |
 |---|---:|---|---|
-| **random edges with confidence ≥ 0.7** (98.0% of CITES) | 297/300 = **99.0%** | 97.1–99.7 | ≥ 97% |
+| **random edges with confidence ≥ 0.7** (97.8% of CITES) | 297/300 = **99.0%** | 97.1–99.7 | ≥ 97% |
 | **recall**: citations whose target is in the graph, in 220 random text chunks | 524/537 = **97.9%** | 96.2–99.3 | ≥ 95% |
 | · `第N条` and relative references | 434/441 | 96.3–99.7 | |
 | · bare `第N項`, `第N号` | 90/96 | 92.5–99.8 | |
@@ -232,7 +247,9 @@ not item 2; a `附則第N条` inside a quotation is looked up in the 附則, not
 | 別表 and 様式 (`REFERS_TO_ATTACHMENT`) | 60/60 | 94.0–100 | ≥ 95% |
 | `QUOTED_REF/as_quoted` | 54/60 = 90.0% | 79.9–95.3 | **missed**: confidence now ≤ 0.65 |
 | `旧法`, `新法` and the like without an article | 56/60 = 93.3% | 84.1–97.4 | **missed**: confidence now 0.65 |
-| unresolved citations that could have been linked | 21/150 = 14.0% | 9.3–20.5 | ≤ 10%: **missed** |
+| `LEFTOVER` (v2.12.0) | 182/200 = 91.0% | 86.2–94.2 | ≥ 95%: **missed**, confidence now 0.65 |
+| unresolved citations that could have been linked, v2.11.0 | 21/150 = 14.0% | 9.3–20.5 | ≤ 10%: **missed** |
+| · v2.12.0 (estimated, see below) | **9.2%** | 6.1–12.4 | ≤ 10% |
 | right v2.10.0 links that were lost (estimated) | 0.05% | 0.01–0.17 | ≤ 0.5% |
 
 - **The two main figures are from the third round.** 99.8% of the edges they were drawn from are unchanged in
@@ -240,6 +257,17 @@ not item 2; a `附則第N条` inside a quotation is looked up in the 附則, not
 - **A fifth round was thrown away.** More rules were tried on what the fourth round had shown as linkable. Of the links
   they added or moved, 49 of 80 sampled were right (61%, 50–71), so they were taken out, as decided beforehand. With
   them 23 of 200 unresolved citations could still have been linked (11.5%, 7.8–16.7).
+- **The sixth and seventh rounds** measured the last stage. In the sixth, 26 of 300 unresolved citations could still have been
+  linked (8.7%, 6.0–12.4), but only 140 of 160 new links were right (87.5%, 81.5–91.8), under the 90% below which a version
+  was to be dropped. The weaker evidence was taken out, which left 5,176 new links of 7,001, and those were measured on a
+  new sample: 182 of 200. The rule set beforehand for 90–95% was to keep them at confidence 0.65.
+- **The 9.2% was not sampled directly.** It is the sixth round's figure plus the links taken out after it, counted
+  at the share of them that had been right (32 of 49). The upper end of its interval is above the bar.
+- **Seven rounds against the same bars.** Every sample was new, but a bar measured that often is easier to pass by chance
+  than one measured once. The share of unresolved citations that could be linked was, round by round, 22.5, 28.0, 13.0, 14.0,
+  11.5 and 8.7%.
+- **Most wrong `LEFTOVER` links are `other_copy`** (13 of 18; 78 of 91 right). One sentence is printed in many laws, so one
+  misreading is repeated.
 - **Samples of 40 to 60 leave wide intervals.** `co_amended` meets its bar exactly, so its true precision may be
   below 95%.
 - **The readers make mistakes too.** In the third round four citations scored as wrong turned out, on checking, to be
@@ -385,7 +413,9 @@ found and fixed were:
   citing law's own annex; a title that a later act reused (`所得税法（昭和二十二年法律第二十七号）`) sent to the
   current law; `旧法`/`新法` standing alone always sent to the citing law (v2.11.0)
 
-Remaining error types (v2.11.0):
+Remaining error types (v2.12.0):
+- `LEFTOVER` links (about one in eleven): an article inside a 読み替え or in the row of a table, linked to the law being amended
+  instead of the law that is read or listed there; an article of the amending act itself (`第四条のうち…の改正規定`)
 - wording an amendment changes, when articles of the amending act stand before the provision it is in
   (`第五条中A法第五条の二の改正規定（「第三条」を…）`): the provision is sometimes not found, and the quoted articles stay
   without an edge or with `amend_suppl`

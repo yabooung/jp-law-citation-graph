@@ -39,7 +39,7 @@ from pathlib import Path
 # read_on, QUOTED_REF/第N条; a law named in a row of a table, a name with no usual ending, wording
 # looked up in the provision that has it, words an act puts in a provision, another law the act
 # amends: row_law, name_before, QUOTED_REF/as_quoted,
-# QUOTED_REF/amended_words, co_amended, v3.9).
+# QUOTED_REF/amended_words, co_amended, v3.9; the last stage, when it links to another law, v3.10).
 # …/other_copy and INTERNAL_PAT/amending_act are left out: no law is named, the target is another part
 # of the amending law the 附則 belongs to.
 _EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryover",
@@ -48,7 +48,7 @@ _EXTERNAL = ("EXTERNAL_FULL_PAT/", "NAKED_LAW_PAT/", "INTERNAL_PAT/enum_carryove
              "INTERNAL_PAT/law_number", "INTERNAL_PAT/name_paren", "INTERNAL_PAT/listed_below",
              "INTERNAL_PAT/paren_name", "INTERNAL_PAT/read_on", "QUOTED_REF/第N条",
              "INTERNAL_PAT/row_law", "INTERNAL_PAT/name_before", "INTERNAL_PAT/co_amended",
-             "QUOTED_REF/as_quoted", "QUOTED_REF/amended_words")
+             "QUOTED_REF/as_quoted", "QUOTED_REF/amended_words", "LEFTOVER/")
 
 
 def _jsonl(path: Path):
@@ -144,10 +144,10 @@ def main(argv: list[str] | None = None) -> int:
                     "source", "target", "rel", "raw", "extracted_from",
                     "fallback_level", "confidence", "version") if k in e}, ensure_ascii=False) + "\n")
                 xf = e.get("extracted_from") or ""
-                if e["rel"] != "CITES" or not xf.startswith(_EXTERNAL):
+                if e["rel"] != "CITES" or not xf.startswith(_EXTERNAL) or xf == "LEFTOVER/other_copy":
                     continue
                 s_law, t_law = law_of(e["source"]), law_of(e["target"])
-                if xf in ("QUOTED_REF/as_quoted", "QUOTED_REF/amended_words") and s_law == t_law:
+                if xf.startswith(("QUOTED_REF/as_quoted", "QUOTED_REF/amended_words", "LEFTOVER/")) and s_law == t_law:
                     continue        # a citation of this law, by its place or number
                 s_art, s_sec = where.get(e["source"], ("", "main"))
                 t_art, _ = where.get(e["target"], ("", "main"))

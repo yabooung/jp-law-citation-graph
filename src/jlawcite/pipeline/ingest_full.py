@@ -1918,6 +1918,12 @@ def link_corpus(args, corpus: SimpleNamespace, only_laws: set[str] | None = None
     else:
         moved = _settle_readings(readings, cites_edges, unresolved_dump, wording, order_of.__contains__)
         cites_stats["as_quoted"] = moved
+        from jlawcite.pipeline.leftovers import link_leftovers       # it uses the helpers of this module
+        late = link_leftovers(cites_edges, unresolved_dump, wording,
+                              lambda i: all_records[order_of[i]]["text"] or "",
+                              law_titles, names.names, order_of.__contains__, original_suppl)
+        cites_stats["leftovers"] = dict(late)
+        print(f"[ingest] Leftovers linked: {sum(late.values()):,}", file=sys.stderr)
     if args.dump_mentions:
         write_jsonl(args.output / "jp_mentions.jsonl", cites_edges)
         write_jsonl(args.output / "jp_annex_mentions.jsonl", attaches_edges)
