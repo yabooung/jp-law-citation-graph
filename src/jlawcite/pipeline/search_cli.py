@@ -2,6 +2,7 @@
 
     jlawcite index                      # data/parsed → data/search/jp_search.sqlite
     jlawcite search 解雇 予告            # BM25 keyword search (terms ANDed)
+    jlawcite search --nl "…場合の居住者の判定"   # question sentence: BM25 + citations
     jlawcite get 民法第七百九条          # citation string → provision text
     jlawcite get 所得税法施行令14条2項
     jlawcite refs 労働基準法第二十条     # cites / cited-by / delegation / attachments
@@ -73,12 +74,16 @@ def cmd_build(a) -> int:
 
 
 def cmd_search(a) -> int:
-    rows = SearchDB(a.db).search(
-        " ".join(a.query), law=a.law, law_type=a.type, section=a.section,
-        include_inactive=a.include_inactive, limit=a.limit, offset=a.offset, natural=a.nl)
+    db, query = SearchDB(a.db), " ".join(a.query)
+    opts = dict(law=a.law, law_type=a.type, section=a.section,
+                include_inactive=a.include_inactive, limit=a.limit, offset=a.offset)
+    if a.nl and not a.no_graph:
+        rows = db.search_question(query, **opts)
+    else:
+        rows = db.search(query, natural=a.nl, **opts)
     if a.json:
         _emit_json([{k: r[k] for k in ("node_id", "law_id", "article_id", "section",
-                                         "heading", "score", "snippet")}
+                                         "heading", "score", "snippet", "cited_by") if k in r}
                     | ({"body": r["body"]} if a.full else {}) for r in rows])
         return 0
     if not rows:
@@ -87,6 +92,9 @@ def cmd_search(a) -> int:
     for i, r in enumerate(rows, 1 + a.offset):
         print(f"{i:>3}. {r['heading']}   [{r['node_id']}]")
         print(f"     {r['body'] if a.full else r['snippet'].replace(chr(10), ' ')}")
+        if r.get("cited_by"):
+            more = f" ほか{len(r['cited_by']) - 1}件" if len(r["cited_by"]) > 1 else ""
+            print(f"     ← 引用元: {db.heading(r['cited_by'][0])}{more}")
     return 0
 
 
@@ -210,7 +218,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--offset", type=int, default=0)
     s.add_argument("--full", action="store_true", help="print full chunk text")
     s.add_argument("--nl", action="store_true",
-                   help="natural-language query: OR of character trigrams, BM25-ranked")
+                   help="the query is a question sentence: OR of its character trigrams, BM25-ranked, "
+                        "plus the articles that the best matches cite")
+    s.add_argument("--no-graph", action="store_true",
+                   help="with --nl: rank by the wording only, one row per paragraph")
     s.set_defaults(fn=cmd_search)
 
     g = sub.add_parser("get", help="citation string or node id → text")

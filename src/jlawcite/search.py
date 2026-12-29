@@ -6,7 +6,8 @@ Three access paths, all from one local SQLite file:
    SupplParagraph with its Items appended (the smallest unit that reads as a
    complete provision), or one Attachment. Terms of 3+ characters use the
    FTS5 trigram index; 1–2 character terms (common in Japanese: 解雇, 税額)
-   fall back to substring filtering.
+   fall back to substring filtering. A question sentence (`search_question`)
+   also brings up the articles that the best matches cite.
 2. Citation lookup — 「民法第七百九条」, 「所得税法施行令14条2項」, 「民法附則第3条」
    are parsed and resolved with the same LawNameIndex the ingest uses
    (canonical titles, promulgation numbers, aliases, 旧法令名).
@@ -367,6 +368,26 @@ def parse_citation(text: str) -> ParsedCitation | None:
 # ---------------------------------------------------------------------------
 # Query side
 # ---------------------------------------------------------------------------
+_ARTICLE_OF = re.compile(r"^(.*?_a(?:sup-[^-]+-)?[0-9][0-9-]*?)(?:_p\d+.*)?$")
+
+# `search_question`: the values the NTA benchmark has used since it was added (2026-09-28).
+_DEPTH = 100         # chunks ranked by BM25
+_EXPAND_TOP = 20     # of these, the ones whose citations are followed
+_CITED_WEIGHT = 0.5  # share of its own score a chunk gives to each citation
+
+
+def article_of(node_id: str) -> str | None:
+    """Article id for a Paragraph / Item / Article id; None for others."""
+    if "_at-" in node_id or "_h" in node_id.split("_", 1)[-1][:2]:
+        return None
+    m = _ARTICLE_OF.match(node_id)
+    return m.group(1) if m and "_a" in node_id else None
+
+
+def _rr(rank: int) -> float:
+    return 1.0 / (60 + rank)
+
+
 class CitationLookupError(Exception):
     """Raised with a human-readable message when a lookup cannot be resolved."""
 
@@ -577,7 +598,8 @@ class SearchDB:
         chars use the trigram index; shorter ones are substring filters.
         Natural mode (`natural=True`): the query is a sentence (e.g. a
         question); its character trigrams are ORed and ranked by BM25 —
-        a standard n-gram baseline for unsegmented Japanese.
+        a standard n-gram baseline for unsegmented Japanese. For questions,
+        `search_question` ranks better: it also follows citations.
         """
         if natural:
             grams = query_trigrams(query)
@@ -636,6 +658,109 @@ class SearchDB:
             if not r.get("snippet"):
                 r["snippet"] = _snippet(r["body"], terms)
         return rows
+
+
+    def heading(self, chunk_id: str) -> str:
+        """「所得税法施行令 第二十条の二」 of a search chunk (paragraph or 別表)."""
+        r = self.con.execute("SELECT heading FROM chunks WHERE node_id = ?", (chunk_id,)).fetchone()
+        return r["heading"] if r else chunk_id
+
+    # ---- question search: BM25 + one hop of citations ----
+    def search_question(self, question: str, law: str | None = None, law_type: str | None = None,
+                        section: str = "all", include_inactive: bool = False,
+                        limit: int = 20, offset: int = 0) -> list[dict]:
+        """Articles (and 別表) for a question sentence, best first.
+
+        BM25 over the question's character trigrams, as in `search(natural=True)`; then each of
+        the top chunks gives half of its score to every article it cites, so a 施行令 paragraph
+        that matches the wording brings up the article of the act it implements. No embeddings.
+
+        One row per article: the fields of `search`, where `node_id` is the best matching (or the
+        cited) paragraph, `score` is larger for better rows, and `cited_by` lists the matching
+        chunks that cite the article. `bm25_rank` is None for a row found only through them.
+        The filters hold for the cited articles too.
+        """
+        opts = {"law": law, "law_type": law_type, "section": section,
+                "include_inactive": include_inactive, "natural": True}
+        rows: dict[str, dict] = {}     # article id (attachment: node id) → row
+        cited_node: dict[str, str] = {}
+
+        def entry(key: str) -> dict:
+            return rows.setdefault(key, {"score": 0.0, "bm25_rank": None, "cited_by": []})
+
+        def add_hit(rank: int, hit: dict) -> None:
+            r = entry(hit["article_id"] or hit["node_id"])
+            if r["bm25_rank"] is None:
+                r.update({k: v for k, v in hit.items() if k not in ("rowid", "score")})
+                r["bm25_rank"] = rank + 1
+                r["score"] += _rr(rank)
+
+        hits = self.search(question, limit=_DEPTH, **opts)
+        for rank, hit in enumerate(hits):
+            add_hit(rank, hit)
+            if rank >= _EXPAND_TOP:
+                continue
+            for e in self.refs(hit["node_id"], direction="out", rels=["CITES"], limit=50)["out"]:
+                art = article_of(e["target"])
+                if art and art != hit["article_id"]:
+                    r = entry(art)
+                    r["score"] += _CITED_WEIGHT * _rr(rank)
+                    cited_node.setdefault(art, e["target"])
+                    if hit["node_id"] not in r["cited_by"]:
+                        r["cited_by"].append(hit["node_id"])
+
+        if hits:
+            allowed = self._article_filter(law, law_type, section, include_inactive)
+            rows = {k: r for k, r in rows.items() if r["bm25_rank"] is not None or allowed(k)}
+        # Pages after the first keep this order: whatever BM25 finds below _DEPTH goes to the end.
+        ranked = sorted(rows.items(), key=lambda kv: -kv[1]["score"])
+        n, more = len(hits), len(hits) == _DEPTH
+        while more and len(ranked) < offset + limit:
+            tail = self.search(question, limit=2 * _DEPTH, offset=n, **opts)
+            for rank, hit in enumerate(tail, n):
+                key = hit["article_id"] or hit["node_id"]
+                if key not in rows:
+                    add_hit(rank, hit)
+                    ranked.append((key, rows[key]))
+            n, more = n + len(tail), len(tail) == 2 * _DEPTH
+        out = []
+        for key, r in ranked[offset:offset + limit]:
+            if r["bm25_rank"] is None:
+                r.update(self._article_chunk(key, cited_node[key]))
+            out.append(r)
+        return out
+
+    def _article_filter(self, law, law_type, section, include_inactive):
+        law_id = self.resolve_law(law)["law_id"] if law else None
+
+        def allowed(article_id: str) -> bool:
+            r = self.con.execute(
+                "SELECT n.law_id, n.section, l.law_type, l.is_active FROM nodes n "
+                "JOIN laws l ON l.law_id = n.law_id WHERE n.id = ?", (article_id,)).fetchone()
+            return (r is not None and (law_id is None or r["law_id"] == law_id)
+                    and (not law_type or r["law_type"] == law_type)
+                    and (section not in ("main", "suppl") or r["section"] == section)
+                    and (include_inactive or bool(r["is_active"])))
+        return allowed
+
+    def _article_chunk(self, article_id: str, cited: str) -> dict:
+        """The chunk to show for a cited article: the cited paragraph, else its first one."""
+        m = re.match(r"(.*?_p\d+)", cited)
+        r = m and self.con.execute("SELECT * FROM chunks WHERE node_id = ?", (m.group(1),)).fetchone()
+        if not r:
+            r = self.con.execute(
+                "SELECT * FROM chunks WHERE law_id = ? AND article_id = ? ORDER BY rowid LIMIT 1",
+                (article_id.split("_", 1)[0], article_id)).fetchone()
+        if r:
+            row = {k: r[k] for k in r.keys() if k != "rowid"}
+        else:                           # an article without text of its own
+            n = self.node(article_id)
+            title = self.node(n["law_id"])["title"]
+            row = {"node_id": article_id, "law_id": n["law_id"], "article_id": article_id,
+                   "section": n["section"], "heading": f"{title} {n['title'] or ''}".strip(), "body": ""}
+        body = row["body"].replace("\n", " ")
+        row["snippet"] = body[:80] + ("…" if len(body) > 80 else "")
+        return row
 
 
 _CONTENT_RUN = re.compile(r"[一-鿿々〆ヵヶァ-ヴー0-9A-Za-z]{3,}")

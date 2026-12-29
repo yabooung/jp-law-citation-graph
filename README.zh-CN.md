@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **简体中文**
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **开放的日本法令引用图谱与检索索引，引用关系全部以确定性方法解析。**
 
@@ -55,7 +55,8 @@ jlawcite validate --data data/parsed                 # 11 项完整性检查
 jlawcite index                                       # 检索索引（约 2 分钟，2.8 GB）
 
 jlawcite get 民法第七百九条                           # 也可写作 労働基準法20条1項、激甚法第三条 等
-jlawcite search 解雇 予告                             # BM25；输入完整问句时加 --nl
+jlawcite search 解雇 予告                             # 关键词检索（BM25）
+jlawcite search --nl "通勤手当の非課税限度額は月額か日割額か"  # 日语问句：BM25 + 引用图谱
 jlawcite refs 労働基準法第二十条                       # 它引用的条文 / 引用它的条文
 jlawcite pending --until 20261231                    # 即将施行的修正
 jlawcite pending-breaks --until 20271231             # 因这些修正而失去对象的引用
@@ -108,7 +109,7 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 
 <sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
-一跳扩展会加入排名靠前的结果所引用的条文：检索到 施行令 的某一项时，它所实施的上位法条文也会随之上升。两行结果都不使用向量嵌入，可作为稠密检索或混合检索的基线。
+一跳扩展会加入排名靠前的结果所引用的条文：检索到 施行令 的某一项时，它所实施的上位法条文也会随之上升。自 v2.13.0 起，`jlawcite search --nl` 与 MCP 工具 `search_statutes(natural=true)` 返回的就是第二行的排序；此前的版本只用 BM25。两行结果都不使用向量嵌入，可作为稠密检索或混合检索的基线。
 
 ## 质量与局限
 - 没有缺少正文的法令，11 项完整性检查全部通过，相同输入得到相同输出。

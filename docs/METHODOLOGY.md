@@ -441,7 +441,9 @@ readers, is the way to turn these into validated figures.
 
 ### Retrieval
 See the README benchmark. On 1,186 NTA questions the citation graph raises Recall@10 from 0.31 to 0.51 over a
-character-trigram BM25 baseline, with no embeddings.
+character-trigram BM25 baseline, with no embeddings. The weights (half of the score, from the top 20 of 100 chunks) have
+not changed since the benchmark was added; there is no record of how they were first chosen. Since v2.13.0 the benchmark calls the same function as `jlawcite search --nl`; before, the
+command ranked by BM25 alone.
 
 ## Limitations
 - Current law only. Upcoming amendments are metadata (date, amending law), not future text.

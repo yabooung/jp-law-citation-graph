@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -56,7 +56,8 @@ jlawcite validate --data data/parsed                 # 11 integrity checks
 jlawcite index                                       # search index (~2 min, 2.8 GB)
 
 jlawcite get 民法第七百九条                           # also: 労働基準法20条1項, 激甚法第三条, node ids
-jlawcite search 解雇 予告                             # BM25; --nl for a question sentence
+jlawcite search 解雇 予告                             # keywords, BM25
+jlawcite search --nl "通勤手当の非課税限度額は月額か日割額か"  # a question: BM25 + the citation graph
 jlawcite refs 労働基準法第二十条                       # what it cites / what cites it
 jlawcite pending --until 20261231                    # amendments coming into force
 jlawcite pending-breaks --until 20271231             # citations those amendments will break
@@ -141,7 +142,8 @@ specific articles. The question is the query, and hits are counted at the articl
 <sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 The one-hop expansion adds the articles that the top hits cite. A retrieved 施行令 paragraph pulls
-up the parent-act article it implements. Both rows use no embeddings; they are a baseline for dense
+up the parent-act article it implements. The second row is what `jlawcite search --nl` and the MCP tool
+`search_statutes(natural=true)` return since v2.13.0; earlier versions ranked by BM25 alone. Both rows use no embeddings; they are a baseline for dense
 or hybrid retrievers.
 
 ## Quality, honestly
@@ -212,7 +214,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.12.1},
+  version = {2.13.0},
   year    = {2026},
   note    = {e-Gov 2026-12-28 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}

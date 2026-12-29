@@ -1,9 +1,11 @@
 """Search DB (jlawcite.search) on the e2e mini corpus."""
+import json
 import sys
 
 import pytest
 
-from jlawcite.search import CitationLookupError, SearchDB, build_index, parse_citation
+import jlawcite.search as search_mod
+from jlawcite.search import CitationLookupError, SearchDB, article_of, build_index, parse_citation
 from jlawcite.pipeline import ingest_full
 from tests.test_ingest_e2e import ACT_ID, ACT_XML, ORD_ID, ORD_XML, _write
 
@@ -88,3 +90,49 @@ def test_every_edge_has_a_confidence(db):
     con = db.con
     assert con.execute("SELECT count(*) FROM edges").fetchone()[0] > 0
     assert con.execute("SELECT count(*) FROM edges WHERE confidence IS NULL").fetchone()[0] == 0
+
+
+def test_question_search_follows_citations(db):
+    """An act article that shares no word with the question comes up through the 施行令 that cites it."""
+    q = "第一章及び第二章の処分について"
+    source = f"{ORD_ID}_a3_p1"
+    assert [h["node_id"] for h in db.search(q, natural=True)] == [source]
+    rows = db.search_question(q)
+    assert rows[0]["node_id"] == source and rows[0]["bm25_rank"] == 1
+    cited = {article_of(e["target"]) for e in db.refs(source, direction="out", rels=["CITES"])["out"]}
+    assert len(cited) > 1 and {r["article_id"] for r in rows} == cited | {f"{ORD_ID}_a3"}
+    for r in rows[1:]:
+        assert r["cited_by"] == [source] and r["bm25_rank"] is None
+        assert r["heading"] and "snippet" in r and "body" in r
+    assert [r["score"] for r in rows] == sorted((r["score"] for r in rows), reverse=True)
+    assert db.search_question("は、のとき") == []          # nothing but hiragana
+
+
+def test_question_search_filters_hold_for_cited_articles(db):
+    q = "第一章及び第二章の処分について"
+    assert any(r["law_id"] == ACT_ID for r in db.search_question(q))
+    assert all(r["law_id"] == ORD_ID for r in db.search_question(q, law="テスト法施行令"))
+    assert all(r["law_id"] == ORD_ID for r in db.search_question(q, law_type="cabinet_order"))
+
+
+def test_question_search_pages_do_not_overlap(db, monkeypatch):
+    monkeypatch.setattr(search_mod, "_DEPTH", 2)
+    q = "テスト法第一条の規定による届出"
+    whole = [r["article_id"] or r["node_id"] for r in db.search_question(q, limit=100)]
+    paged = [r["article_id"] or r["node_id"]
+             for i in range(0, len(whole) + 2, 2) for r in db.search_question(q, limit=2, offset=i)]
+    assert len(whole) > 4 and paged == whole and len(set(whole)) == len(whole)
+    found = {h["article_id"] or h["node_id"] for h in db.search(q, natural=True, limit=100)}
+    assert found <= set(whole)                              # nothing BM25 finds is lost
+
+
+def test_cli_question_search(db, capsys):
+    from jlawcite.pipeline.search_cli import main as run
+    path = db.con.execute("PRAGMA database_list").fetchone()["file"]
+    args = ["--db", path, "--json", "search", "--nl", "第一章及び第二章の処分について"]
+    assert run(args) == 0
+    assert any(json.loads(line).get("cited_by") for line in capsys.readouterr().out.splitlines())
+    assert run(args + ["--no-graph"]) == 0
+    assert "cited_by" not in capsys.readouterr().out
+    assert run([a for a in args if a != "--json"]) == 0
+    assert "← 引用元: テスト法施行令 第三条" in capsys.readouterr().out

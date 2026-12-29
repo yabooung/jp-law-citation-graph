@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
@@ -54,7 +54,8 @@ jlawcite validate --data data/parsed                 # 整合性チェック11�
 jlawcite index                                       # 検索インデックス（約2分、2.8GB）
 
 jlawcite get 民法第七百九条                           # 労働基準法20条1項、激甚法第三条なども可
-jlawcite search 解雇 予告                             # BM25。質問文は --nl
+jlawcite search 解雇 予告                             # キーワード検索（BM25）
+jlawcite search --nl "通勤手当の非課税限度額は月額か日割額か"  # 質問文：BM25＋引用グラフ
 jlawcite refs 労働基準法第二十条                       # 引用先・被引用元
 jlawcite pending --until 20261231                    # 施行予定の改正
 jlawcite pending-breaks --until 20271231             # その改正で切れる引用
@@ -100,7 +101,8 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 <sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 1ホップ展開では、上位の検索結果が引用する条文にスコアを分配します。施行令の項がヒットすると、
-それが引用する本法の条も上がってきます。いずれも埋め込みを使わない基準値です。
+それが引用する本法の条も上がってきます。v2.13.0 からは `jlawcite search --nl` と MCP の `search_statutes(natural=true)` も
+2行目の順位を返します（それまでは BM25 のみ）。いずれも埋め込みを使わない基準値です。
 
 ## 品質と制約
 - 本文のない法令は0件、整合性チェック11項目はすべて通過し、同じ入力からは同じ出力になります。

@@ -5,10 +5,11 @@ NTA answer cites (`gold_articles`). We retrieve articles for the question text
 and report Recall@k / MRR at the Article level.
 
 Methods
-    bm25        character-trigram OR query, BM25 over chunks (search --nl);
+    bm25        character-trigram OR query, BM25 over chunks (search --nl --no-graph);
                 chunks are mapped to their Article, first occurrence wins.
-    bm25+graph  bm25, then each of the top-N chunks spreads a share of its
-                reciprocal-rank score to the Articles it CITES (one hop).
+    bm25+graph  what `search --nl` returns (SearchDB.search_question): bm25, then
+                each of the top 20 chunks spreads half of its reciprocal-rank
+                score to the Articles it CITES (one hop).
 
 Usage:
     jlawcite eval --gold data/parsed/jp_nta_gold.jsonl
@@ -18,24 +19,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
-from collections import defaultdict
 from pathlib import Path
 
-from jlawcite.search import SearchDB
+from jlawcite.search import SearchDB, article_of
 
-_ARTICLE_OF = re.compile(r"^(.*?_a(?:sup-[^-]+-)?[0-9][0-9-]*?)(?:_p\d+.*)?$")
 KS = (1, 5, 10, 20, 50)
-
-
-def article_of(node_id: str) -> str | None:
-    """Article id for a Paragraph / Item / Article id; None for others."""
-    if "_at-" in node_id or "_h" in node_id.split("_", 1)[-1][:2]:
-        return None
-    m = _ARTICLE_OF.match(node_id)
-    return m.group(1) if m and "_a" in node_id else None
 
 
 def rank_bm25(db: SearchDB, query: str, depth: int) -> list[tuple[str, float]]:
@@ -48,24 +38,12 @@ def rank_bm25(db: SearchDB, query: str, depth: int) -> list[tuple[str, float]]:
     return sorted(out.items(), key=lambda x: -x[1])
 
 
-def rank_bm25_graph(db: SearchDB, query: str, depth: int, expand_top: int = 20,
-                    weight: float = 0.5) -> list[tuple[str, float]]:
-    hits = db.search(query, natural=True, limit=depth, include_inactive=True)
-    score: dict[str, float] = defaultdict(float)
-    seen: set[str] = set()
-    for rank, hit in enumerate(hits):
-        rr = 1.0 / (60 + rank)
-        art = hit["article_id"]
-        if art and art not in seen:
-            seen.add(art)
-            score[art] += rr
-        if rank < expand_top:
-            for e in db.refs(hit["node_id"], direction="out", rels=["CITES"],
-                             limit=50).get("out", []):
-                tgt = article_of(e["target"])
-                if tgt and tgt != art:
-                    score[tgt] += weight * rr
-    return sorted(score.items(), key=lambda x: -x[1])
+def rank_bm25_graph(db: SearchDB, query: str, depth: int) -> list[tuple[str, float]]:
+    """The shipped question search. The gold is articles, so 別表 rows (at most `depth` of
+    them) are left out; the limit leaves room for max(KS) articles after that."""
+    return [(r["article_id"], r["score"])
+            for r in db.search_question(query, include_inactive=True, limit=depth + max(KS))
+            if r["article_id"]]
 
 
 def evaluate(db: SearchDB, gold_rows: list[dict], method, depth: int) -> dict:

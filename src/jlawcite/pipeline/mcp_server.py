@@ -19,7 +19,7 @@ Tools:
   get_law(query)           law metadata + in/out degree + e-Gov link
   pending_amendments(law)  upcoming amendments (施行日, amending law)
   get_provision(citation)  「民法第七百九条」 → text + what it cites / what cites it
-  search_statutes(query)   BM25 keyword / natural-language search
+  search_statutes(query)   keyword search (BM25), or a question sentence (BM25 + citations)
 
 Data: laws.csv, cites_law_to_law.csv, pending_versions.csv from $JLAWCITE_DATA, else ./data,
 else the download cache; the search DB from $JLAWCITE_DB, else ./data/search, else the cache.
@@ -280,10 +280,14 @@ def get_provision(citation_text: str) -> dict:
 
 def search_statutes(query: str, law: str | None = None, natural: bool = False,
                     limit: int = 10) -> dict:
-    """BM25 search over provisions. Space-separated keywords are ANDed; set
-    natural=True for a sentence-style question (character-trigram OR query)."""
-    hits = _db().search(query, law=law, natural=natural, limit=limit)
-    return {"hits": [{k: h[k] for k in ("node_id", "heading", "snippet")} for h in hits]}
+    """Search provisions; the query must be Japanese. Space-separated keywords are ANDed (BM25).
+    Set natural=True for a question sentence: matches its wording and adds the articles that the
+    best matches cite; `cited_by` lists the provisions that led to a result."""
+    db = _db()
+    hits = (db.search_question(query, law=law, limit=limit) if natural
+            else db.search(query, law=law, limit=limit))
+    return {"hits": [{k: h[k] for k in ("node_id", "heading", "snippet", "cited_by") if k in h}
+                     for h in hits]}
 
 
 TOOLS = [resolve_citation, what_cites, what_law_cites, citation_path, get_law,

@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **한국어** · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.12.1-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
@@ -54,7 +54,8 @@ jlawcite validate --data data/parsed                 # 무결성 검사 11개
 jlawcite index                                       # 검색 인덱스 (약 2분, 2.8GB)
 
 jlawcite get 民法第七百九条                           # 労働基準法20条1項, 激甚法第三条 형식도 가능
-jlawcite search 解雇 予告                             # BM25, 질문 문장은 --nl
+jlawcite search 解雇 予告                             # 단어 검색(BM25)
+jlawcite search --nl "通勤手当の非課税限度額は月額か日割額か"  # 질문 문장(일본어): BM25 + 인용 그래프
 jlawcite refs 労働基準法第二十条                       # 인용하는 조문 / 인용되는 조문
 jlawcite pending --until 20261231                    # 시행 예정 개정
 jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 인용
@@ -100,7 +101,8 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 <sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 1단계 확장은 상위 검색 결과가 인용하는 조문에 점수를 나눠 줍니다. 施行令 항이 검색되면 그 항이 인용한
-모법 조문도 함께 올라옵니다. 두 방법 모두 임베딩을 쓰지 않는 기준선입니다.
+모법 조문도 함께 올라옵니다. v2.13.0부터는 `jlawcite search --nl`과 MCP `search_statutes(natural=true)`도 둘째 줄의
+순위를 돌려줍니다(그전에는 BM25만 썼습니다). 두 방법 모두 임베딩을 쓰지 않는 기준선입니다.
 
 ## 품질과 한계
 - 본문 없는 법령은 0개입니다. 무결성 검사 11개를 모두 통과했고, 같은 입력이면 같은 출력이 나옵니다.
