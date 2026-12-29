@@ -21,8 +21,8 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 | | |
 |---|---|
 | **Laws** | <!--v:laws-->9,004<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-29<!--/v-->, plus **<!--v:pending-->1,465<!--/v--> upcoming amendments** (施行日 + amending law) |
-| **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->2.01M<!--/v--> citation edges · <!--v:delegates-->68,309<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->64,232<!--/v--> 別表/様式 references |
-| **Law → law network** | <!--v:pairs-->82,620<!--/v--> distinct pairs · <!--v:article_links-->610,373<!--/v--> distinct article-level links between laws |
+| **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->2.02M<!--/v--> citation edges · <!--v:delegates-->68,309<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->64,232<!--/v--> 別表/様式 references |
+| **Law → law network** | <!--v:pairs-->82,640<!--/v--> distinct pairs · <!--v:article_links-->611,181<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.5%<!--/v--> · cross-law <!--v:res.external-->93.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->95.4%<!--/v--> |
 | **Precision** | 99.0% (95% CI 97.1–99.7; 297 of 300 random edges with confidence ≥ 0.7, 97.8% of all citation edges), read blind by three AI models, **not by human experts** (see below) |
 | **Recall** | 97.9% (95% CI 96.2–99.3): of 537 citations in random text whose target is in the graph, 524 link to the right provision (same readers) |
@@ -135,8 +135,8 @@ specific articles. The question is the query, and hits are counted at the articl
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.12<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.13<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.09<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.09<!--/v--> |
 
 <sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
@@ -185,8 +185,8 @@ python -m pytest                       # the test suite CI runs
 |---|---|---|
 | Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
 | Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
-| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->610,373<!--/v-->** |
-| Law → law pairs | 55,651 | **<!--v:pairs-->82,620<!--/v-->** |
+| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->611,181<!--/v-->** |
+| Law → law pairs | 55,651 | **<!--v:pairs-->82,640<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
 | Precision | 0 errors / 400 (LLM-proposed labels) | 99.0% in a blind check by AI readers, recall 97.9%; every round is reported with intervals |

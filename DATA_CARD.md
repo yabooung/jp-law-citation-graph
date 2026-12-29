@@ -21,7 +21,7 @@
 | Nodes | count | | Edges | count |
 |---|---:|---|---|---:|
 | Law | <!--v:nodes.laws-->9,004<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,890,128<!--/v--> |
-| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,758<!--/v--> | | CITES | <!--v:cites-->2,014,416<!--/v--> |
+| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,758<!--/v--> | | CITES | <!--v:cites-->2,017,806<!--/v--> |
 | Article | <!--v:nodes.articles-->244,167<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->68,309<!--/v--> |
 | Paragraph | <!--v:nodes.paragraphs-->506,493<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->64,232<!--/v--> |
 | Item | <!--v:nodes.items-->518,465<!--/v--> | | AMENDS | <!--v:amends-->126<!--/v--> |
@@ -38,9 +38,9 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 | File | Rows | Notes |
 |---|---:|---|
 | `laws.csv` | <!--v:laws-->9,004<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
-| `cites_edges.jsonl.gz` | <!--v:ext_edges-->851,578<!--/v--> | citations of a named law (<!--v:ext_cross-->729,292<!--/v--> to another law, <!--v:ext_self-->122,286<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
-| `cites_law_to_law.csv` | <!--v:pairs-->82,620<!--/v--> | distinct src_law → tgt_law pairs with counts |
-| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->2,147,083<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `cites_edges.jsonl.gz` | <!--v:ext_edges-->853,154<!--/v--> | citations of a named law (<!--v:ext_cross-->730,868<!--/v--> to another law, <!--v:ext_self-->122,286<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
+| `cites_law_to_law.csv` | <!--v:pairs-->82,640<!--/v--> | distinct src_law → tgt_law pairs with counts |
+| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->2,150,473<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
 | `pending_versions.csv` | <!--v:pending-->1,465<!--/v--> | upcoming amendments (<!--v:pending_laws-->819<!--/v--> laws) |
 | `pending_breaks.csv` | <!--v:pb.open-->1,150<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-28<!--/v-->) |
 | `pending_breaks_stats.json` | – | counts for `pending_breaks.csv` |
