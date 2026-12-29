@@ -1,4 +1,4 @@
-# Data Card — JLaw-CiteGraph v<!--v:version-->2.11.0<!--/v-->
+# Data Card — JLaw-CiteGraph v<!--v:version-->2.12.0<!--/v-->
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
@@ -47,6 +47,9 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
 
+**`confidence`** is on every edge: 1.0 unless the rule that made the link gives a lower value. Up to v2.11.0
+`cites_all_edges.jsonl.gz` and the search index left it out where it was 1.0; there, read a missing value as 1.0.
+
 ### `extracted_from` / `via` — how an edge was resolved
 | value | meaning |
 |---|---|
@@ -78,6 +81,10 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
 | `REFERENTIAL/前N項`, `…/前N条`, `…/前N号`, `…/前各項`, `…/前各条`, `…/前各号` | grouped references (`前二項`, `前三条`): one edge per provision, `raw` keeps the words of the text |
 | `INTERNAL_PAT/amend_target` | bare `第N条` inside an amending law's 附則 whose wording points at the law the 附則 is printed in: `第十四条の改正規定`, `改正後の第七条` (**confidence 0.9**, v2.10.0) |
 | `INTERNAL_PAT/amend_suppl` | bare `第N条` inside an amending law's 附則 whose wording does not settle whose article it is (**low confidence 0.4**) |
+| `LEFTOVER/quoted_article`, `…/quoted_list` | an article in the words an amendment changes (`第三十九条第二項の改正規定（「第五条」を…`), of the law whose article of that number the amended provision cites, and the 項 or 号 listed after it (**confidence 0.65**, like all `LEFTOVER`, v2.12.0) |
+| `LEFTOVER/other_copy` | a citation in an amending act's 附則 that is linked where the same 附則 is printed in the law it amends (v2.12.0) |
+| `LEFTOVER/row_label`, `…/annex_row`, `…/next_cell` | a row of a table named by its label (`第六条の表第二十条の項`), words changed in the row of an act in a 別表, and `法第五条 → 漁業法第五条` in a table of readings (v2.12.0) |
+| `LEFTOVER/list`, `…/name`, `…/applied`, `…/part`, `…/bracket`, `…/main_item`, `…/same_in_law` | articles listed after a linked one; a name with other words before it or used elsewhere in the law; `○○法第九条において準用する第七条`; an article after a 編 or 章 of another law; a new 項 in a parenthetical; an item of a law without articles; an article the citing law does not have and always cites of one law (v2.12.0) |
 | `ATTACHMENT_REF_PAT/own`, `…/name`, `…/enum_carryover`, `…/quoted_law`, `…/article_before`, `…/named_before` | a 別表 or 様式 of the citing law, of a named law, of the law of the list, of the law a quotation comes from, of the article named before it, of the only law named before it that has such an annex. Up to v2.10.0 all went to the citing law |
 
 ### `fallback_level` — how deep the edge goes
@@ -105,12 +112,12 @@ Counting: one edge per (source node, target node). v1 counted mentions (see CHAN
   | cross-law citations | <!--v:res.external.k-->960,035<!--/v--> / <!--v:res.external.n-->1,024,197<!--/v--> | <!--v:res.external-->93.7%<!--/v--> |
   | relative references | <!--v:res.referential.k-->555,181<!--/v--> / <!--v:res.referential.n-->581,988<!--/v--> | <!--v:res.referential-->95.4%<!--/v--> |
 
-- **Precision:** 99.0% (297 of 300 random edges with confidence ≥ 0.7, 95% interval 97.1–99.7), v2.11.0. Those
-  edges are 98.0% of CITES. Below that confidence: `amend_suppl` 63% (19 of 30, 46–78), `QUOTED_REF/as_quoted`
+- **Precision:** 99.0% (297 of 300 random edges with confidence ≥ 0.7, 95% interval 97.1–99.7). Those
+  edges are 97.8% of CITES. Below that confidence: `LEFTOVER` 91% (182 of 200, 86–94), `amend_suppl` 63% (19 of 30, 46–78), `QUOTED_REF/as_quoted`
   90% (54 of 60, 80–95), `旧法`/`新法` without an article 93% (56 of 60, 84–97). Read blind by three AI models
   (Claude), not checked by human experts.
 - **Recall:** 97.9% (524 of 537, 96.2–99.3) of the citations in 220 random text chunks whose target is in the
-  graph link to the right provision. Of 150 citations left without an edge, 21 (14%, 9–21) could have been linked.
+  graph link to the right provision. Of the citations left without an edge, an estimated 9.2% (6–12) could have been linked.
   Details and limits: [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
 ## Known limitations / biases

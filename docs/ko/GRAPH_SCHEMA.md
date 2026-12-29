@@ -304,6 +304,7 @@ KPI에서 제외하고 `internal_amend_suppl_*`로 따로 집계한다. 맨 「�
 `INTERNAL_PAT/row_law`·`name_before`·`only_here`·`amending_act`·`co_amended`(v3.9), `…/other_copy`(v3.9),
 `ATTACHMENT_REF_PAT/own`·`name`·`enum_carryover`·`quoted_law`·`article_before`·`named_before`(v3.9). `via` ∈ promulgation, canonical, old_name, alias,
 prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_abbrev, enabling_act·shared·quoted_law·amending_suppl·own_title·family_def·co_amended·table_words(v3.9).
+`LEFTOVER/quoted_article`·`quoted_list`·`annex_row`·`other_copy`·`name`·`next_cell`·`row_label`·`list`·`applied`·`part`·`bracket`·`main_item`·`same_in_law`(v3.10, 모두 confidence 0.65).
 
 ### 4.6 v3.3 이후 해소 규칙
 
@@ -441,6 +442,18 @@ prefix_stripped, suffix, anaphora_family, same_as_last, amended_self, defined_ab
   줄임말(`family_def`), 각 호 안의 「同法」(앞 호나 머리글의 법)도 잇는다.
 - **`version`이 있는 엣지**는 지금 조문을 가리킨다고 볼 수 없는 것이다: `pre_amendment`(개정 전 조문), `as_enacted`(제정문).
 
+**v3.10 (공개 v2.12.0)**: 위 규칙이 모두 끝난 뒤, 남은 인용을 **완성된 그래프에 비추어** 한 번 더 읽는 단계를 더했다(`pipeline/leftovers.py`,
+`extracted_from`은 `LEFTOVER/<근거>`). 있던 엣지는 바꾸거나 지우지 않고, 근거가 조항 하나만 가리킬 때만 잇는다. confidence가 0.8보다
+낮은 엣지는 근거로 쓰지 않는다(`other_copy`·`same_in_law`는 예외: 인용한 자리 자신이 이어져 있던 것이다).
+- `quoted_article`: 「第三十九条第二項の改正規定（「第五条」を…」의 第五条. 第三十九条가 인용하는 법령의 것이다. 고쳐지는 법령에 그 번호의 조가
+  있거나 있었으면 다른 법령으로 잇지 않는다. `quoted_list`는 같은 「」 안에서 그 뒤에 이어지는 항·호다.
+- `other_copy`: 같은 附則이 고쳐진 법령에도 실려 있고, 거기서 그 인용이 이어져 있을 때. `row_label`: 「第六条の表第二十条の項」. 그 표의 그 줄이
+  이어진 곳. `annex_row`: 「別表第一海岸法の項の改正規定（「第五条」を…」. 그 줄의 법령.
+- `list`(앞의 이어진 조에 이어지는 나열), `next_cell`(표의 옆 칸), `name`(문장의 말이 앞에 붙은 이름 「…順次法」, 그 법령의 다른 곳에서 쓴 이름),
+  `applied`(「○○法第九条において準用する第七条」), `part`(편·장 이름 뒤의 조), `bracket`(「第七十条に五項を加える改正規定（第十項に係る部分」),
+  `main_item`(조 없는 법령의 호), `same_in_law`(이 법령에 없는 번호이고 이 법령이 늘 한 법령의 조로만 쓰는 것).
+- 블라인드 측정에서 182/200 = 91.0%(86.2–94.2)라 기준(95%)에 못 미쳤다. 미리 정한 대로 **confidence 0.65**다. `confidence >= 0.7`로 거르면 모두 빠진다.
+
 ---
 
 ## 5. 데이터 품질 KPI
@@ -574,3 +587,4 @@ CI에서 V01–V05, V08–V10이 FAIL이면 머지 차단.
 | v3.7 (공개 v2.9.0) | 2026-12-26 | 前二項·前三条·前二号·前各項 등 묶음 표현, 「」 안의 前条·前項 등과 개정법 자신의 조인 同条는 대상 없음 (§4.6) |
 | v3.8 (공개 v2.10.0) | 2026-12-28 | 개정 附則의 맨 「第N条」를 글귀로 가름: `INTERNAL_PAT/amend_target` 신설, 개정법 자신의 조와 다른 법령의 조는 대상 없음 (§4.5) |
 | v3.9 (공개 v2.11.0) | 2026-12-29 | 맨 第N項·第N号(`BARE_LOCATOR`), 「」 안의 인용(`QUOTED_REF`, `quoted_law`, `read_on`), 옛 제목·범위 있는 줄임말·제정문의 모법(`law_names.py`), 법령 이름 뒤 괄호와 목록(`name_paren`, `listed_below`, `division_carry`), 개정 전 조문에 이어지는 인용의 표시, 표·별표·제정문의 글, 별표를 법령별로, 개정법의 附則(`amending_suppl`, `other_copy`, `amending_act`), 원문을 찾아 읽기(`as_quoted`, confidence 0.65), 조 없이 쓴 旧法·新法을 정의한 법으로(confidence 0.65) (§4.6) |
+| v3.10 (공개 v2.12.0) | 2026-12-29 | 못 푼 인용을 완성된 그래프에 비추어 다시 읽는 마지막 단계 `LEFTOVER/…`(confidence 0.65). 있던 엣지는 바꾸지 않는다 (§4.6) |

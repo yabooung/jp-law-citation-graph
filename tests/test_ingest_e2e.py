@@ -472,6 +472,33 @@ def test_export_counts_fallback_edges_as_cross_law(parsed_dir, tmp_path):
                and (r["src_node"], r["tgt_node"]) == (f"{ORD_ID}_a6_p2", f"{ACT_ID}_a7") for r in rows)
 
 
+def test_export_of_the_last_stage(parsed_dir, tmp_path):
+    """Links of the last stage are cross-law citations when they leave the law, except those to
+    the same amending act printed elsewhere (v3.10)."""
+    import gzip
+    import shutil
+    from jlawcite.pipeline import export_release
+    data = tmp_path / "parsed"
+    shutil.copytree(parsed_dir, data)
+    late = [(f"{ORD_ID}_a1", f"{ACT_ID}_a2", "name"), (f"{ORD_ID}_a1", f"{ORD_ID}_a2", "list"),
+            (f"{ORD_ID}_a1", f"{ACT_ID}_a1", "other_copy")]
+    with (data / "jp_cites_edges.jsonl").open("a", encoding="utf-8") as f:
+        for s, t, kind in late:
+            f.write(json.dumps({"source": s, "target": t, "rel": "CITES", "raw": "x", "fallback_level": "exact",
+                                "extracted_from": f"LEFTOVER/{kind}", "confidence": 0.8}) + "\n")
+    export_release.main(["--parsed", str(data), "--csv", str(tmp_path / "none.csv"),
+                         "--snapshot", str(tmp_path / "none.json"), "--out", str(tmp_path)])
+    with gzip.open(tmp_path / "cites_edges.jsonl.gz", "rt", encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f]
+    assert [(r["tgt_node"], r["via"]) for r in rows if r["src_node"] == f"{ORD_ID}_a1" and r["confidence"] == 0.8] \
+        == [(f"{ACT_ID}_a2", "name")]
+    # every edge has a confidence, 1.0 where the rule gives none: `confidence >= 0.7` keeps those
+    with (data / "jp_cites_edges.jsonl").open(encoding="utf-8") as f:
+        assert any("confidence" not in json.loads(l) for l in f)
+    with gzip.open(tmp_path / "cites_all_edges.jsonl.gz", "rt", encoding="utf-8") as f:
+        assert all(0 < json.loads(l)["confidence"] <= 1 for l in f)
+
+
 def test_carry_yields_when_only_this_law_has_the_paragraph(out):
     """Past a parenthetical, 第六条第一項 stays in this order: テスト法 has no 第六条 (v3.4)."""
     _, cites, _, _ = out

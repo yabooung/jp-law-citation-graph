@@ -81,3 +81,10 @@ def test_cli_dispatch(capsys):
     from jlawcite import cli
     assert cli.main([]) == 0 and "jlawcite build" in capsys.readouterr().out
     assert cli.main(["nope"]) == 2
+
+
+def test_every_edge_has_a_confidence(db):
+    """1.0 where the rule gives none, so that `confidence >= 0.7` does not drop the edge (v3.10)."""
+    con = db.con
+    assert con.execute("SELECT count(*) FROM edges").fetchone()[0] > 0
+    assert con.execute("SELECT count(*) FROM edges WHERE confidence IS NULL").fetchone()[0] == 0

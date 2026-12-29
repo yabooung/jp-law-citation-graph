@@ -1,5 +1,27 @@
 # Changelog
 
+## v2.12.0 — 2026-12-29
+
+One more look at the citations v2.11.0 left without an edge, now with the finished graph at hand. **Nothing that was
+linked changes**: all 2,410,636 linked places of v2.11.0 are the same, and 5,176 are added, which makes 3,394 new CITES edges
+(counted on the e-Gov bundle of 2026-12-10). On the published snapshot, 2026-12-28, CITES goes from 2,014,416 to 2,017,806.
+
+- **New `extracted_from` values, `LEFTOVER/…`, all with confidence 0.65.** For example, in
+  `第三十九条第二項の改正規定（「第五条」を…」` the 第五条 belongs to the law whose 第五条 that provision cites; the same 附則 printed
+  in another law may have the link already. The kinds are listed in `DATA_CARD.md`.
+- **Their accuracy: 91% (182 of 200, 95% interval 86.2–94.2).** The bar for a new rule is 95%. As decided before
+  the sample was drawn, they are kept with a lower confidence, so `confidence >= 0.7` leaves all of them out. Above that
+  line the graph is that of v2.11.0, with the same 99.0% precision; those edges are 97.8% of CITES.
+- **Citations without an edge that could still be linked: 9.2%** (6.1–12.4), down from 14%. The bar was 10%.
+- **These bars were measured seven times** while the rules were written, each time on a new sample; two versions that
+  missed were thrown away. Every value is in `docs/METHODOLOGY.md`. Three AI models read the samples; no
+  human expert has checked them.
+- **Every edge now has a `confidence`.** `cites_all_edges.jsonl.gz` and the search index left it out where it was 1.0, on
+  62% of CITES, so a plain `confidence >= 0.7` filter dropped them. In data from earlier versions, read a missing value as 1.0.
+- **Retrieval benchmark**: every question ranks as in v2.11.0. The one question fewer than v2.10.0 in the top 10 (601 → 600)
+  is within chance: nine questions are found by v2.10.0 only and eight by v2.11.0 only (McNemar p = 1.0).
+- If you use every edge whatever its confidence, expect about one in eleven of the new ones to be wrong.
+
 ## v2.11.0 — 2026-12-29
 
 The citations earlier versions left without an edge. They were read group by group, and a rule was added wherever
