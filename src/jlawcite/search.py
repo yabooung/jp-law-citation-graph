@@ -284,7 +284,7 @@ def build_index(
         for e in _jsonl(fp):
             batch.append((e["source"], e["target"], e["rel"], e.get("raw"),
                           e.get("extracted_from"), e.get("fallback_level"),
-                          e.get("confidence")))
+                          e.get("confidence", 1.0)))
             if len(batch) >= 100_000:
                 con.executemany("INSERT INTO edges VALUES (?,?,?,?,?,?,?)", batch)
                 n_edges += len(batch)

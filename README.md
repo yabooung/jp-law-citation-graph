@@ -83,7 +83,7 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 | `laws.csv` | `law_id, name, type, url` (v1) + `enforcement_date, next_enforcement_date, pending_versions` |
 | `cites_law_to_law.csv` | aggregated `src_law → tgt_law` counts (v1 columns) |
 | `cites_edges.jsonl.gz` ¹ | every resolved citation of a named law: v1 fields (`src_article`, `tgt_article`, `via`, `confidence`) + `src_node`, `tgt_node`, `fallback_level` |
-| `cites_all_edges.jsonl.gz` ¹ | **every** edge of the graph: CITES (incl. same-law and 前条/同項), DELEGATES_TO, REFERS_TO_ATTACHMENT, AMENDS, each with `extracted_from` |
+| `cites_all_edges.jsonl.gz` ¹ | **every** edge of the graph: CITES (incl. same-law and 前条/同項), DELEGATES_TO, REFERS_TO_ATTACHMENT, AMENDS, each with `extracted_from` and `confidence` |
 | `pending_versions.csv` | upcoming amendments: 施行日, 施行日備考, amending law, e-Gov URL |
 | `pending_breaks.csv` | current citations whose target becomes 削除 or disappears when an upcoming amendment takes effect, with the date ([below](#citations-about-to-break-and-errata-in-the-source)) |
 | `pending_breaks_stats.json` | its counts |

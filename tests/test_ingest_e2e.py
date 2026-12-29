@@ -492,6 +492,11 @@ def test_export_of_the_last_stage(parsed_dir, tmp_path):
         rows = [json.loads(l) for l in f]
     assert [(r["tgt_node"], r["via"]) for r in rows if r["src_node"] == f"{ORD_ID}_a1" and r["confidence"] == 0.8] \
         == [(f"{ACT_ID}_a2", "name")]
+    # every edge has a confidence, 1.0 where the rule gives none: `confidence >= 0.7` keeps those
+    with (data / "jp_cites_edges.jsonl").open(encoding="utf-8") as f:
+        assert any("confidence" not in json.loads(l) for l in f)
+    with gzip.open(tmp_path / "cites_all_edges.jsonl.gz", "rt", encoding="utf-8") as f:
+        assert all(0 < json.loads(l)["confidence"] <= 1 for l in f)
 
 
 def test_carry_yields_when_only_this_law_has_the_paragraph(out):

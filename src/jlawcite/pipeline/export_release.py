@@ -140,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             for e in _jsonl(fp):
                 rel_count[e["rel"]] += 1
+                e.setdefault("confidence", 1.0)     # always written: a filter on it must not drop these
                 fa.write(json.dumps({k: e[k] for k in (
                     "source", "target", "rel", "raw", "extracted_from",
                     "fallback_level", "confidence", "version") if k in e}, ensure_ascii=False) + "\n")

@@ -47,6 +47,9 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
 
+**`confidence`** is on every edge: 1.0 unless the rule that made the link gives a lower value. Up to v2.11.0
+`cites_all_edges.jsonl.gz` and the search index left it out where it was 1.0; there, read a missing value as 1.0.
+
 ### `extracted_from` / `via` — how an edge was resolved
 | value | meaning |
 |---|---|

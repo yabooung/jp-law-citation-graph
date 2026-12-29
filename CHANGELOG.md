@@ -16,6 +16,8 @@ linked changes**: all 2,410,636 linked places of v2.11.0 are the same, and 5,176
 - **These bars were measured seven times** while the rules were written, each time on a new sample; two versions that
   missed were thrown away. Every value is in `docs/METHODOLOGY.md`. Three AI models read the samples; no
   human expert has checked them.
+- **Every edge now has a `confidence`.** `cites_all_edges.jsonl.gz` and the search index left it out where it was 1.0, on
+  62% of CITES, so a plain `confidence >= 0.7` filter dropped them. In data from earlier versions, read a missing value as 1.0.
 - **Retrieval benchmark**: every question ranks as in v2.11.0. The one question fewer than v2.10.0 in the top 10 (601 → 600)
   is within chance: nine questions are found by v2.10.0 only and eight by v2.11.0 only (McNemar p = 1.0).
 - If you use every edge whatever its confidence, expect about one in eleven of the new ones to be wrong.
