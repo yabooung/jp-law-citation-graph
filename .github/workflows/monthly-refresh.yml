@@ -89,6 +89,13 @@ jobs:
           python tools/publish_hf.py --release work/release --db "$JLAWCITE_DB" \
             --snapshot-json work/_snapshot.json --as-of "$AS_OF" --published-flag work/published \
             ${{ inputs.force && '--force' || '' }}
+      - name: keep the build of an unpublished run for five days (to compare it before a release)
+        if: ${{ hashFiles('work/published') == '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-data
+          path: work/release
+          retention-days: 5
       - name: commit data/ and docs (only after a real publish)
         run: |
           if [ ! -f work/published ]; then echo "nothing published; repo unchanged"; exit 0; fi
