@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.12.1 — 2026-12-29
+
+**Some links of v2.12.0 and earlier were marked surer than the links they rest on.** This version corrects their
+`confidence`. No link is added, removed or moved.
+
+- **`LEFTOVER/other_copy`** (v2.12.0) copies a link from another printing of the same 附則. 862 of its 1,600 links were copied from
+  links with confidence 0.4 but carried 0.65. They now have 0.4, and so do four links listed after them. In the
+  sample of v2.12.0, 37 of 45 such links were right (82%, 69–91), and 143 of 153 others (93%, 88–96); two sampled links are not in
+  the published snapshot. The sample
+  was split after it had been read, so take the two figures as a rough guide.
+- **References back** (`同条第二項`, `同項`, a bare `第二項` or `第三号`) are right only if the citation they refer back to is.
+  They now carry at most its confidence: 84,540 links, 2,712 of which fall below 0.7.
+- With `confidence >= 0.7`, 97.7% of CITES remain. The 99.0% precision was measured on that group before this change, which takes
+  2,712 of about two million links out of it.
+- An unpublished run of the refresh workflow now keeps its data for five days, so a release can be compared with the last one first.
+
 ## v2.12.0 — 2026-12-29
 
 One more look at the citations v2.11.0 left without an edge, now with the finished graph at hand. **Nothing that was

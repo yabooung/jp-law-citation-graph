@@ -187,14 +187,14 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
    - **Annexes** go to the law they belong to: `法別表第一` is that law's, `別表第一` the citing law's.
    - **Enacting clauses** are cited from the Law node with `version: "as_enacted"`, since their article
      numbers are those of the day the order was made.
-11. **A last look with the finished graph** (v2.12.0, `LEFTOVER`, confidence 0.65). The rules above read a citation where it
+11. **A last look with the finished graph** (v2.12.0, `LEFTOVER`, confidence 0.65 or less). The rules above read a citation where it
    stands. This stage takes the ones they left without a target and looks for evidence elsewhere in the graph. It only
    adds links, and only when the evidence points to one provision; a link with a confidence below 0.8 is no evidence,
    except for `other_copy` and `same_in_law`.
    - **What the amended provision cites** (`quoted_article`). In `第三十九条第二項の改正規定（「第五条」を…」` the 第五条 belongs to
      the law whose 第五条 that provision cites, unless the amended law has or had an article of that number itself.
    - **The same 附則 in another law** (`other_copy`). An amending act's 附則 is printed with every law it amends, and in one
-     of them the citation may be linked.
+     of them the citation may be linked. The copy gets at most the confidence of that link (v2.12.1).
    - **Tables**: the row a label names (`row_label`), the act a row of a 別表 is about (`annex_row`), the next cell of a
      table of readings (`next_cell`).
    - **Lists, names and the rest**: `list`, `quoted_list`, `name`, `applied`, `part`, `bracket`, `main_item`, `same_in_law`
@@ -233,7 +233,7 @@ every link of v2.11.0 is unchanged.
 
 | | right / sample | 95% interval | bar set beforehand |
 |---|---:|---|---|
-| **random edges with confidence ≥ 0.7** (97.8% of CITES) | 297/300 = **99.0%** | 97.1–99.7 | ≥ 97% |
+| **random edges with confidence ≥ 0.7** (97.7% of CITES) | 297/300 = **99.0%** | 97.1–99.7 | ≥ 97% |
 | **recall**: citations whose target is in the graph, in 220 random text chunks | 524/537 = **97.9%** | 96.2–99.3 | ≥ 95% |
 | · `第N条` and relative references | 434/441 | 96.3–99.7 | |
 | · bare `第N項`, `第N号` | 90/96 | 92.5–99.8 | |
@@ -247,7 +247,7 @@ every link of v2.11.0 is unchanged.
 | 別表 and 様式 (`REFERS_TO_ATTACHMENT`) | 60/60 | 94.0–100 | ≥ 95% |
 | `QUOTED_REF/as_quoted` | 54/60 = 90.0% | 79.9–95.3 | **missed**: confidence now ≤ 0.65 |
 | `旧法`, `新法` and the like without an article | 56/60 = 93.3% | 84.1–97.4 | **missed**: confidence now 0.65 |
-| `LEFTOVER` (v2.12.0) | 182/200 = 91.0% | 86.2–94.2 | ≥ 95%: **missed**, confidence now 0.65 |
+| `LEFTOVER` (v2.12.0) | 182/200 = 91.0% | 86.2–94.2 | ≥ 95%: **missed**, confidence now 0.65 or less |
 | unresolved citations that could have been linked, v2.11.0 | 21/150 = 14.0% | 9.3–20.5 | ≤ 10%: **missed** |
 | · v2.12.0 (estimated, see below) | **9.2%** | 6.1–12.4 | ≤ 10% |
 | right v2.10.0 links that were lost (estimated) | 0.05% | 0.01–0.17 | ≤ 0.5% |
@@ -267,7 +267,9 @@ every link of v2.11.0 is unchanged.
   than one measured once. The share of unresolved citations that could be linked was, round by round, 22.5, 28.0, 13.0, 14.0,
   11.5 and 8.7%.
 - **Most wrong `LEFTOVER` links are `other_copy`** (13 of 18; 78 of 91 right). One sentence is printed in many laws, so one
-  misreading is repeated.
+  misreading is repeated. Of the 91, 45 had been copied from links with confidence 0.4, and 37 of these were right (82.2%, 68.7–90.7);
+  v2.12.0 gave them 0.65 all the same. From v2.12.1 they have 0.4. Of the links that keep 0.65, 143 of 153 are right (93.5%,
+  88.4–96.4); two sampled links are not in the published snapshot. This split was made after the sample had been read.
 - **Samples of 40 to 60 leave wide intervals.** `co_amended` meets its bar exactly, so its true precision may be
   below 95%.
 - **The readers make mistakes too.** In the third round four citations scored as wrong turned out, on checking, to be
