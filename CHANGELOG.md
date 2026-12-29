@@ -4,7 +4,7 @@
 
 One more look at the citations v2.11.0 left without an edge, now with the finished graph at hand. **Nothing that was
 linked changes**: all 2,410,636 linked places of v2.11.0 are the same, and 5,176 are added, which makes 3,394 new CITES edges
-(counted on the e-Gov bundle of 2026-12-10).
+(counted on the e-Gov bundle of 2026-12-10). On the published snapshot, 2026-12-28, CITES goes from 2,014,416 to 2,017,806.
 
 - **New `extracted_from` values, `LEFTOVER/…`, all with confidence 0.65.** For example, in
   `第三十九条第二項の改正規定（「第五条」を…」` the 第五条 belongs to the law whose 第五条 that provision cites; the same 附則 printed
