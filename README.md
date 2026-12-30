@@ -16,8 +16,24 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 
 <sub>[`explorer.html`](https://github.com/yabooung/jp-law-citation-graph/blob/main/explorer.html): pick a law and see what it cites (green) and what cites it (yellow).</sub>
 
-**Try it without installing anything:** [条文引用チェック](https://yabooung.github.io/jp-law-citation-graph/check/) (page in Japanese). Paste an ordinance, company rules or a contract: it shows which cited
-provisions are not in the law in force, and which will move when an amendment that is already promulgated takes effect. The text stays in your browser.
+## Check a document in your browser
+
+[![条文引用チェック: cited provisions sorted into not in force, about to move, in force, and not checked](https://raw.githubusercontent.com/yabooung/jp-law-citation-graph/main/assets/check-result.png)](https://yabooung.github.io/jp-law-citation-graph/check/)
+
+**[条文引用チェック](https://yabooung.github.io/jp-law-citation-graph/check/)** (page in Japanese) reads the text you paste and checks each article, paragraph and item of national law it cites:
+is it in the law in force, and will an amendment that is already promulgated remove, move or change it?
+Nothing to install, no account, and the text stays in your browser.
+
+- **Before you publish or sign:** contracts, company rules, manuals, teaching material, articles
+- **When you reuse an old document:** find numbers that no longer exist
+- **Before an amendment takes effect:** see which of your citations it touches
+- **When someone else, or an AI, wrote the text:** see whether the cited provisions exist
+- **For one article:** list the laws that cite it
+
+We tried it on 32 public documents (2,099 citations that name the law). It reported 18 as not in the law in force: 9 were outdated or mistyped numbers,
+8 were old numbers quoted on purpose, such as the "before" column of a comparison table, and 1 was a PDF extraction error (compared with the originals by AI, not by a legal expert).
+So read a report as a place to look, not as a verdict. The page does not judge whether a citation fits what the text says, and it skips
+附則, local ordinances, notices and case law. It is not legal advice.
 
 ## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v-->)
 
