@@ -8,7 +8,7 @@ The monthly refresh runs this after it updates data/; tests run it with --check.
     python tools/render_docs.py --check  # exit 1 if a doc is out of date
 
 Keys come from data/release_stats.json, data/laws.csv, data/cites_law_to_law.csv,
-data/pending_breaks_stats.json, errata/source_errata.json, eval/v2/nta_retrieval_results.json and
+data/pending_breaks_stats.json, data/unresolved_stats.json, errata/source_errata.json, eval/v2/nta_retrieval_results.json and
 pyproject.toml (see `values`); the .jsonl.gz edge files are on Hugging Face only and are not needed.
 """
 from __future__ import annotations
@@ -104,6 +104,12 @@ def values(root: Path = ROOT) -> dict[str, str]:
     v |= {"pb.open": _n(pb["open"]), "pb.plain": _n(pb["open_plain"]), "pb.amended": _n(pb["citing_amended"]),
           "pb.citing_laws": _n(pb["open_citing_laws"]), "pb.target_laws": _n(pb["open_target_laws"]),
           "pb.snapshot": pb["egov_snapshot"], "pb.as_of": f"{b[:4]}-{b[4:6]}-{b[6:]}"}
+
+    un = json.loads((root / "data/unresolved_stats.json").read_text(encoding="utf-8"))
+    v |= {"un.total": _n(un["total"]), "un.laws": _n(un["laws"]), "un.amend_suppl": _n(un["in_amending_suppl"]),
+          "un.outside_amend_suppl": _n(un["total"] - un["in_amending_suppl"])}
+    v |= {f"un.kind.{k}": _n(c) for k, c in un["by_kind"].items()}
+    v |= {f"un.reason.{k}": _n(c) for k, c in un["by_reason"].items()}
 
     err = json.loads((root / "errata/source_errata.json").read_text(encoding="utf-8"))
     for g in ("confirmed", "probable", "candidate", "excluded"):

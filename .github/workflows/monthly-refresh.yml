@@ -47,13 +47,15 @@ jobs:
         run: |
           echo "AS_OF=$(TZ=Asia/Tokyo date +%Y%m%d)" >> "$GITHUB_ENV"
           jlawcite build --input work/raw --csv work/raw/all_law_list.csv \
-            --output work/parsed --as-of "$(TZ=Asia/Tokyo date +%Y%m%d)"
+            --output work/parsed --as-of "$(TZ=Asia/Tokyo date +%Y%m%d)" --dump-unresolved
       - name: validate
         run: jlawcite validate --data work/parsed
       - name: export release files
         run: |
           jlawcite export --parsed work/parsed --csv work/raw/all_law_list.csv \
             --snapshot work/raw/_snapshot.json --out work/release/data
+          # the citations left without an edge
+          python tools/export_unresolved.py --parsed work/parsed --out work/release/data
           # citations that break when pending amendments take effect (reads the XML, so before rm)
           jlawcite pending-breaks --parsed work/parsed --raw work/raw \
             --out work/release/data/pending_breaks.csv --stats work/release/data/pending_breaks_stats.json

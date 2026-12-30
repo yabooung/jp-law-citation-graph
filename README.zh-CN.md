@@ -6,7 +6,7 @@
 
 **开放的日本法令引用图谱与检索索引，引用关系全部以确定性方法解析。**
 
-本项目把日本政府官方 [e-Gov](https://laws.e-gov.go.jp/) 法令 XML 中的全部现行法令解析到条、项、号，并将正文中的引用对应到它实际指向的条文（同一法令内 <!--v:res.internal-->97.5%<!--/v-->，跨法令 <!--v:res.external-->93.7%<!--/v-->；未能解析的引用可在本地构建时用 `--dump-unresolved` 列出）。
+本项目把日本政府官方 [e-Gov](https://laws.e-gov.go.jp/) 法令 XML 中的全部现行法令解析到条、项、号，并将正文中的引用对应到它实际指向的条文（同一法令内 <!--v:res.internal-->97.5%<!--/v-->，跨法令 <!--v:res.external-->93.7%<!--/v-->；未能解析的引用也以列表形式公开，并注明原因）。
 项目提供数据文件、单文件浏览器、无需向量嵌入的检索命令行工具 `jlawcite`，以及面向 LLM 的 MCP 服务器。
 
 > **用语说明**：本文沿用日本法的称呼。日本法的「条・項・号」分别相当于中国法的「条、款、项」，因此下文的「项」对应中国法的「款」，「号」对应中国法的「项」。
@@ -77,12 +77,14 @@ jlawcite download
 | `cites_law_to_law.csv` | 法令 → 法令的汇总计数（沿用 v1 的列） |
 | `cites_edges.jsonl.gz` ¹ | 所有以法令名称指明对象的引用：v1 字段 + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | 图谱的**全部**边（含同一法令内引用、前条/同項、委任、附表引用、修正关系） |
+| `unresolved_citations.jsonl.gz` ¹ | 未能建立边的 <!--v:un.total-->186,755<!--/v--> 处引用：引用原文、前后文字及原因（[字段说明，英文](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)） |
+| `unresolved_stats.json` | 上述文件的统计 |
 | `pending_versions.csv` | 待施行的修正（施行日、施行日備考、修正法令、e-Gov URL） |
 | `pending_breaks.csv` | 待施行的修正生效后，所指条文将变为「削除」或不复存在的现行引用及其日期（见下文） |
 | `pending_breaks_stats.json` | 上述文件的统计 |
 | `release_stats.json` | 本页引用的各项数字 |
 
-¹ 仅在 [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) 上提供（`jlawcite download --data DIR`，或数据集的 `data/` 目录，每个快照一个标签）。git 会保存文件的每个版本，而压缩文件无法以差异形式存储，因此这两个文件（合计约 28 MB）不会每月提交到仓库。
+¹ 仅在 [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) 上提供（数据集的 `data/` 目录，每个快照一个标签；`jlawcite download --data DIR` 只下载两个边文件）。git 会保存文件的每个版本，而压缩文件无法以差异形式存储，因此这三个文件（合计约 48 MB）不会每月提交到仓库。
 
 节点文件（全部条、项、号及其正文）不在 `/data` 中，也不在 Hugging Face 上。[v2.0.0 发布页](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)提供 2026-09-27 快照的节点文件；当前快照的节点文件可用 `jlawcite build`（见“快速开始”）生成到 `data/parsed/jp_nodes.jsonl`。
 

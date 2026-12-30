@@ -31,6 +31,10 @@ configs:
   data_files:
   - split: train
     path: data/cites_law_to_law.csv
+- config_name: unresolved_citations
+  data_files:
+  - split: train
+    path: data/unresolved_citations.jsonl.gz
 - config_name: pending_versions
   data_files:
   - split: train

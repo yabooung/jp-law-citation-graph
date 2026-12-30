@@ -7,7 +7,7 @@
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
 公式 [e-Gov](https://laws.e-gov.go.jp/) の法令XMLから、現行の全法令を条・項・号まで解析し、本文中の
-引用を参照先の規定に解決しています（同一法令内 <!--v:res.internal-->97.5%<!--/v-->、他法令 <!--v:res.external-->93.7%<!--/v-->。解決できなかった引用は、手元でビルドすると `--dump-unresolved` で一覧にできます）。データファイル、単一ファイルのエクスプローラ、埋め込み不要の
+引用を参照先の規定に解決しています（同一法令内 <!--v:res.internal-->97.5%<!--/v-->、他法令 <!--v:res.external-->93.7%<!--/v-->。解決できなかった引用も、理由を付けた一覧として公開しています）。データファイル、単一ファイルのエクスプローラ、埋め込み不要の
 検索CLI `jlawcite`、LLM向けのMCPサーバーを同梱しています。
 
 [![JLaw-CiteGraph インタラクティブ・エクスプローラ](assets/explorer-screenshot.png)](explorer.html)
@@ -68,12 +68,14 @@ jlawcite pending-breaks --until 20271231             # その改正で切れる�
 | `cites_law_to_law.csv` | 法令→法令の集計（v1 の列） |
 | `cites_edges.jsonl.gz` ¹ | 法令名で示された引用すべて。v1 の項目＋ `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | グラフの全エッジ（同一法令内・前条/同項・委任・別表参照・改正） |
+| `unresolved_citations.jsonl.gz` ¹ | エッジを付けられなかった引用 <!--v:un.total-->186,755<!--/v--> 件：引用の文言、前後の文、理由（[項目の説明・英語](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)） |
+| `unresolved_stats.json` | その集計 |
 | `pending_versions.csv` | 施行予定の改正（施行日・施行日備考・改正法令・e-Gov URL） |
 | `pending_breaks.csv` | 施行予定の改正が施行されると引用先が「削除」になる、またはなくなる現行の引用と、その日付（下記） |
 | `pending_breaks_stats.json` | その集計 |
 | `release_stats.json` | このページの数値 |
 
-¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) のみ（`jlawcite download --data DIR`、またはデータセットの `data/`。スナップショットごとにタグ）。git はファイルの全版を保存し、圧縮ファイルは差分で持てないため、この 2 つ（合わせて約 28MB）は毎月はコミットしません。
+¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) のみ（データセットの `data/`。スナップショットごとにタグ。`jlawcite download --data DIR` で取得できるのはエッジの 2 ファイル）。git はファイルの全版を保存し、圧縮ファイルは差分で持てないため、この 3 つ（合わせて約 48MB）は毎月はコミットしません。
 
 ノードファイル（条・項・号のすべてと本文）は `/data` にも Hugging Face にもありません。[v2.0.0 リリース](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) に 2026-09-27 スナップショットのものがあり、現在のスナップショットは `jlawcite build`（クイックスタート）が `data/parsed/jp_nodes.jsonl` に出力します。
 

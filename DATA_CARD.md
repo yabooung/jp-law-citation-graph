@@ -33,7 +33,7 @@ Node ids are stable and readable: `129AC0000000089_a709` (民法第七百九条)
 Article-less provisions sit under a synthetic article `0`.
 
 ## Released files (`/data`)
-All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two `.jsonl.gz` edge files.
+All on Hugging Face (one tag per snapshot). The GitHub repo has all but the three `.jsonl.gz` files.
 
 | File | Rows | Notes |
 |---|---:|---|
@@ -41,6 +41,8 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the two 
 | `cites_edges.jsonl.gz` | <!--v:ext_edges-->853,154<!--/v--> | citations of a named law (<!--v:ext_cross-->730,868<!--/v--> to another law, <!--v:ext_self-->122,286<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
 | `cites_law_to_law.csv` | <!--v:pairs-->82,640<!--/v--> | distinct src_law → tgt_law pairs with counts |
 | `cites_all_edges.jsonl.gz` | <!--v:all_edges-->2,150,473<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `unresolved_citations.jsonl.gz` | <!--v:un.total-->186,755<!--/v--> | the citations the graph leaves without an edge, and why ([below](#unresolved_citationsjsonlgz--citations-without-an-edge)) |
+| `unresolved_stats.json` | – | counts for `unresolved_citations.jsonl.gz` |
 | `pending_versions.csv` | <!--v:pending-->1,465<!--/v--> | upcoming amendments (<!--v:pending_laws-->819<!--/v--> laws) |
 | `pending_breaks.csv` | <!--v:pb.open-->1,150<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-28<!--/v-->) |
 | `pending_breaks_stats.json` | – | counts for `pending_breaks.csv` |
@@ -101,6 +103,36 @@ a measured probability. From v2.12.1 a reference back (`同条`, `同項`, a bar
 |---|---|
 | `pre_amendment` | the citation names the text before an amendment (「旧○○法第N条」, 「改正前の○○法」). Confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->25,096<!--/v--> citations of a named law) |
 | `as_enacted` | the enacting clause of an order (`○○法第三条の規定に基づき`; the source is the Law node) uses the article numbers of the day the order was made (v2.11.0) |
+
+### `unresolved_citations.jsonl.gz` — citations without an edge
+One line per citation (not per pair of provisions), <!--v:un.total-->186,755<!--/v--> in <!--v:un.laws-->5,005<!--/v--> laws. <!--v:un.amend_suppl-->140,134<!--/v--> of them stand in the 附則 of amending acts;
+`in_amending_suppl == false` leaves the other <!--v:un.outside_amend_suppl-->46,621<!--/v-->. Published from the snapshot of 2026-12-29 on.
+
+| field | meaning |
+|---|---|
+| `src_law_id`, `src_law`, `src_article`, `src_section`, `src_node` | the citing provision, as in `cites_edges.jsonl.gz` |
+| `raw`, `start`, `end` | the words of the citation and their place in the text of `src_node` (characters from 0) |
+| `before`, `after` | up to 40 characters before and 30 after |
+| `kind` | `external`: names another law or belongs to one named before it. `internal`: `第N条` of the citing law. `referential`: 前条, 同項, 旧法 … `bare_locator`: `第N項` or `第N号` alone. `annex`: 別表, 様式 |
+| `reason` | see below |
+| `law_name` | the name of the law as the program read it, when that law was not found; it can include words that stand before the name |
+| `tgt_law_id`, `tgt_law` | the law the citation was read as pointing to, when there is one |
+| `in_amending_suppl` | true in the 附則 of an amending act |
+
+| `reason` | count | meaning |
+|---|---:|---|
+| `law_undecided` | <!--v:un.reason.law_undecided-->53,237<!--/v--> | a bare `第N条` in an amending act's 附則 that the law it is printed in does not have; it can be the act's own article, which is not in the graph |
+| `provision_not_found` | <!--v:un.reason.provision_not_found-->78,892<!--/v--> | the law was found, but its current text has no such provision: deleted or renumbered since, or the citation was read wrongly |
+| `antecedent_not_found` | <!--v:un.reason.antecedent_not_found-->22,749<!--/v--> | what a relative or bare reference counts from was not found: in a table, an annex or quoted words, or in a 附則 printed without the articles around it |
+| `law_not_found` | <!--v:un.reason.law_not_found-->21,817<!--/v--> | the law is not among the current laws of the graph (repealed laws, treaties, 告示), or its name was not recognised |
+| `follows_outside` | <!--v:un.reason.follows_outside-->6,067<!--/v--> | `第N項` or `第N号` listed after a citation of 旧法 or of an amending act |
+| `follows_unresolved` | <!--v:un.reason.follows_unresolved-->3,993<!--/v--> | refers back to, or is listed after, a citation that is itself unresolved |
+
+- The reasons are what the program found, not a human judgement. In the blind check an estimated 9.2% (6–12) of these citations, annexes not counted,
+  could have been linked, so a line here does not mean that the target does not exist.
+- The list is longer than the resolution rates below suggest: that table leaves out bare articles in
+  amending acts' 附則, bare `第N項` and `第N号`, and annexes.
+- Not in the list: citations of 旧法 or of an amending act without a node, and the 同条 or 同項 after them. `release_stats.json` counts them (`resolution_excluded`).
 
 ## Quality
 - **Integrity:** 11 validation checks pass: id format, CONTAINS is a tree, no dangling edges,
