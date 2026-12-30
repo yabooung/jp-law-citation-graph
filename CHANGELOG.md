@@ -1,5 +1,13 @@
 # Changelog
 
+## Data — 2026-12-30: the citations without an edge (no new package version)
+
+- **New file `unresolved_citations.jsonl.gz` on Hugging Face**: every citation the graph leaves without an edge, one line each, with the words, the
+  text around them, the law it was read as pointing to (if any) and one of six reasons. The monthly refresh makes it with every snapshot, and
+  `unresolved_stats.json` has the counts. Fields and reasons: `DATA_CARD.md`.
+- The reasons are the program's own. An estimated 9.2% of these citations could have been linked; reports of such lines are welcome as issues.
+- The graph itself, the package and its commands are as before. `jlawcite download --data` does not get the new file; take it from the dataset's `data/`.
+
 ## Evaluation data — 2026-12-30 (no new package version)
 
 - **The blind check behind the 99.0% and 97.9% can now be recounted.** [`eval/blind/`](eval/blind/README.md) has all seven rounds: 4,385

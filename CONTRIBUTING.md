@@ -49,7 +49,8 @@ jlawcite validate --data data/parsed
 ```
 
 `--dump-unresolved` writes `jp_unresolved_cites.jsonl`, the starting point for improving
-resolution (see `docs/ko/IMPROVING_THE_GRAPH.md` §7).
+resolution (see `docs/ko/IMPROVING_THE_GRAPH.md` §7). The list for each published snapshot is on Hugging Face
+(`data/unresolved_citations.jsonl.gz`, made from it by `tools/export_unresolved.py`).
 
 The MCP server has its own dep: `pip install -e ".[mcp]"`.
 

@@ -8,7 +8,7 @@
 
 Every Japanese law in force is parsed from official [e-Gov](https://laws.e-gov.go.jp/) XML down
 to article (条), paragraph (項) and item (号), and citations in the text are resolved to the provision
-they point at: <!--v:res.internal-->97.5%<!--/v--> of same-law and <!--v:res.external-->93.7%<!--/v--> of cross-law citations. The rest have no link; a local build lists them (`--dump-unresolved`).
+they point at: <!--v:res.internal-->97.5%<!--/v--> of same-law and <!--v:res.external-->93.7%<!--/v--> of cross-law citations. Those left without a link are published as a list too, with the reason.
 The result ships as data files, a single-file explorer, a `jlawcite` command-line tool
 that looks up and searches provisions without embeddings, and an MCP server for LLMs.
 
@@ -85,12 +85,14 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 | `cites_law_to_law.csv` | aggregated `src_law → tgt_law` counts (v1 columns) |
 | `cites_edges.jsonl.gz` ¹ | every resolved citation of a named law: v1 fields (`src_article`, `tgt_article`, `via`, `confidence`) + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | **every** edge of the graph: CITES (incl. same-law and 前条/同項), DELEGATES_TO, REFERS_TO_ATTACHMENT, AMENDS, each with `extracted_from` and `confidence` |
+| `unresolved_citations.jsonl.gz` ¹ | the <!--v:un.total-->186,755<!--/v--> citations the graph leaves without an edge: the words, the text around them, and why ([fields](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)) |
+| `unresolved_stats.json` | its counts |
 | `pending_versions.csv` | upcoming amendments: 施行日, 施行日備考, amending law, e-Gov URL |
 | `pending_breaks.csv` | current citations whose target becomes 削除 or disappears when an upcoming amendment takes effect, with the date ([below](#citations-about-to-break-and-errata-in-the-source)) |
 | `pending_breaks_stats.json` | its counts |
 | `release_stats.json` | the counts quoted here |
 
-¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only (`jlawcite download --data DIR`, or the dataset's `data/`, one tag per snapshot). Git keeps every version of a file and cannot store a compressed file as a diff, so these two (~28 MB together) are not committed each month.
+¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only, in the dataset's `data/`, one tag per snapshot (`jlawcite download --data DIR` gets the two edge files). Git keeps every version of a file and cannot store a compressed file as a diff, so these three (~48 MB together) are not committed each month.
 
 The node file (every 条・項・号 with its text) is not in `/data` or on Hugging Face. The
 [v2.0.0 release](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) has one for

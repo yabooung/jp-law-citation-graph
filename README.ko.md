@@ -7,7 +7,7 @@
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
 일본 정부 공식 [e-Gov](https://laws.e-gov.go.jp/) 법령 XML에서 현행 법령 전체를 조·항·호 단위까지 파싱하고,
-본문 속 인용을 실제로 가리키는 조문에 연결했습니다(같은 법령 안 <!--v:res.internal-->97.5%<!--/v-->, 다른 법령 <!--v:res.external-->93.7%<!--/v-->. 연결하지 못한 인용은 직접 빌드하면 `--dump-unresolved`로 목록을 볼 수 있습니다). 데이터 파일, 단일 파일 탐색기, 임베딩 없이 동작하는
+본문 속 인용을 실제로 가리키는 조문에 연결했습니다(같은 법령 안 <!--v:res.internal-->97.5%<!--/v-->, 다른 법령 <!--v:res.external-->93.7%<!--/v-->. 연결하지 못한 인용도 까닭과 함께 목록으로 공개합니다). 데이터 파일, 단일 파일 탐색기, 임베딩 없이 동작하는
 검색 CLI `jlawcite`, LLM용 MCP 서버를 함께 제공합니다.
 
 [![JLaw-CiteGraph 탐색기](assets/explorer-screenshot.png)](explorer.html)
@@ -68,12 +68,14 @@ jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 �
 | `cites_law_to_law.csv` | 법령 → 법령 집계 (v1 열 그대로) |
 | `cites_edges.jsonl.gz` ¹ | 법령 이름으로 가리킨 인용 전체. v1 필드 + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | 그래프의 모든 엣지 (같은 법령 안·前条/同項·위임·별표 참조·개정) |
+| `unresolved_citations.jsonl.gz` ¹ | 연결하지 못한 인용 <!--v:un.total-->186,755<!--/v-->건: 인용한 말, 앞뒤 글, 까닭 ([칸 설명, 영어](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)) |
+| `unresolved_stats.json` | 그 집계 |
 | `pending_versions.csv` | 시행 예정 개정 (시행일·施行日備考·개정법령·e-Gov URL) |
 | `pending_breaks.csv` | 시행 예정 개정이 시행되면 가리키는 조문이 「削除」가 되거나 없어지는 현행 인용과 그 날짜 (아래) |
 | `pending_breaks_stats.json` | 그 집계 |
 | `release_stats.json` | 이 문서에 나오는 수치 |
 
-¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)에만 있습니다(`jlawcite download --data DIR`, 또는 데이터셋의 `data/`. 스냅샷마다 태그). git은 파일의 모든 버전을 보관하고 압축 파일은 바뀐 부분만 저장할 수 없어서, 합쳐 약 28MB인 이 두 파일은 매달 커밋하지 않습니다.
+¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)에만 있습니다(데이터셋의 `data/`. 스냅샷마다 태그. `jlawcite download --data DIR`로는 엣지 파일 2개만 받습니다). git은 파일의 모든 버전을 보관하고 압축 파일은 바뀐 부분만 저장할 수 없어서, 합쳐 약 48MB인 이 세 파일은 매달 커밋하지 않습니다.
 
 노드 파일(조·항·호 전체와 본문)은 `/data`와 Hugging Face에 없습니다. [v2.0.0 릴리스](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)에 2026-09-27 스냅샷 것이 있고, 지금 스냅샷은 `jlawcite build`(빠른 시작)가 `data/parsed/jp_nodes.jsonl`로 만듭니다.
 

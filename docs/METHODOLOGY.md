@@ -435,7 +435,8 @@ Remaining error types (v2.12.0):
   tables are the largest group of missed links
 
 What is left unresolved is mostly not in the graph: articles that no longer exist, amending acts whose
-附則 is not printed with any law, repealed laws, treaties, 告示 and local ordinances.
+附則 is not printed with any law, repealed laws, treaties, 告示 and local ordinances. Every one is listed with the reason in
+`unresolved_citations.jsonl.gz` (fields in `DATA_CARD.md`).
 
 The multi-annotator protocol in [eval/EVAL_PROTOCOL.md](../eval/EVAL_PROTOCOL.md), carried out by human
 readers, is the way to turn these into validated figures.
