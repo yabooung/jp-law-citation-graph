@@ -2,7 +2,7 @@ name: monthly refresh
 
 # Rebuild the graph and search DB from the latest e-Gov bulk download and publish them to the
 # Hugging Face dataset, tagged with the e-Gov snapshot date. Skips publishing when that tag
-# already exists. After a real publish, data/, the benchmark results, explorer.html and the numbers
+# already exists. After a real publish, data/, the benchmark results, explorer.html, check/data and the numbers
 # in the docs (tools/render_docs.py) are updated from the same build and committed to main, so the
 # repo, its docs and the latest Hugging Face tag always describe one snapshot. The regression gate
 # therefore compares each month with the previous published one.
@@ -59,6 +59,8 @@ jobs:
           # citations that break when pending amendments take effect (reads the XML, so before rm)
           jlawcite pending-breaks --parsed work/parsed --raw work/raw \
             --out work/release/data/pending_breaks.csv --stats work/release/data/pending_breaks_stats.json
+          # what the pending amendments do to each provision, for check/ (reads the XML, so before rm)
+          python tools/build_check_pending.py work/raw "$AS_OF" work/check_pending.json
           # re-check the source errata against the new bundle; a change is a note for a reader, not a failure
           python tools/check_errata.py --verify --raw work/raw > work/errata_verify.txt \
             || echo "::warning::some source errata no longer match the new bundle (work/errata_verify.txt)"
@@ -82,6 +84,7 @@ jobs:
           cp work/release/data/* data/
           cp work/release/nta_retrieval_results.json eval/v2/nta_retrieval_results.json
           python tools/build_explorer.py
+          python tools/build_check_data.py "$JLAWCITE_DB" work/check_pending.json check/data
           python tools/render_docs.py
           # the whole suite: pushes by this workflow do not trigger ci.yml
           python -m pytest -q
@@ -101,7 +104,7 @@ jobs:
       - name: commit data/ and docs (only after a real publish)
         run: |
           if [ ! -f work/published ]; then echo "nothing published; repo unchanged"; exit 0; fi
-          git add data eval/v2/nta_retrieval_results.json explorer.html README.md README.ja.md README.ko.md README.zh-CN.md \
+          git add data eval/v2/nta_retrieval_results.json explorer.html check/data README.md README.ja.md README.ko.md README.zh-CN.md \
             DATA_CARD.md DATA_LICENSE.md docs/METHODOLOGY.md CITATION.cff tools/hf_card_header.md \
             errata/README.md errata/README.ja.md eval/EVAL_PROTOCOL.md
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
