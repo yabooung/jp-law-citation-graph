@@ -14,11 +14,11 @@
 
 <sub>[`explorer.html`](explorer.html): 법령을 고르면 그 법령이 인용하는 법령(녹색)과 그 법령을 인용하는 법령(노랑)이 보입니다.</sub>
 
-## 한눈에 보기 (e-Gov <!--v:snapshot-->2026-12-28<!--/v--> 스냅샷)
+## 한눈에 보기 (e-Gov <!--v:snapshot-->2026-12-29<!--/v--> 스냅샷)
 
 | | |
 |---|---|
-| **법령** | <!--v:laws-->9,004<!--/v-->개 (<!--v:as_of-->2026-12-29<!--/v--> 기준 시행 중인 버전) + **시행 예정 개정 <!--v:pending-->1,465<!--/v-->건** (시행일·개정법령) |
+| **법령** | <!--v:laws-->9,004<!--/v-->개 (<!--v:as_of-->2026-12-30<!--/v--> 기준 시행 중인 버전) + **시행 예정 개정 <!--v:pending-->1,464<!--/v-->건** (시행일·개정법령) |
 | **그래프** | 노드 <!--v:nodes_man_ko-->190만<!--/v--> (조·항·호·附則·별표) · 인용 엣지 <!--v:cites_man_ko-->202만<!--/v--> · 위임(政令で定める) <!--v:delegates-->68,309<!--/v--> · 별표/様式 참조 <!--v:attachment_refs-->64,232<!--/v--> |
 | **법령 간 네트워크** | 법령 쌍 <!--v:pairs-->82,640<!--/v--> · 조 단위 법령 간 링크 <!--v:article_links-->611,181<!--/v--> |
 | **인용 해석률** | 같은 법령 안 <!--v:res.internal-->97.5%<!--/v--> · 다른 법령 <!--v:res.external-->93.7%<!--/v--> · 前条·同項 같은 지시어 <!--v:res.referential-->95.4%<!--/v--> |
@@ -80,7 +80,7 @@ jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 �
 노드 파일(조·항·호 전체와 본문)은 `/data`와 Hugging Face에 없습니다. [v2.0.0 릴리스](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)에 2026-09-27 스냅샷 것이 있고, 지금 스냅샷은 `jlawcite build`(빠른 시작)가 `data/parsed/jp_nodes.jsonl`로 만듭니다.
 
 ## 끊길 인용과 원문 오류 후보
-**끊길 인용.** `jlawcite pending-breaks`는 시행 예정 개정이 시행되면 가리키는 조문이 「削除」가 되거나 없어지는 현행 인용을 그 날짜와 함께 보여 줍니다. 인용하는 법령이 자기 시행 예정 개정으로 그날까지 고치는 인용은 뺍니다. e-Gov <!--v:pb.snapshot-->2026-12-28<!--/v--> 묶음에서 <!--v:pb.citing_laws-->254<!--/v-->개 법령이 개정되는 <!--v:pb.target_laws-->71<!--/v-->개 법령을 가리키는 **<!--v:pb.open-->1,150<!--/v-->곳**입니다(인용하는 쪽이 이미 고치는 <!--v:pb.amended-->1,303<!--/v-->곳을 뺀 수). 무작위로 고른 20곳은 모두 공개 데이터 기준으로 실제로 끊기는 인용이었습니다(한 사람이 확인, 블라인드 아님). 오류 목록이 아니라 지켜볼 목록입니다. 정령·성령은 그날 전에 고쳐질 수 있습니다. 로컬 빌드(빠른 시작)와 그 빌드에 쓴 e-Gov XML이 있어야 합니다.
+**끊길 인용.** `jlawcite pending-breaks`는 시행 예정 개정이 시행되면 가리키는 조문이 「削除」가 되거나 없어지는 현행 인용을 그 날짜와 함께 보여 줍니다. 인용하는 법령이 자기 시행 예정 개정으로 그날까지 고치는 인용은 뺍니다. e-Gov <!--v:pb.snapshot-->2026-12-29<!--/v--> 묶음에서 <!--v:pb.citing_laws-->254<!--/v-->개 법령이 개정되는 <!--v:pb.target_laws-->71<!--/v-->개 법령을 가리키는 **<!--v:pb.open-->1,150<!--/v-->곳**입니다(인용하는 쪽이 이미 고치는 <!--v:pb.amended-->1,303<!--/v-->곳을 뺀 수). 무작위로 고른 20곳은 모두 공개 데이터 기준으로 실제로 끊기는 인용이었습니다(한 사람이 확인, 블라인드 아님). 오류 목록이 아니라 지켜볼 목록입니다. 정령·성령은 그날 전에 고쳐질 수 있습니다. 로컬 빌드(빠른 시작)와 그 빌드에 쓴 e-Gov XML이 있어야 합니다.
 
 **원문 오류 후보.** [`errata/`](errata/README.md)(영어·일본어)는 현행 e-Gov 본문에서 이미 「削除」인 조문을 가리키는 인용 목록입니다. confirmed <!--v:se.confirmed-->4<!--/v-->건(두 번 읽고, 삭제한 개정법의 부칙에 옛 조문을 살려 두는 규정이 없음을 확인), probable <!--v:se.probable-->45<!--/v-->건, 까닭을 붙인 excluded <!--v:se.excluded-->12<!--/v-->건(대부분 우리 해석기의 오류)입니다. JSON과 CSV로 제공합니다. 실린 인용이 일부러 남긴 것일 수 있으며, 법률 자문이 아닙니다.
 
@@ -97,10 +97,10 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.12<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.13<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.33<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 1단계 확장은 상위 검색 결과가 인용하는 조문에 점수를 나눠 줍니다. 施行令 항이 검색되면 그 항이 인용한
 모법 조문도 함께 올라옵니다. v2.13.0부터는 `jlawcite search --nl`과 MCP `search_statutes(natural=true)`도 둘째 줄의

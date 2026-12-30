@@ -15,11 +15,11 @@
 
 <sub>[`explorer.html`](explorer.html)：选择一部法令，即可查看它引用的法令（绿色）和引用它的法令（黄色）。</sub>
 
-## 概览（e-Gov <!--v:snapshot-->2026-12-28<!--/v--> 快照）
+## 概览（e-Gov <!--v:snapshot-->2026-12-29<!--/v--> 快照）
 
 | | |
 |---|---|
-| **法令** | <!--v:laws-->9,004<!--/v--> 部（<!--v:as_of-->2026-12-29<!--/v--> 当日施行中的版本），另有 **<!--v:pending-->1,465<!--/v--> 项待施行的修正**（含施行日和修正法令） |
+| **法令** | <!--v:laws-->9,004<!--/v--> 部（<!--v:as_of-->2026-12-30<!--/v--> 当日施行中的版本），另有 **<!--v:pending-->1,464<!--/v--> 项待施行的修正**（含施行日和修正法令） |
 | **图谱** | <!--v:nodes_man-->190万<!--/v-->个节点（条、项、号、附则、附表）· <!--v:cites_man-->202万<!--/v-->条引用边 · <!--v:delegates-->68,309<!--/v--> 条委任边（政令で定める）· <!--v:attachment_refs-->64,232<!--/v--> 条附表/样式（別表/様式）引用 |
 | **法令间网络** | <!--v:pairs-->82,640<!--/v--> 个法令对 · <!--v:article_links-->611,181<!--/v--> 条条文级的跨法令链接 |
 | **引用解析率** | 同一法令内 <!--v:res.internal-->97.5%<!--/v--> · 跨法令 <!--v:res.external-->93.7%<!--/v--> · 前条、同項 等指代 <!--v:res.referential-->95.4%<!--/v--> |
@@ -89,7 +89,7 @@ jlawcite download
 节点文件（全部条、项、号及其正文）不在 `/data` 中，也不在 Hugging Face 上。[v2.0.0 发布页](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)提供 2026-09-27 快照的节点文件；当前快照的节点文件可用 `jlawcite build`（见“快速开始”）生成到 `data/parsed/jp_nodes.jsonl`。
 
 ## 即将失去对象的引用与官方原文的存疑之处
-**即将失去对象的引用。** `jlawcite pending-breaks` 列出这样的现行引用及其日期：待施行的修正生效后，所指条文将变为「削除」或不复存在。如果引用方法令自身的待施行修正会在该日期或之前改好这处引用，则不列入。在 e-Gov <!--v:pb.snapshot-->2026-12-28<!--/v--> 的数据中，共有 <!--v:pb.citing_laws-->254<!--/v--> 部法令中的 **<!--v:pb.open-->1,150<!--/v--> 处引用**指向 <!--v:pb.target_laws-->71<!--/v--> 部将被修正的法令（已排除引用方会自行改好的 <!--v:pb.amended-->1,303<!--/v--> 处）。随机抽查 20 处，依公开数据全部属实（由一人核对，非盲评）。这是一份关注清单，不是错误清单：相关政令、省令仍可能在该日期之前修正。此命令需要本地构建的图谱（见“快速开始”）以及构建所用的 e-Gov XML。
+**即将失去对象的引用。** `jlawcite pending-breaks` 列出这样的现行引用及其日期：待施行的修正生效后，所指条文将变为「削除」或不复存在。如果引用方法令自身的待施行修正会在该日期或之前改好这处引用，则不列入。在 e-Gov <!--v:pb.snapshot-->2026-12-29<!--/v--> 的数据中，共有 <!--v:pb.citing_laws-->254<!--/v--> 部法令中的 **<!--v:pb.open-->1,150<!--/v--> 处引用**指向 <!--v:pb.target_laws-->71<!--/v--> 部将被修正的法令（已排除引用方会自行改好的 <!--v:pb.amended-->1,303<!--/v--> 处）。随机抽查 20 处，依公开数据全部属实（由一人核对，非盲评）。这是一份关注清单，不是错误清单：相关政令、省令仍可能在该日期之前修正。此命令需要本地构建的图谱（见“快速开始”）以及构建所用的 e-Gov XML。
 
 **官方原文的存疑之处。** [`errata/`](errata/README.md)（英文、日文）列出现行 e-Gov 正文中指向已「削除」条文的引用：confirmed <!--v:se.confirmed-->4<!--/v--> 项（通读两遍，并确认删除该条文的修正法附则中没有使其继续有效的规定）、probable <!--v:se.probable-->45<!--/v--> 项，以及附有理由的 excluded <!--v:se.excluded-->12<!--/v--> 项（多为本项目解析器的错误）。提供 JSON 和 CSV。所列引用可能是有意保留的；本清单不构成法律意见。
 
@@ -106,10 +106,10 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.12<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.13<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.33<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 一跳扩展会加入排名靠前的结果所引用的条文：检索到 施行令 的某一项时，它所实施的上位法条文也会随之上升。自 v2.13.0 起，`jlawcite search --nl` 与 MCP 工具 `search_statutes(natural=true)` 返回的就是第二行的排序；此前的版本只用 BM25。两行结果都不使用向量嵌入，可作为稠密检索或混合检索的基线。
 

@@ -1,8 +1,8 @@
 {
-  "egov_snapshot": "2026-12-28",
-  "as_of": "20261229",
+  "egov_snapshot": "2026-12-29",
+  "as_of": "20261230",
   "until": "",
-  "pending_versions": 1465,
+  "pending_versions": 1464,
   "laws_with_pending_versions": 819,
   "citations_into_those_laws": 601687,
   "cited_nodes_already_gone": 90,

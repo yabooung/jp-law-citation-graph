@@ -1,21 +1,21 @@
 {
-  "egov_snapshot": "2026-12-28",
-  "as_of": "20261229",
+  "egov_snapshot": "2026-12-29",
+  "as_of": "20261230",
   "laws": 9004,
-  "external_edges": 853154,
+  "external_edges": 853155,
   "external_cross_law_edges": 730868,
-  "external_self_edges": 122286,
+  "external_self_edges": 122287,
   "law_to_law_pairs": 82640,
   "article_links": 611181,
   "pre_amendment_edges": 25096,
   "edges_by_rel": {
-    "CITES": 2017806,
+    "CITES": 2017809,
     "DELEGATES_TO": 68309,
     "REFERS_TO_ATTACHMENT": 64232,
     "AMENDS": 126
   },
   "external_by_via": {
-    "defined_abbrev": 327234,
+    "defined_abbrev": 327235,
     "canonical": 164686,
     "enum_carryover": 135792,
     "same_as_last": 84006,
@@ -59,16 +59,16 @@
     "family_def": 6,
     "part": 6
   },
-  "pending_versions": 1465,
+  "pending_versions": 1464,
   "egov_law_versions": 10470,
   "nodes": {
     "laws": 9004,
     "hierarchy": 26758,
     "articles": 244167,
     "paragraphs": 506493,
-    "items": 518465,
+    "items": 518466,
     "suppl_articles": 241621,
-    "suppl_paragraphs": 328465,
+    "suppl_paragraphs": 328466,
     "attachments": 24159
   },
   "resolution": {
@@ -77,16 +77,16 @@
       357149
     ],
     "external": [
-      960035,
-      1024197
+      960036,
+      1024198
     ],
     "referential": [
-      555181,
-      581988
+      555182,
+      581989
     ],
     "bare_locator": [
-      341643,
-      370927
+      341644,
+      370928
     ]
   },
   "resolution_excluded": {

@@ -14,11 +14,11 @@
 
 <sub>[`explorer.html`](explorer.html) — 法令を選ぶと、その引用先（緑）と被引用元（黄）が表示されます。</sub>
 
-## 概要（e-Gov <!--v:snapshot-->2026-12-28<!--/v--> スナップショット）
+## 概要（e-Gov <!--v:snapshot-->2026-12-29<!--/v--> スナップショット）
 
 | | |
 |---|---|
-| **法令** | <!--v:laws-->9,004<!--/v-->（<!--v:as_of-->2026-12-29<!--/v--> 時点で施行中の版）＋ **施行予定の改正 <!--v:pending-->1,465<!--/v-->件**（施行日・改正法令） |
+| **法令** | <!--v:laws-->9,004<!--/v-->（<!--v:as_of-->2026-12-30<!--/v--> 時点で施行中の版）＋ **施行予定の改正 <!--v:pending-->1,464<!--/v-->件**（施行日・改正法令） |
 | **グラフ** | <!--v:nodes_man-->190万<!--/v-->ノード（条・項・号・附則・別表）· 引用エッジ <!--v:cites_man-->202万<!--/v--> · 委任（政令で定める）<!--v:delegates-->68,309<!--/v--> · 別表/様式参照 <!--v:attachment_refs-->64,232<!--/v--> |
 | **法令間ネットワーク** | 法令ペア <!--v:pairs-->82,640<!--/v--> · 条レベルの法令間リンク <!--v:article_links-->611,181<!--/v--> |
 | **引用解決率** | 同一法令内 <!--v:res.internal-->97.5%<!--/v--> · 他法令 <!--v:res.external-->93.7%<!--/v--> · 前条/同項などの指示語 <!--v:res.referential-->95.4%<!--/v--> |
@@ -80,7 +80,7 @@ jlawcite pending-breaks --until 20271231             # その改正で切れる�
 ノードファイル（条・項・号のすべてと本文）は `/data` にも Hugging Face にもありません。[v2.0.0 リリース](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) に 2026-09-27 スナップショットのものがあり、現在のスナップショットは `jlawcite build`（クイックスタート）が `data/parsed/jp_nodes.jsonl` に出力します。
 
 ## 切れる予定の引用と、法令本文の要確認箇所
-**切れる予定の引用。** `jlawcite pending-breaks` は、施行予定の改正が施行されると引用先が「削除」になる、またはなくなる現行の引用を、その日付とともに一覧にします。引用する法令自身の施行予定の改正がその日までに引用を直すものは除きます。e-Gov <!--v:pb.snapshot-->2026-12-28<!--/v--> のデータでは、<!--v:pb.citing_laws-->254<!--/v--> 法令から改正される <!--v:pb.target_laws-->71<!--/v--> 法令への **<!--v:pb.open-->1,150<!--/v--> 件** です（引用側で直される <!--v:pb.amended-->1,303<!--/v--> 件を除いた数）。無作為に選んだ20件はすべて公開データ上で実際に切れるものでした（読み手1人、盲検ではない）。誤りの一覧ではなく注意リストです。政省令はその日までに改正されることがあります。ローカルのビルド（クイックスタート）と、その元の e-Gov XML が必要です。
+**切れる予定の引用。** `jlawcite pending-breaks` は、施行予定の改正が施行されると引用先が「削除」になる、またはなくなる現行の引用を、その日付とともに一覧にします。引用する法令自身の施行予定の改正がその日までに引用を直すものは除きます。e-Gov <!--v:pb.snapshot-->2026-12-29<!--/v--> のデータでは、<!--v:pb.citing_laws-->254<!--/v--> 法令から改正される <!--v:pb.target_laws-->71<!--/v--> 法令への **<!--v:pb.open-->1,150<!--/v--> 件** です（引用側で直される <!--v:pb.amended-->1,303<!--/v--> 件を除いた数）。無作為に選んだ20件はすべて公開データ上で実際に切れるものでした（読み手1人、盲検ではない）。誤りの一覧ではなく注意リストです。政省令はその日までに改正されることがあります。ローカルのビルド（クイックスタート）と、その元の e-Gov XML が必要です。
 
 **法令本文の要確認箇所。** [`errata/`](errata/README.ja.md) は、現行の e-Gov 本文のうち、すでに「削除」となった規定を引用している箇所の一覧です。confirmed <!--v:se.confirmed-->4<!--/v--> 件（2回読み、削除した改正法令の附則に効力を残す規定がないことを確認）、probable <!--v:se.probable-->45<!--/v--> 件、理由付きの excluded <!--v:se.excluded-->12<!--/v--> 件（主に当方のリゾルバの誤り）。JSON と CSV、説明は英語と日本語。掲載した引用は意図的な場合があり、法的助言ではありません。
 
@@ -97,10 +97,10 @@ claude mcp add jlawcite -- uvx --from "jlawcite[mcp]" jlawcite mcp
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.12<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.13<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.33<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-28<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 1ホップ展開では、上位の検索結果が引用する条文にスコアを分配します。施行令の項がヒットすると、
 それが引用する本法の条も上がってきます。v2.13.0 からは `jlawcite search --nl` と MCP の `search_statutes(natural=true)` も
