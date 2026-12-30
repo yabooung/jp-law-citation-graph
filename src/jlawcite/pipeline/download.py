@@ -6,7 +6,7 @@ e-Gov snapshot date (YYYY-MM-DD), and `main` is the latest.
     <prog> download                          latest snapshot → ~/.cache/jlawcite/
     <prog> download --snapshot 2026-09-27    a fixed snapshot (for reproducible experiments)
     <prog> download --list                   available snapshots
-    <prog> download --data DIR               also all release data files (edges …)
+    <prog> download --data DIR               also all release data files (edges, unresolved citations …)
 
 The DB is shipped packed (no chunk table / FTS index, xz, ~126 MB) and unpacked
 locally (~1 min, ~2.8 GB). laws.csv, cites_law_to_law.csv and pending_versions.csv (used by `jlawcite mcp`)
@@ -36,6 +36,7 @@ import os
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -46,7 +47,10 @@ from jlawcite.pipeline.search_cli import CACHE_DB
 
 DEFAULT_REPO = "yabooung/jp-law-citation-graph"
 DATA_FILES = ["laws.csv", "cites_edges.jsonl.gz", "cites_law_to_law.csv",
-              "cites_all_edges.jsonl.gz", "pending_versions.csv", "release_stats.json"]
+              "cites_all_edges.jsonl.gz", "pending_versions.csv", "release_stats.json",
+              "pending_breaks.csv", "pending_breaks_stats.json",
+              "unresolved_citations.jsonl.gz", "unresolved_stats.json"]
+ADDED_LATER = set(DATA_FILES[6:])       # older snapshots do not have these
 LAW_FILES = ["laws.csv", "cites_law_to_law.csv", "pending_versions.csv"]  # saved next to the DB
 _UA = {"User-Agent": "jlawcite/download"}
 
@@ -128,10 +132,20 @@ def download_db(revision: str, db: Path, *, force: bool = False) -> dict:
     return manifest
 
 
+def _not_there(e: urllib.error.URLError) -> bool:
+    return getattr(e, "code", None) == 404 or isinstance(e.reason, FileNotFoundError)
+
+
 def download_data(revision: str, out: Path) -> None:
+    """Every release data file of a snapshot into `out`. A file that the snapshot is too old to have is left out."""
     out.mkdir(parents=True, exist_ok=True)
     for name in DATA_FILES:
-        _stream(file_url(f"data/{name}", revision), out / name, desc=name)
+        try:
+            _stream(file_url(f"data/{name}", revision), out / name, desc=name)
+        except urllib.error.URLError as e:
+            if name not in ADDED_LATER or not _not_there(e):
+                raise
+            print(f"[download] {name}: not in snapshot {revision}, skipped", file=sys.stderr)
 
 
 # --- keeping a downloaded DB current (used by `jlawcite mcp`) -------------------------------------

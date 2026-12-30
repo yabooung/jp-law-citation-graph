@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **简体中文**
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.14.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **开放的日本法令引用图谱与检索索引，引用关系全部以确定性方法解析。**
 
@@ -84,7 +84,7 @@ jlawcite download
 | `pending_breaks_stats.json` | 上述文件的统计 |
 | `release_stats.json` | 本页引用的各项数字 |
 
-¹ 仅在 [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) 上提供（数据集的 `data/` 目录，每个快照一个标签；`jlawcite download --data DIR` 只下载两个边文件）。git 会保存文件的每个版本，而压缩文件无法以差异形式存储，因此这三个文件（合计约 48 MB）不会每月提交到仓库。
+¹ 仅在 [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) 上提供（数据集的 `data/` 目录，每个快照一个标签；`jlawcite download --data DIR` 可下载本表的全部文件；v2.13.0 及更早版本不含未解析引用和 `pending_breaks`）。git 会保存文件的每个版本，而压缩文件无法以差异形式存储，因此这三个文件（合计约 48 MB）不会每月提交到仓库。
 
 节点文件（全部条、项、号及其正文）不在 `/data` 中，也不在 Hugging Face 上。[v2.0.0 发布页](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)提供 2026-09-27 快照的节点文件；当前快照的节点文件可用 `jlawcite build`（见“快速开始”）生成到 `data/parsed/jp_nodes.jsonl`。
 

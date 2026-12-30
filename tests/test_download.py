@@ -4,6 +4,7 @@ import hashlib
 import json
 import lzma
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -112,6 +113,28 @@ def test_old_gz_snapshot_data_and_list(hub, tmp_path):
     assert db.read_bytes() == hub.read_bytes()
     assert sorted(p.name for p in out.iterdir()) == sorted(download.DATA_FILES)
     assert download.list_snapshots() == ["2026-10-27", "2026-09-27"]
+
+
+def test_data_files_an_old_snapshot_lacks_are_skipped(hub, tmp_path, capsys):
+    data = tmp_path / "datasets" / REPO / "resolve" / "2026-09-27" / "data"
+    for f in download.ADDED_LATER:
+        (data / f).unlink()
+    out = tmp_path / "old"
+    download.download_data("2026-09-27", out)
+    assert {p.name for p in out.iterdir()} == set(download.DATA_FILES) - download.ADDED_LATER
+    assert "unresolved_citations.jsonl.gz: not in snapshot 2026-09-27" in capsys.readouterr().err
+
+
+def test_a_missing_edge_file_is_still_an_error(hub, tmp_path):
+    (tmp_path / "datasets" / REPO / "resolve" / "main" / "data" / "cites_edges.jsonl.gz").unlink()
+    with pytest.raises(urllib.error.URLError):
+        download.download_data("main", tmp_path / "out")
+
+
+def test_only_not_found_counts_as_missing():
+    err = lambda code: urllib.error.HTTPError("u", code, "x", None, None)  # noqa: E731
+    assert download._not_there(err(404)) and not download._not_there(err(503))
+    assert not download._not_there(urllib.error.URLError(TimeoutError()))
 
 
 # --- keeping a downloaded DB current ------------------------------------------------------------

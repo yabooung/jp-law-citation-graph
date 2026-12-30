@@ -2,7 +2,7 @@
 
 **English** · [日本語](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ja.md) · [한국어](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.ko.md) · [简体中文](https://github.com/yabooung/jp-law-citation-graph/blob/main/README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.14.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **An open, deterministic citation graph and search index for Japanese statutory law.**
 
@@ -92,7 +92,7 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 | `pending_breaks_stats.json` | its counts |
 | `release_stats.json` | the counts quoted here |
 
-¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only, in the dataset's `data/`, one tag per snapshot (`jlawcite download --data DIR` gets the two edge files). Git keeps every version of a file and cannot store a compressed file as a diff, so these three (~48 MB together) are not committed each month.
+¹ On [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) only, in the dataset's `data/`, one tag per snapshot. `jlawcite download --data DIR` gets every file in this table (before v2.14.0, not the unresolved citations or the pending breaks). Git keeps every version of a file and cannot store a compressed file as a diff, so these three (~48 MB together) are not committed each month.
 
 The node file (every 条・項・号 with its text) is not in `/data` or on Hugging Face. The
 [v2.0.0 release](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) has one for
@@ -217,7 +217,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
 ```bibtex
 @misc{jlaw_citegraph_2026,
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
-  version = {2.13.0},
+  version = {2.14.0},
   year    = {2026},
   note    = {e-Gov 2026-12-29 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}
