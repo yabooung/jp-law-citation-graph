@@ -1,5 +1,16 @@
 # Changelog
 
+## Web page, update 2 — 2026-12-31 (no new package version)
+
+- 条文引用チェック now works on textbooks and articles, not only on rules and contracts:
+  - It shows how many 「第○条」 have no law name (they are read as articles of the document itself and not checked), and lets the reader choose the law they belong to.
+  - It reads the short form without 第 (「民法709条」, 「36条3項」).
+- Fixed: an article of the 附則 whose number goes on from the main provisions (労働基準法第136条) was reported as not in the law in force. 88 laws have such articles.
+- Fixed: 「同法」 after a law with a two-character name (民法, 刑法); lists broken across lines.
+- Tried on 32 public documents, now including contract forms, a condominium code, guidelines, teaching material and encyclopedia articles: of 2,099 citations with a law name,
+  18 were reported as not in the law in force. 8 old numbers, 1 wrong number, 6 "before" columns of comparison tables, 2 old numbers cited as such, 1 character misread from a PDF.
+  In 12 explanatory texts, 1,067 articles without a law name were read with the law chosen; 4 were reported (2 old numbers, 1 about the past, 1 misreading). Compared with the law text by an AI model, not by a legal expert.
+
 ## Web page — 2026-12-31 (no new package version)
 
 - **New page [条文引用チェック](https://yabooung.github.io/jp-law-citation-graph/check/)** (in Japanese, nothing to install). Paste a document that

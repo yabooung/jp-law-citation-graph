@@ -1,17 +1,18 @@
 // Logic of check/check.js on a small made-up set of laws. Run by tests/test_check_page.py (node --test).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Laws, normalize, extract, judge, label, toNum } from "../check/check.js";
+import { Laws, normalize, extract, candidates, judge, label, toNum } from "../check/check.js";
 
 const law = (id, title, num) => [id, title, num, 1, "20260101", "act"];
 const db = new Laws({
   laws: [law("A", "建築基準法", "昭和25年法律第201号"), law("B", "労働基準法", "昭和22年法律第49号"), law("C", "労働基準法施行規則", "昭和22年厚生省令第23号"),
     law("D", "民法", "明治29年法律第89号"), law("E", "都市計画法", "昭和43年法律第100号")],
   names: [["建築基準法", 0, 0], ["昭和25年法律第201号", 0, 3], ["労働基準法", 1, 0], ["労基法", 1, 1], ["労働基準法施行規則", 2, 0], ["民法", 3, 0], ["明治29年法律第89号", 3, 3], ["都市計画法", 4, 0], ["昭和43年法律第100号", 4, 3]],
+  suppl: { 1: "122,136,136-2" },
   shape: ["6:2:,3;7:4:;48:3:;48-2:1:;50:x", "36:11:4;89:1:11", "5-2:2:", "1:3:|38-84", "29:3:12,,;30:3:,:2"],
 }, { 0: [["20270401", "", "改正法1", "令和8年法律第1号", "u1", { "7.2": "c" }], ["20280401", "期日未定", "改正法2", "令和8年法律第2号", "u2", { "48": "m:49", "7.3": "m:7.4", "6.2.3": "x" }]] });
-const run = (s) => extract(normalize(s), db).map((c) => { const j = judge(c, db); return [c.kind, c.law === undefined ? c.name ?? "" : db.title(c.law), label(c.article, c.paragraph, c.item, c.itemSub), j.state, j.why ?? j.kind ?? ""].join("|"); });
-const only = (s) => run(s).filter((x) => !x.startsWith("own"));
+const run = (s, base) => extract(normalize(s), db, base).map((c) => { const j = judge(c, db); return [c.kind, c.law === undefined ? c.name ?? "" : db.title(c.law), label(c.article, c.paragraph, c.item, c.itemSub), j.state, j.why ?? j.kind ?? ""].join("|"); });
+const only = (s, base) => run(s, base).filter((x) => !x.startsWith("own"));
 
 test("numbers", () => { assert.deepEqual(["244", "二百四十四", "十", "百一", "二〇"].map(toNum), [244, 244, 10, 101, 20]); assert.equal(label("48-2", 1, 3), "第48条の2第1項第3号"); });
 test("defined short name, 同条, enumeration", () => assert.deepEqual(run("第1条　建築基準法（昭和２５年法律第２０１号。以下「法」という。）第６条第１項、第７条及び同条第４項並びに法第999条の手数料。"),
@@ -39,4 +40,23 @@ test("amendments not yet in force", () => {
 });
 test("not checked: 附則, notices, ordinances, the text before an amendment", () => assert.deepEqual(only("建築基準法附則第2条、指針（平成30年厚生労働省告示第323号）第5条、甲市手数料条例第3条、旧建築基準法第6条").map((x) => x.split("|")[3]), ["skip", "skip", "skip", "skip"]));
 test("a longer name that ends like a known law", () => assert.deepEqual(only("地方建築基準法第6条").map((x) => x.split("|")[0]), ["unknown"]));
+test("第 left out, as in textbooks and articles", () => {
+  assert.deepEqual(only("民法1条3項、建築基準法の48条の2第1項。労基則5条の2、「労働基準法」第36条1項、労働基準法37条"), ["law|民法|第1条第3項|ok|", "law|建築基準法|第48条の2第1項|ok|", "law|労働基準法施行規則|第5条の2|ok|", "law|労働基準法|第36条第1項|ok|", "law|労働基準法|第37条|missing|article"]);
+  assert.deepEqual(only("建築基準法48条の21項"), ["law|建築基準法|第48条の2第1項|ok|"]);
+  assert.deepEqual(run("建築基準法は全107条である。札幌市北3条西6丁目。（平成27条例47・追加）建築基準法の10条件"), []);
+});
+test("an enumeration that is broken after its connecting mark", () => assert.deepEqual(only("建築基準法6条\n～7条、\n第48条の規定"), ["law|建築基準法|第6条|ok|", "law|建築基準法|第7条|ok|", "law|建築基準法|第48条|coming|m"]));
+test("an article of the 附則 whose number goes on from the main provisions", () => assert.deepEqual(only("労働基準法第136条、労働基準法第137条"), ["law|労働基準法|第136条|ok|", "law|労働基準法|第137条|missing|article"]));
+const S2 = "労働基準法の解説。36条1項の協定（第89条）。同条第1項、規則第5条の2、旧第24条、この規程第3条。民法の定め（第36条）と同法第1条。\n第89条　就業規則";
+test("without a chosen law, an article without a law name is only counted", () => {
+  assert.deepEqual(only(S2).filter((x) => x.startsWith("law")), ["law|民法|第1条|ok|"]);
+  assert.equal(extract(normalize(S2), db).filter((c) => c.bare).length, 5);
+});
+test("a chosen law reads them, but not 旧, the document's own articles and headings", () => {
+  assert.deepEqual(only(S2, 1), ["law|労働基準法|第36条第1項|ok|", "law|労働基準法|第89条|ok|", "law|労働基準法|第89条第1項|ok|", "law|労働基準法施行規則|第5条の2|ok|", "outside|旧|第24条|skip|", "law|労働基準法|第36条|ok|", "law|民法|第1条|ok|"]);
+  assert.equal(extract(normalize(S2), db, 1).filter((c) => c.bare).length, 5);
+  assert.deepEqual(only("施行令第3条。第999条", 0), ["unknown|施行令|第3条|skip|", "law|建築基準法|第999条|missing|article"]);
+});
+test("本法 at the end of a law's name is not \"this law\"", () => assert.deepEqual(run("教育基本法第2条、本法第2条").map((x) => x.split("|")[0]), ["unknown", "own"]));
+test("candidates are the laws named most often", () => assert.deepEqual(candidates("労働基準法と民法。労基法、労働基準法施行規則、地方建築基準法、方法", db), [1, 3]));
 test("nothing to find", () => { assert.deepEqual(run(""), []); assert.deepEqual(run("引用のない文章。"), []); });

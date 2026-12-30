@@ -39,6 +39,8 @@ def test_well_known_provisions(data):
     assert re.search(r"(^|;)709:1:", civil) and "38-84" in civil.split("|")[1]
     assert not re.search(r"(^|;)5000:", civil)
     assert str(ids["建築基準法"]) in data["incoming"]
+    suppl = n["suppl"][str(ids["労働基準法"])].split(",")  # 附則 numbered on from the main provisions
+    assert "136" in suppl and "1" not in suppl and str(ids["民法"]) not in n["suppl"]
 
 
 def test_pending_changes(data):
