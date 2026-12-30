@@ -1,5 +1,15 @@
 # Changelog
 
+## Web page — 2026-12-31 (no new package version)
+
+- **New page [条文引用チェック](https://yabooung.github.io/jp-law-citation-graph/check/)** (in Japanese, nothing to install). Paste a document that
+  cites national laws: each cited 条・項・号 is looked up in the law in force and in the amendments that are promulgated but not yet in force
+  (number gone, 「削除」, text changed, moved to another number). It also lists the laws that cite a given article. The text stays in the browser.
+- Tried on 13 public documents (ordinances, university and company rules): of 822 citations of national laws, 6 were reported as not in the law in force.
+  5 were old numbers left after an amendment, 1 was the "before" column of a comparison table. Read by an AI model, not by a legal expert.
+- Not covered: a number that stays while its content was replaced by an earlier amendment, 附則, ordinances, notices and case law.
+- `check/data/` is rebuilt by the monthly refresh (`tools/build_check_pending.py`, `tools/build_check_data.py`).
+
 ## v2.14.0 — 2026-12-30
 
 **`jlawcite download --data DIR` now gets every release data file.** It left out the list of citations without an edge

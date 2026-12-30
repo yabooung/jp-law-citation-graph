@@ -16,6 +16,9 @@ that looks up and searches provisions without embeddings, and an MCP server for 
 
 <sub>[`explorer.html`](https://github.com/yabooung/jp-law-citation-graph/blob/main/explorer.html): pick a law and see what it cites (green) and what cites it (yellow).</sub>
 
+**Try it without installing anything:** [条文引用チェック](https://yabooung.github.io/jp-law-citation-graph/check/) (page in Japanese). Paste an ordinance, company rules or a contract: it shows which cited
+provisions are not in the law in force, and which will move when an amendment that is already promulgated takes effect. The text stays in your browser.
+
 ## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v-->)
 
 | | |

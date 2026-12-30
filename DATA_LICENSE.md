@@ -1,7 +1,7 @@
 # Data License — CC BY 4.0
 
 The **data / graph artifacts** in this repository — the files in `data/`, the node file
-attached to the GitHub release, `eval/v2/nta_gold.jsonl`, `eval/blind/`, and the embedded data in
+attached to the GitHub release, `eval/v2/nta_gold.jsonl`, `eval/blind/`, `check/data/`, and the embedded data in
 `explorer.html` — are licensed under the
 **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 

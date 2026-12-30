@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>条文引用チェック</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23d1261b'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<meta name="description" content="条例・社内規程・契約書などを貼り付けると、引用している国の法令の条・項・号がいまの法令にあるか、施行予定の改正で動かないかを確かめます。">
+<meta property="og:type" content="website"><meta property="og:title" content="条文引用チェック"><meta property="og:description" content="規程や条例を貼り付けると、引用している国の法令の条・項・号がいまの法令にあるか、これからの改正で動かないかを確かめます。"><meta property="og:url" content="https://yabooung.github.io/jp-law-citation-graph/check/"><meta property="og:image" content="https://yabooung.github.io/jp-law-citation-graph/assets/check-screenshot.png"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://yabooung.github.io/jp-law-citation-graph/check/">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#16191f,#e9ebef);--sub:light-dark(#5a616d,#a2a9b5);--line:light-dark(#d5d9e0,#343a45);--field:light-dark(#f3f5f8,#1c2027);--red:light-dark(#d1261b,#ff7a6e);--redbg:light-dark(#fde8e5,#4a1d1a);--blue:light-dark(#0b57c2,#82b4ff);--bluebg:light-dark(#e3edfd,#182f55);--ok:light-dark(#69707c,#8d95a2)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
+body{border-top:6px solid var(--red)}header{padding-top:32px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px}h2{font-size:21px;margin:32px 0 8px}h3{font-size:17px;margin:0}
+p{margin:0 0 12px;max-width:46em}.s{color:var(--sub);font-size:14px}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-top:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;min-height:44px;font-weight:700;color:var(--sub)}nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+textarea,input{width:100%;font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px}textarea{height:300px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 18px;min-height:44px}.p{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:24px 0}
+.sum button{background:var(--bg);border:0;text-align:left;padding:12px 16px;font-size:14px;line-height:1.4}.sum b{display:block;font-size:34px;line-height:1.1}.sum [aria-pressed=true]{background:var(--field);box-shadow:inset 0 -4px var(--ink)}
+.missing b,.missing h3{color:var(--red)}.coming b,.coming h3{color:var(--blue)}
+.g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+#view{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:16px;max-height:70vh;overflow:auto;font-size:15px}
+mark{color:inherit;background:none;border-bottom:1px solid var(--ok);cursor:pointer}mark.missing{background:var(--redbg);border-bottom:3px solid var(--red)}mark.coming{background:var(--bluebg);border-bottom:3px solid var(--blue)}mark.skip{border-bottom-style:dotted}mark.on{outline:3px solid var(--ink)}
+ul{list-style:none;margin:0;padding:0}#list{max-height:70vh;overflow:auto}#list li,#found li{border-top:1px solid var(--line);padding:14px 0}#list p{margin:4px 0;font-size:15px}
+a{color:var(--blue)}.lk{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.links>*{padding:6px 0}
+.note{border:1px solid var(--line);border-left:0;border-right:0;padding:14px 0;margin:16px 0}
+footer{margin-top:56px;padding-block:24px 48px;font-size:14px;color:var(--sub)}footer h2{font-size:15px;color:var(--ink);margin:16px 0 4px}
+[hidden]{display:none!important}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}#view,#list{max-height:none}}
+</style></head><body>
+<header class="w"><h1>条文引用チェック</h1>
+<p>条例・社内規程・契約書・マニュアルなどを貼り付けると、引用している国の法令の条・項・号が、いまの法令にあるか、公布済みの改正でこれから動かないかを確かめます。</p>
+<nav role="tablist"><button id="t1" role="tab" aria-selected="true">文章を確かめる</button><button id="t2" role="tab" aria-selected="false">条文から探す</button></nav></header>
+<main class="w">
+<section id="s1">
+<div id="edit"><div class="row" style="justify-content:space-between;align-items:end"><label for="doc"><b>確かめたい文章</b></label><span class="s">文章はこのブラウザの中だけで処理し、どこにも送りません。</span></div>
+<textarea id="doc" spellcheck="false"></textarea>
+<div class="row"><button class="b p" id="go">確かめる</button><button class="b" id="sample">見本を入れる</button><button class="b" id="clear">消す</button><span class="s" id="load" style="align-self:center" role="status">法令のデータを読み込んでいます…</span></div></div>
+<div id="res" hidden><div class="sum" id="sum"></div><div class="g"><div><h2 style="margin-top:0">文章</h2><div id="view" tabindex="0"></div></div><div><h2 style="margin-top:0" id="lh"></h2><ul id="list"></ul></div></div><div class="row"><button class="b" id="back">文章を直す</button></div></div>
+</section>
+<section id="s2" hidden>
+<div class="row"><label for="q"><b>条文</b>（例: 建築基準法第48条、労基法36条、個人情報保護法27条）</label></div>
+<form class="row" id="f" style="flex-wrap:nowrap"><input id="q" autocomplete="off"><button class="b p" style="flex:none">探す</button></form>
+<div id="found"></div></section>
+</main>
+<footer class="w"><h2>確かめていること</h2><p>e-Gov 法令検索のデータにある、憲法・法律・政令・府省令・規則の本則の条・項・号です。附則、条例、告示、通達、判例の引用と、法令の名前を読み取れなかった引用は「確かめていない」に入れます。</p>
+<h2>確かめられないこと</h2><p>条番号が残っていても、過去の改正で中身が入れ替わっていることがあります。引用の内容が正しいかどうかは判定しません。法的助言ではありません。大事な箇所は e-Gov の原文で確かめてください。</p>
+<p id="src"></p><p>間違いを見つけたら <a href="https://github.com/yabooung/jp-law-citation-graph/issues">GitHub の Issue</a> で教えてください。貼り付けた文章に個人情報や社外秘があれば、書き写さないでください。</p><p>データ: <a href="https://github.com/yabooung/jp-law-citation-graph">JLaw-CiteGraph</a>（CC BY 4.0）。出典: <a href="https://laws.e-gov.go.jp/">e-Gov 法令検索</a>のデータを加工して作成。AI から使う: <a href="https://github.com/yabooung/jp-law-mcp">jp-law-mcp</a></p></footer>
+<script type="module">
+import { Laws, normalize, extract, judge, label, toNum } from "./check.js";
+const $ = (i) => document.getElementById(i), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const get = async (f) => { const r = await fetch(`data/${f}.json`); if (!r.ok) throw Error(f); return r.json(); };
+const SAMPLE = `見本商事株式会社 労務・個人情報取扱規程（見本。実在の会社の規程ではありません）
+
+第1条（目的） この規程は、労働基準法（昭和22年法律第49号。以下「労基法」という。）第89条の規定に基づき、従業員の労務管理について必要な事項を定める。
+第2条（時間外労働） 会社は、労基法第36条第1項の協定を届け出た場合に、同条第4項に規定する限度時間を超えない範囲で時間外労働を命じることがある。
+第3条（不利益取扱いの禁止） 会社は、従業員が労働施策総合推進法第30条の5第2項に規定する援助を求めたことを理由として、解雇その他不利益な取扱いをしない。
+第4条（安全衛生教育） 会社は、安衛法第59条の規定により、従業員を雇い入れたときは安全衛生教育を行う。
+第5条（個人情報） この規程において「独立行政法人等」とは、個人情報の保護に関する法律（平成15年法律第57号。以下「個人情報保護法」という。）第2条第9項に規定するものをいう。
+2 会社は、個人情報保護法第27条第1項各号に掲げる場合を除き、本人の同意を得ないで個人データを第三者に提供しない。
+第6条（準用） 第3条の規定は、契約社員について準用する。`;
+let db, inc, items = [], filter = "";
+const day = (d) => `${+d.slice(0, 4)}年${+d.slice(4, 6)}月${+d.slice(6, 8)}日`, link = (i) => `https://laws.e-gov.go.jp/law/${db.laws[i][0]}`;
+const safe = (u) => /^https:\/\/laws\.e-gov\.go\.jp\//.test(u) ? u : "https://laws.e-gov.go.jp/";
+const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replaceAll("-", "");
+const when = (f) => !f.note && f.date <= today ? `${day(f.date)}に施行済み（「いまの法令」への反映は次のデータ更新）` : f.note ? `施行日は未定（${/範囲内|超えない|までの間/.test(f.note) ? "遅くとも" : "e-Gov での仮の日付は"}${day(f.date)}。${f.note}）` : `${day(f.date)}施行予定`;
+const lab = (k) => { const [a, p, i] = k.split("."); return label(a, p, i); };
+const effect = (f) => ({ x: "この番号の規定がなくなります", d: "「削除」になります", c: "規定の文が変わります", m: `同じ内容の規定が${f.to ? lab(f.to) : "別の番号"}に移ります` })[f.kind];
+const WHY = { article: "いまの法令に、この番号の条がありません。", deleted: "いまの法令では「削除」になっています。" };
+const NAMES = { missing: "いまの法令にない", coming: "これからの改正で動く", ok: "いまの法令にある", skip: "確かめていない" };
+function run() {
+  const text = normalize($("doc").value); items = extract(text, db).filter((c) => c.kind !== "own").map((c) => ({ c, j: judge(c, db) }));
+  let h = "", e = 0; items.forEach(({ c, j }, i) => { h += esc(text.slice(e, c.start)) + `<mark class="${j.state}" data-i="${i}">${esc(text.slice(c.start, c.end))}</mark>`; e = c.end; });
+  $("view").innerHTML = h + esc(text.slice(e)); const n = (s) => items.filter((x) => x.j.state === s).length;
+  filter = n("missing") ? "missing" : n("coming") ? "coming" : "ok"; $("edit").hidden = true; $("res").hidden = false; draw();
+}
+function draw() {
+  $("sum").innerHTML = Object.entries(NAMES).map(([s, t]) => `<button class="${s}" data-s="${s}" aria-pressed="${s === filter}"><b>${items.filter((x) => x.j.state === s).length}</b>${t}</button>`).join("");
+  $("lh").textContent = items.length ? NAMES[filter] : "国の法令の引用が見つかりませんでした";
+  $("list").innerHTML = items.map(({ c, j }, i) => j.state !== filter ? "" : `<li class="${j.state}"><h3>${c.law === undefined ? esc(c.raw) : esc(db.title(c.law)) + " " + label(c.article, c.paragraph, c.item, c.itemSub)}</h3>${c.law === undefined ? `<p>${c.kind === "outside" ? "国の法令の本則ではないため、確かめていません。" : "どの法令か読み取れませんでした。"}</p>` : `<p>${j.state === "missing" ? WHY[j.why] ?? `いまの規定は${j.why === "paragraph" ? `第${j.max}項` : `第${j.max}号`}までです。` : j.state === "coming" ? `${when(j)}の改正で、${effect(j)}。<br><span class="s">${esc(j.amend)}（${esc(j.num)}）</span>` : j.noItems ? "条・項はあります。号は表などの形のため確かめられません。" : "条・項・号があります。"}${c.old ? " 旧題名で書かれています。" : ""}${c.numberMismatch ? " 括弧内の法令番号が、この法令の番号と違います。" : ""}</p>`}<div class="links"><button class="lk" data-go="${i}">文章の中の位置</button>${c.law === undefined ? "" : `<a href="${link(c.law)}" target="_blank" rel="noopener">いまの条文（e-Gov）</a>${j.state === "coming" ? `<a href="${esc(safe(j.url))}" target="_blank" rel="noopener">改正後の条文</a>` : ""}${j.why === "article" || j.why === "deleted" ? "" : `<button class="lk" data-q="${esc(db.title(c.law) + label(c.article))}">この条を引用している法令</button>`}`}</div></li>`).join("");
+}
+const show = (i) => { const m = $("view").querySelector(`[data-i="${i}"]`); $("view").querySelectorAll(".on").forEach((x) => x.classList.remove("on")); m.classList.add("on"); m.scrollIntoView({ block: "center" }); };
+const tab = (n) => { for (const k of [1, 2]) { $("s" + k).hidden = k !== n; $("t" + k).setAttribute("aria-selected", k === n); } };
+const TYPE = { act: "法律", cabinet_order: "政令", ministerial: "府省令・規則", imperial_order: "勅令", dajokan: "太政官布告" };
+async function find(q) {
+  tab(2); $("q").value = q; const F = $("found"); let t = normalize(q).trim().replace(/(\d+)条/, (m, n, at, s) => s[at - 1] === "第" ? m : `第${n}条`); 
+  const c = extract(t, db).find((x) => x.kind === "law");
+  if (!c) { F.innerHTML = `<p class="note">法令の名前と条番号を読み取れませんでした。「建築基準法第48条」のように入れてください。</p>`; return; }
+  history.replaceState(null, "", "#q=" + encodeURIComponent(db.title(c.law) + label(c.article)));
+  F.innerHTML = `<p class="note">読み込んでいます…</p>`; inc ??= await get("incoming");
+  const e = db.exists(c.law, c.article), S = (inc[c.law]?.[c.article] ?? "").split(";").filter(Boolean).map((x) => { const [l, a] = x.split(":"); return [+l, a.split(",")]; });
+  const other = S.filter((x) => x[0] !== c.law), own = S.find((x) => x[0] === c.law), n = other.reduce((s, x) => s + x[1].length, 0);
+  const ch = (db.pending[c.law] ?? []).map(([date, note, amend, num, url, m]) => ({ date, note, amend, num, url, ks: Object.entries(m).filter(([k]) => k === c.article || k.startsWith(c.article + ".") && k.split(".").length === 2) })).filter((x) => x.ks.length);
+  const line = (l, as) => `<li><a href="${link(l)}" target="_blank" rel="noopener">${esc(db.title(l))}</a><br><span>${as.map((a) => a === "0" ? "本則" : label(a)).join("、")}</span></li>`;
+  F.innerHTML = `<h2>${esc(db.title(c.law))} ${label(c.article)}</h2><p>${e.ok ? `<a href="${link(c.law)}" target="_blank" rel="noopener">いまの条文（e-Gov）</a>` : WHY[e.why]}</p>
+<h2>これからの改正</h2>${ch.length ? `<ul>${ch.map((x) => `<li><b>${when(x)}</b> <span class="s">${esc(x.amend)}</span><br>${x.ks.filter(([k]) => x.ks.length === 1 || k !== c.article || x.ks.every(([y]) => !y.includes("."))).map(([k, v]) => `${lab(k)}: ${effect({ kind: v[0], to: v.slice(2) })}`).join("<br>")}<br><a href="${esc(safe(x.url))}" target="_blank" rel="noopener">改正後の条文</a></li>`).join("")}</ul>` : "<p>公布済みで施行前の改正に、この条を変えるものはありません。</p>"}
+<h2>この条を引用している法令</h2><p>ほかの法令 <b>${other.length}</b> 件の <b>${n}</b> か条${own ? `と、同じ法令の ${own[1].length} か条` : ""}が引用しています（附則は除く）。</p>${own ? `<ul>${line(...own)}</ul>` : ""}${Object.entries(TYPE).map(([k, t]) => { const g = other.filter((x) => db.laws[x[0]][5] === k).sort((a, b) => b[1].length - a[1].length); return g.length ? `<h3 style="margin-top:20px">${t} ${g.length}件</h3><ul>${g.map((x) => line(...x)).join("")}</ul>` : ""; }).join("")}`;
+}
+$("doc").value = SAMPLE; $("go").onclick = () => db && run(); $("sample").onclick = () => { $("doc").value = SAMPLE; }; $("clear").onclick = () => { $("doc").value = ""; $("doc").focus(); };
+$("back").onclick = () => { $("res").hidden = true; $("edit").hidden = false; $("doc").focus(); }; $("t1").onclick = () => tab(1); $("t2").onclick = () => tab(2);
+$("sum").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) { filter = b.dataset.s; draw(); } };
+$("list").onclick = (e) => { const b = e.target.closest("button"); if (b?.dataset.go) show(b.dataset.go); if (b?.dataset.q) { find(b.dataset.q); scrollTo(0, 0); } };
+$("view").onclick = (e) => { const m = e.target.closest("mark"); if (m) { filter = items[m.dataset.i].j.state; draw(); show(m.dataset.i); $("list").querySelector(`[data-go="${m.dataset.i}"]`)?.closest("li").scrollIntoView({ block: "nearest" }); } };
+$("f").onsubmit = (e) => { e.preventDefault(); if (db) find($("q").value); };
+try {
+  const [a, b, m] = await Promise.all([get("names"), get("pending"), get("meta")]); db = new Laws(a, b); $("load").textContent = "";
+  $("src").textContent = m.current === m.pending ? `法令と施行予定の改正のデータ: ${m.current} 時点。` : `法令のデータ: ${m.current} 時点。施行予定の改正: ${m.pending} 時点。`;
+  const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith("q=")) find(h.slice(2)); else if (h === "sample") run();
+} catch (e) { console.error(e); $("load").textContent = "データを読み込めませんでした。ページを開き直してください。"; }
+</script></body></html>
