@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **한국어** · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.14.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **일본 법령의 인용 관계를 결정론적으로 해석한 공개 인용 그래프이자 검색 인덱스입니다.**
 
@@ -75,7 +75,7 @@ jlawcite pending-breaks --until 20271231             # 그 개정으로 끊길 �
 | `pending_breaks_stats.json` | 그 집계 |
 | `release_stats.json` | 이 문서에 나오는 수치 |
 
-¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)에만 있습니다(데이터셋의 `data/`. 스냅샷마다 태그. `jlawcite download --data DIR`로는 엣지 파일 2개만 받습니다). git은 파일의 모든 버전을 보관하고 압축 파일은 바뀐 부분만 저장할 수 없어서, 합쳐 약 48MB인 이 세 파일은 매달 커밋하지 않습니다.
+¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)에만 있습니다(데이터셋의 `data/`. 스냅샷마다 태그. `jlawcite download --data DIR`로 이 표의 파일을 모두 받습니다. v2.13.0까지는 연결하지 못한 인용과 `pending_breaks`가 빠집니다). git은 파일의 모든 버전을 보관하고 압축 파일은 바뀐 부분만 저장할 수 없어서, 합쳐 약 48MB인 이 세 파일은 매달 커밋하지 않습니다.
 
 노드 파일(조·항·호 전체와 본문)은 `/data`와 Hugging Face에 없습니다. [v2.0.0 릴리스](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0)에 2026-09-27 스냅샷 것이 있고, 지금 스냅샷은 `jlawcite build`(빠른 시작)가 `data/parsed/jp_nodes.jsonl`로 만듭니다.
 

@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.13.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue) ![data: CC BY 4.0](https://img.shields.io/badge/data-CC--BY--4.0-green) ![deterministic](https://img.shields.io/badge/pipeline-deterministic%20·%20no%20LLM-brightgreen) ![version](https://img.shields.io/badge/release-v2.14.0-informative) [![PyPI](https://img.shields.io/pypi/v/jlawcite)](https://pypi.org/project/jlawcite/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-dataset-yellow)](https://huggingface.co/datasets/yabooung/jp-law-citation-graph)
 
 **日本の法令の引用関係を決定論的に解決した、オープンな引用グラフと検索インデックス。**
 
@@ -75,7 +75,7 @@ jlawcite pending-breaks --until 20271231             # その改正で切れる�
 | `pending_breaks_stats.json` | その集計 |
 | `release_stats.json` | このページの数値 |
 
-¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) のみ（データセットの `data/`。スナップショットごとにタグ。`jlawcite download --data DIR` で取得できるのはエッジの 2 ファイル）。git はファイルの全版を保存し、圧縮ファイルは差分で持てないため、この 3 つ（合わせて約 48MB）は毎月はコミットしません。
+¹ [Hugging Face](https://huggingface.co/datasets/yabooung/jp-law-citation-graph) のみ（データセットの `data/`。スナップショットごとにタグ。`jlawcite download --data DIR` でこの表の全ファイルを取得できます。v2.13.0 までは未解決の引用と `pending_breaks` を除く）。git はファイルの全版を保存し、圧縮ファイルは差分で持てないため、この 3 つ（合わせて約 48MB）は毎月はコミットしません。
 
 ノードファイル（条・項・号のすべてと本文）は `/data` にも Hugging Face にもありません。[v2.0.0 リリース](https://github.com/yabooung/jp-law-citation-graph/releases/tag/v2.0.0) に 2026-09-27 スナップショットのものがあり、現在のスナップショットは `jlawcite build`（クイックスタート）が `data/parsed/jp_nodes.jsonl` に出力します。
 

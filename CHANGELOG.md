@@ -1,12 +1,20 @@
 # Changelog
 
+## v2.14.0 — 2026-12-30
+
+**`jlawcite download --data DIR` now gets every release data file.** It left out the list of citations without an edge
+(`unresolved_citations.jsonl.gz`, published the same day, see below) and `pending_breaks.csv`, and the counts of both, although its help said "all".
+
+- With `--snapshot`, a file that did not exist yet in that snapshot is skipped with a message. A missing edge or law file is still an error.
+- The graph, the search and the other commands are as before.
+
 ## Data — 2026-12-30: the citations without an edge (no new package version)
 
 - **New file `unresolved_citations.jsonl.gz` on Hugging Face**: every citation the graph leaves without an edge, one line each, with the words, the
   text around them, the law it was read as pointing to (if any) and one of six reasons. The monthly refresh makes it with every snapshot, and
   `unresolved_stats.json` has the counts. Fields and reasons: `DATA_CARD.md`.
 - The reasons are the program's own. An estimated 9.2% of these citations could have been linked; reports of such lines are welcome as issues.
-- The graph itself, the package and its commands are as before. `jlawcite download --data` does not get the new file; take it from the dataset's `data/`.
+- The graph itself is as before. `jlawcite download --data` gets the new file from v2.14.0 on.
 
 ## Evaluation data — 2026-12-30 (no new package version)
 
