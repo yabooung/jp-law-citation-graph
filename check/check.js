@@ -8,10 +8,10 @@ export function toNum(s) {
   return n + cur;
 }
 const N = "[0-9〇一二三四五六七八九十百千]+";
-const REF = new RegExp(`(同条)|第(${N})条((?:の${N}(?![0-9,，]))*)`, "g");
-const TAIL = new RegExp(`^(?:第(${N})項)?(?:第?(${N})号((?:の${N})*))?`);
+const REF = new RegExp(`(同条)|(第?)(${N})条((?:の${N}(?![0-9,，]))*)`, "g");
+const TAIL = new RegExp(`^(?:第?(${N})項(?!目))?(?:第?(${N})号((?:の${N})*))?`);
 const DEFINE = /[（(。、]\s*以下[^「」（）()]{0,24}「([^」]{1,20})」\s*と\s*(?:いう|いいます|略)/g;
-const GAP = /^(?:[、,，・ 　〜～~]|及び|並びに|又は|若しくは|および|ならびに|または|もしくは|から|まで|本文|ただし書き?|前段|後段|柱書き?|各号|第?\d+[項号](?:の\d+)*|[イロハニホヘト]|[（(]\d+[）)])*$/;
+const GAP = /^(?:[、､,，・･ 　〜～~-]|及び|並びに|又は|若しくは|および|ならびに|または|もしくは|から|まで|本文|ただし書き?|前段|後段|柱書き?|各号|第?\d+[項号](?:の\d+)*|[イロハニホヘト]|[（(]\d+[）)])*$/;
 const LAWISH = /([一-龥ぁ-んァ-ヶー・]{1,60}(?:法|法律|政令|省令|府令|規則|条例|規程|規約|要綱|令|則|指針|告示|通達|協定|契約))$/;
 const CUT = /^.*(?:[、。「」『』（(]|は|が|を|で|と|も|により|による|に規定する|に掲げる|に定める|及び|並びに|又は|若しくは|について|場合の|ときの|する|した|及|の(?=[^の]*(?:条例|規程|要綱)$))/;
 const PREFIX_OK = new Set(["上記","前記","後記","当該","現行","改正後","改正前","新","旧","同","本","各","前掲","前述","関係","特に","例","他"]);
@@ -21,7 +21,7 @@ const EXTRA = {安衛則:"労働安全衛生規則",労安則:"労働安全衛�
 
 export class Laws {
   constructor(raw, pending) {
-    this.laws = raw.laws; this.shapeRaw = raw.shape; this.pending = pending ?? {}; this.cache = new Map();
+    this.laws = raw.laws; this.shapeRaw = raw.shape; this.suppl = raw.suppl ?? {}; this.pending = pending ?? {}; this.cache = new Map();
     this.by = new Map(); this.max = 0;
     for (const [n, i, k] of raw.names) {
       if (!this.by.has(n)) this.by.set(n, []);
@@ -76,7 +76,7 @@ export class Laws {
   exists(i, art, p, item) {
     const s = this.shape(i), a = s.arts.get(art), n = +art.split("-")[0];
     if (s.rng.some(([x, y]) => n >= x && n <= y && (!a || a.gone))) return { ok: false, why: "deleted" };
-    if (!a) return { ok: false, why: "article" };
+    if (!a) return (this.suppl[i] ?? "").split(",").includes(art) ? { ok: true, suppl: true } : { ok: false, why: "article" }; // 労働基準法第136条のように、本則から続く番号で附則にある条
     if (a.gone) return { ok: false, why: "deleted" };
     if (p && p > Math.max(1, a.p)) return { ok: false, why: "paragraph", max: Math.max(1, a.p) };
     if (p && a.del.includes(p)) return { ok: false, why: "deleted" };
@@ -112,8 +112,9 @@ export function normalize(input) {
   return out.replace(/(\d)[ 　]+(?=[条項号の])/g, "$1").replace(/(第)[ 　]+(?=\d)/g, "$1").replace(/([条項号の])[ 　]+(?=\d+(?:[条項号]|の\d))/g, "$1").replace(/([条項号])[ 　]+(?=第\d)/g, "$1");
 }
 
-/** 引用を取り出す。law=法令の番号, kind: law | own（この文書の中の条） | unknown | outside（条例・告示など） */
-export function extract(text, db) {
+/** 引用を取り出す。law=法令の番号, kind: law | own（この文書の中の条） | unknown | outside（条例・告示など）。
+ *  bare=法令の名前がない「第○条」。base に法令の番号を渡すと、それをその法令の条として読む（渡さなければこの文書の中の条）。guess=base をもとに読んだもの */
+export function extract(text, db, base) {
   const defs = []; // [位置, 略称, 法令の番号（-1=この文書や条例など, -2=改正前の法令）]
   for (const d of text.matchAll(DEFINE)) {
     const at = d.index, open = /[（(]/.test(text[at]) ? at : Math.max(text.lastIndexOf("（", at), text.lastIndexOf("(", at));
@@ -133,43 +134,54 @@ export function extract(text, db) {
     const from = Math.max(0, s - 400, lastEnd["法"] ?? 0);
     for (let i = text.lastIndexOf("法", s - 1); i >= from; i = text.lastIndexOf("法", i - 1)) {
       const w = text.slice(Math.max(0, i - 80), i + (text[i + 1] === "律" ? 2 : 1)), h = /同法$/.test(w) ? null : db.suffix(w);
-      if (h && h.name.length >= 3 && h.ids.length === 1 && /法律?$/.test(db.title(h.ids[0]))) return h.ids[0];
+      if (h && (h.name.length >= 3 || !KANJI.test(w.slice(0, -h.name.length))) && h.ids.length === 1 && /法律?$/.test(db.title(h.ids[0]))) return h.ids[0];
       if (!h && /する法律$/.test(w)) return undefined; // 題名の分からない法律（「…の一部を改正する法律」など）のほうが近い
       if (i === 0) break;
     }
     return lastEnd["法"] !== undefined && s - lastEnd["法"] <= 400 ? last["法"] : undefined;
   };
+  const subOf = { 令: "施行令", 政令: "施行令", 施行令: "施行令", 則: "施行規則", 規則: "施行規則", 省令: "施行規則", 施行規則: "施行規則" };
+  // base があるときの、名前のない条と「令」「規則」だけの名前の読み方
+  const ofBase = (n) => { const law = n ? db.sub(base, subOf[n]) : base; return law === undefined ? { kind: "unknown", name: n } : { kind: "law", law, name: n, guess: true }; };
+  const nameless = (w) => base === undefined ? { kind: "own" } : /(?:旧|改正前)$/.test(w) ? { kind: "outside", name: "旧" } : ofBase(/(?:^|[^一-龥ァ-ヶー])(令|則)$/.exec(w)?.[1]);
+  // 「12条の2\n～12条の4」のように、つなぎの記号の前後で折り返した列挙も続きとして読む
+  const joined = (a, b) => { const g = text.slice(a, b); return GAP.test(g) || g.length < 12 && /[、､,，・･〜～~]|及び|又は|並びに|若しくは/.test(g) && !/\n[^\n]*\n/.test(g) && GAP.test(g.replace("\n", "")); };
   for (const m of text.matchAll(REF)) {
-    const s = m.index, t = TAIL.exec(text.slice(s + m[0].length)), end = s + m[0].length + t[0].length;
+    if (!m[1] && !m[2] && (!/^\d+$/.test(m[3]) || /(?:[\d,，.．東西南北全計約各数]|残り|\d[ 　]*[、､,，・･〜～~-][ 　]*)$/.test(text.slice(Math.max(0, m.index - 12), m.index)) || /^[例約文件規]/.test(text.slice(m.index + m[0].length)))) continue; // 「民法709条」は読み、「全5条」「北3条」「平成27条例」は読まない
+    const s = m.index, glued = !m[2] && /^項/.test(text.slice(s + m[0].length)) && /^((?:の\d+)*の\d)(\d+)$/.exec(m[4]); // 「899条の21項」は第899条の2第1項
+    if (glued) { m[4] = glued[1]; m[0] = m[0].slice(0, -glued[2].length); }
+    const t = TAIL.exec(text.slice(s + m[0].length)), end = s + m[0].length + t[0].length;
     const paragraph = t[1] ? toNum(t[1]) : undefined, item = t[2] ? toNum(t[2]) : undefined, itemSub = t[3] || undefined;
     const put = (c, start = s) => {
       const r = { start, end, raw: text.slice(start, end), paragraph, item, itemSub, ...c };
       out.push(r); prev = r; prevEnd = end;
       if ((r.kind === "unknown" || r.kind === "outside") && /法律?$/.test(r.name ?? "") && !/^同/.test(r.name)) { last["法"] = undefined; lastEnd["法"] = end; } // 分からない法律の後の「同法」を、その前の法律に結び付けない
-      if (r.kind === "law") { const T = db.title(r.law), K = /規則$/.test(T) ? "規則" : /令$/.test(T) ? "令" : "法"; last[K] = r.law; lastEnd[K] = end; }
+      if (r.kind === "law" && !r.guess) { const T = db.title(r.law), K = /規則$/.test(T) ? "規則" : /令$/.test(T) ? "令" : "法"; last[K] = r.law; lastEnd[K] = end; }
     };
-    if (m[1]) { if (prev) put({ kind: prev.kind, law: prev.law, name: prev.name, article: prev.article, via: "同条" }); continue; }
-    const ns = [m[2], ...m[3].split("の").filter(Boolean)].map(toNum);
+    if (m[1]) { if (prev) put({ kind: prev.kind, law: prev.law, name: prev.name, bare: prev.bare, guess: prev.guess, article: prev.article, via: "同条" }); continue; }
+    const ns = [m[3], ...m[4].split("の").filter(Boolean)].map(toNum);
     if (ns.some((x) => !x)) continue;
     const article = ns.join("-"), lineStart = text.lastIndexOf("\n", s - 1) + 1;
     // 行の頭の「第3条　…」「（見出し）第3条」は、この文書自身の条
-    if (!text.slice(lineStart, s).replace(/^[ 　\t]*(?:[（(][^（）()\n]{1,40}[）)])?[ 　\t]*/, "") && !t[0] && /^[ 　\t\n（(]/.test(text.slice(end, end + 1) || "\n")) { put({ kind: "own", article }); prev = undefined; continue; }
-    if (prev && GAP.test(text.slice(prevEnd, s))) { put({ kind: prev.kind, law: prev.law, name: prev.name, article }); continue; }
+    if (!text.slice(lineStart, s).replace(/^[ 　\t]*(?:[（(][^（）()\n]{1,40}[）)])?[ 　\t]*/, "") && !t[0] && /^[ 　\t\n（(]/.test(text.slice(end, end + 1) || "\n")) { put({ kind: "own", article }); prev = { ...nameless(""), article, bare: true }; continue; }
+    if (prev && joined(prevEnd, s)) { put({ kind: prev.kind, law: prev.law, name: prev.name, bare: prev.bare, guess: prev.guess, article }); continue; }
     let w = text.slice(Math.max(0, s - 160), s).trimEnd(), cut = s - (text.slice(0, s).length - text.slice(0, s).trimEnd().length);
     const paren = /[（(]([^（）()]{1,90})[）)]$/.exec(w); let num;
     if (paren) { w = w.slice(0, paren.index); cut -= paren[0].length; if (/告示|通達|基発|条例/.test(paren[1]) && !/以下「/.test(paren[1].split("条例")[0])) { put({ kind: "outside", article, name: w.replace(CUT, "") }, s); continue; } num = db.byNumber(paren[1]); }
     if (/の$/.test(w)) { w = w.slice(0, -1); cut--; }
+    if (/[^「『][」』]$/.test(w)) { w = w.slice(0, -1); cut--; } // 「労働基準法」第36条
     const at = (name) => cut - name.length;
     let k = /同(法|令|規則)$/.exec(w);
     if (k) { const law = k[1] === "法" ? sameAct(at(k[0])) : last[k[1]]; put(law !== undefined ? { kind: "law", law, name: k[0], article } : { kind: "unknown", name: k[0], article }, at(k[0])); continue; }
     if (/附則$/.test(w)) { put({ kind: "outside", name: "附則", article }, at("附則")); continue; }
+    if (/(?:この|(?<![一-龥ァ-ヶー])本)(?:法律?|政令|省令|規則|条例|規程|規約|要綱|契約|協定|告示|指針)$/.test(w)) { put({ kind: "own", article }); continue; }
     const h = db.suffix(w), local = localAt(s); let loc;
     const foreign = paren && /年.{1,40}第?.+号/.test(paren[1]) && !num?.length; // 番号が国の法令にない（法人の規則など）
     for (const [n, i] of local) if (w.endsWith(n) && (!loc || n.length > loc[0].length) && !(n.length === 1 && KANJI.test(w.slice(0, -1)))) loc = [n, i];
     k = /(施行令|施行規則)$/.exec(w);
     if (k && !(h && h.name.endsWith(k[1])) && !loc) {
       const head = w.slice(0, -k[1].length), sm = /同法?$/.exec(head); let par = sm ? sameAct(at(sm[0] + k[1])) : undefined, label = sm ? sm[0] + k[1] : k[1];
-      if (!sm) { for (const [n, i] of local) if (i >= 0 && head.endsWith(n)) { par = i; label = n + k[1]; } const q = db.suffix(head); if (par === undefined && q?.ids.length === 1) { par = q.ids[0]; label = q.name + k[1]; } }
+      if (!sm) { for (const [n, i] of local) if (i >= 0 && head.endsWith(n)) { par = i; label = n + k[1]; } const q = db.suffix(head); if (par === undefined && q?.ids.length === 1) { par = q.ids[0]; label = q.name + k[1]; } if (par === undefined && !KANJI.test(head)) par = base; }
       const law = par !== undefined ? db.sub(par, k[1]) : undefined;
       put(law !== undefined ? { kind: "law", law, name: label, article } : { kind: "unknown", name: label, article }, at(label)); continue;
     }
@@ -183,11 +195,24 @@ export function extract(text, db) {
       else put({ kind: "unknown", name: h.name, article }, at(h.name));
       continue;
     }
+    k = base !== undefined && /(?:^|[^一-龥ァ-ヶー])(政令|規則|省令)$/.exec(w);
+    if (k) { put({ ...ofBase(k[1]), article }, at(k[1])); continue; }
     const g = LAWISH.exec(w)?.[1].replace(CUT, "");
     if (g && g.length >= 2) put(/^(?:この|本)/.test(g) ? { kind: "own", article } : { kind: /(?:条例|規程|規約|要綱|指針|告示|通達|協定|契約|就業規則)$/.test(g) ? "outside" : "unknown", name: g, article }, at(g));
-    else { put({ kind: "own", article }); }
+    else put({ ...nameless(w), article, bare: true });
   }
   return out;
+}
+
+/** 名前のよく出る法律。法令の名前がない「第○条」をどの法令の条として読むかの候補 */
+export function candidates(text, db, max = 3) {
+  const n = new Map();
+  for (const m of text.matchAll(/法律?/g)) {
+    const w = text.slice(Math.max(0, m.index - 80), m.index + m[0].length), h = db.suffix(w);
+    const run = h && /[一-龥ァ-ヶー]+$/.exec(w.slice(0, -h.name.length))?.[0];
+    if (h?.ids.length === 1 && (!run || run === "改正" || PREFIX_OK.has(run))) n.set(h.ids[0], (n.get(h.ids[0]) ?? 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1]).slice(0, max).map((x) => x[0]);
 }
 
 /** 1 件の判定。state: missing（いまの法令にない） | coming（施行予定の改正で動く） | ok | skip */
@@ -196,6 +221,6 @@ export function judge(c, db) {
   const e = db.exists(c.law, c.article, c.paragraph, c.item);
   if (!e.ok) return { state: "missing", ...e };
   const f = db.coming(c.law, c.article, c.paragraph, c.itemSub ? undefined : c.item);
-  return f ? { state: "coming", ...f } : { state: "ok", noItems: e.noItems };
+  return f ? { state: "coming", ...f } : { state: "ok", noItems: e.noItems, suppl: e.suppl };
 }
 export const label = (a, p, i, sub) => { const [h, ...b] = a.split("-"); return `第${h}条${b.map((x) => "の" + x).join("")}${p ? `第${p}項` : ""}${i ? `第${i}号${sub ?? ""}` : ""}`; };
