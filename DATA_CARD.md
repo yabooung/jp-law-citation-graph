@@ -2,8 +2,8 @@
 
 ## Source
 - **e-Gov 法令検索** (https://laws.e-gov.go.jp/), official Japanese government law database (Digital Agency).
-  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2026-12-29<!--/v-->**.
-- **As-of date <!--v:as_of-->2026-12-30<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
+  Bulk download `all_xml.zip`, law list timestamp **<!--v:snapshot-->2027-01-01<!--/v-->**.
+- **As-of date <!--v:as_of-->2027-01-02<!--/v-->.** Each law is taken at the version in force on that date. Versions with a
   later 施行日 are listed in `pending_versions.csv`.
 - Japanese statutes are not subject to copyright (Copyright Act Art. 13). e-Gov law data is provided
   for reuse with source attribution.
@@ -11,8 +11,8 @@
   edited; attribution required).
 
 ## Scope
-- **Included:** national statutes in force: 法律 <!--v:type:法律-->2,105<!--/v--> · 政令 <!--v:type:政令-->2,318<!--/v--> · 府省令 <!--v:type:府省令-->4,104<!--/v--> · 規則 <!--v:type:規則-->410<!--/v--> ·
-  勅令 <!--v:type:勅令-->66<!--/v--> · 憲法 <!--v:type:憲法-->1<!--/v--> = **<!--v:laws-->9,004<!--/v--> laws** (from <!--v:law_versions-->10,470<!--/v--> e-Gov law versions).
+- **Included:** national statutes in force: 法律 <!--v:type:法律-->2,105<!--/v--> · 政令 <!--v:type:政令-->2,319<!--/v--> · 府省令 <!--v:type:府省令-->4,105<!--/v--> · 規則 <!--v:type:規則-->410<!--/v--> ·
+  勅令 <!--v:type:勅令-->66<!--/v--> · 憲法 <!--v:type:憲法-->1<!--/v--> = **<!--v:laws-->9,006<!--/v--> laws** (from <!--v:law_versions-->10,382<!--/v--> e-Gov law versions).
 - **Excluded:** local ordinances (条例), case law (判例), 通達, the text of repealed laws and of
   amending acts (一部改正法), and treaties as nodes. Citations *to* these exist in the text but have
   no target node.
@@ -20,13 +20,13 @@
 ## Graph (full build)
 | Nodes | count | | Edges | count |
 |---|---:|---|---|---:|
-| Law | <!--v:nodes.laws-->9,004<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,890,130<!--/v--> |
-| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,758<!--/v--> | | CITES | <!--v:cites-->2,017,809<!--/v--> |
-| Article | <!--v:nodes.articles-->244,167<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->68,309<!--/v--> |
-| Paragraph | <!--v:nodes.paragraphs-->506,493<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->64,232<!--/v--> |
-| Item | <!--v:nodes.items-->518,466<!--/v--> | | AMENDS | <!--v:amends-->126<!--/v--> |
-| 附則 article / paragraph | <!--v:nodes.suppl_articles-->241,621<!--/v--> / <!--v:nodes.suppl_paragraphs-->328,466<!--/v--> | | | |
-| Attachment (別表・様式…) | <!--v:nodes.attachments-->24,159<!--/v--> | | | |
+| Law | <!--v:nodes.laws-->9,006<!--/v--> | | CONTAINS (tree) | <!--v:contains-->1,890,961<!--/v--> |
+| Hierarchy (編章節款目) | <!--v:nodes.hierarchy-->26,765<!--/v--> | | CITES | <!--v:cites-->2,021,189<!--/v--> |
+| Article | <!--v:nodes.articles-->244,232<!--/v--> | | DELEGATES_TO (政令で定める → law) | <!--v:delegates-->68,335<!--/v--> |
+| Paragraph | <!--v:nodes.paragraphs-->506,796<!--/v--> | | REFERS_TO_ATTACHMENT | <!--v:attachment_refs-->64,259<!--/v--> |
+| Item | <!--v:nodes.items-->518,712<!--/v--> | | AMENDS | <!--v:amends-->126<!--/v--> |
+| 附則 article / paragraph | <!--v:nodes.suppl_articles-->241,693<!--/v--> / <!--v:nodes.suppl_paragraphs-->328,603<!--/v--> | | | |
+| Attachment (別表・様式…) | <!--v:nodes.attachments-->24,160<!--/v--> | | | |
 
 Node ids are stable and readable: `129AC0000000089_a709` (民法第七百九条), `…_a10-2_p3_i12-2`
 (第十条の二第三項第十二号の二), `…_asup-sp1-2` (附則第二条), `…_at-style-1` (様式第一).
@@ -37,14 +37,14 @@ All on Hugging Face (one tag per snapshot). The GitHub repo has all but the thre
 
 | File | Rows | Notes |
 |---|---:|---|
-| `laws.csv` | <!--v:laws-->9,004<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
-| `cites_edges.jsonl.gz` | <!--v:ext_edges-->853,155<!--/v--> | citations of a named law (<!--v:ext_cross-->730,868<!--/v--> to another law, <!--v:ext_self-->122,287<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
-| `cites_law_to_law.csv` | <!--v:pairs-->82,640<!--/v--> | distinct src_law → tgt_law pairs with counts |
-| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->2,150,476<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
-| `unresolved_citations.jsonl.gz` | <!--v:un.total-->186,755<!--/v--> | the citations the graph leaves without an edge, and why ([below](#unresolved_citationsjsonlgz--citations-without-an-edge)) |
+| `laws.csv` | <!--v:laws-->9,006<!--/v--> | v1 columns + `enforcement_date`, `next_enforcement_date`, `pending_versions` |
+| `cites_edges.jsonl.gz` | <!--v:ext_edges-->854,997<!--/v--> | citations of a named law (<!--v:ext_cross-->732,507<!--/v--> to another law, <!--v:ext_self-->122,490<!--/v--> to the law's own amended version such as 新法), article-level, v1 fields + node ids |
+| `cites_law_to_law.csv` | <!--v:pairs-->82,700<!--/v--> | distinct src_law → tgt_law pairs with counts |
+| `cites_all_edges.jsonl.gz` | <!--v:all_edges-->2,153,909<!--/v--> | every CITES / DELEGATES_TO / REFERS_TO_ATTACHMENT / AMENDS edge |
+| `unresolved_citations.jsonl.gz` | <!--v:un.total-->186,729<!--/v--> | the citations the graph leaves without an edge, and why ([below](#unresolved_citationsjsonlgz--citations-without-an-edge)) |
 | `unresolved_stats.json` | – | counts for `unresolved_citations.jsonl.gz` |
-| `pending_versions.csv` | <!--v:pending-->1,464<!--/v--> | upcoming amendments (<!--v:pending_laws-->819<!--/v--> laws) |
-| `pending_breaks.csv` | <!--v:pb.open-->1,150<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2026-12-29<!--/v-->) |
+| `pending_versions.csv` | <!--v:pending-->1,375<!--/v--> | upcoming amendments (<!--v:pending_laws-->786<!--/v--> laws) |
+| `pending_breaks.csv` | <!--v:pb.open-->1,144<!--/v--> | current citations whose target becomes 削除 or disappears when a pending amendment takes effect, and the date; citations the citing law fixes in time are left out (e-Gov bundle <!--v:pb.snapshot-->2027-01-01<!--/v-->) |
 | `pending_breaks_stats.json` | – | counts for `pending_breaks.csv` |
 
 Counting: one edge per (source node, target node). v1 counted mentions (see CHANGELOG).
@@ -101,12 +101,12 @@ a measured probability. From v2.12.1 a reference back (`同条`, `同項`, a bar
 ### `version` — edges that do not point at the text as cited
 | value | meaning |
 |---|---|
-| `pre_amendment` | the citation names the text before an amendment (「旧○○法第N条」, 「改正前の○○法」). Confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->25,096<!--/v--> citations of a named law) |
+| `pre_amendment` | the citation names the text before an amendment (「旧○○法第N条」, 「改正前の○○法」). Confidence ≤ 0.7: the law is right, but only its current text is in the graph (<!--v:pre_amendment_edges-->25,110<!--/v--> citations of a named law) |
 | `as_enacted` | the enacting clause of an order (`○○法第三条の規定に基づき`; the source is the Law node) uses the article numbers of the day the order was made (v2.11.0) |
 
 ### `unresolved_citations.jsonl.gz` — citations without an edge
-One line per citation (not per pair of provisions), <!--v:un.total-->186,755<!--/v--> in <!--v:un.laws-->5,005<!--/v--> laws. <!--v:un.amend_suppl-->140,134<!--/v--> of them stand in the 附則 of amending acts;
-`in_amending_suppl == false` leaves the other <!--v:un.outside_amend_suppl-->46,621<!--/v-->. Published from the snapshot of 2026-12-29 on.
+One line per citation (not per pair of provisions), <!--v:un.total-->186,729<!--/v--> in <!--v:un.laws-->5,008<!--/v--> laws. <!--v:un.amend_suppl-->140,092<!--/v--> of them stand in the 附則 of amending acts;
+`in_amending_suppl == false` leaves the other <!--v:un.outside_amend_suppl-->46,637<!--/v-->. Published from the snapshot of 2026-12-29 on.
 
 | field | meaning |
 |---|---|
@@ -121,10 +121,10 @@ One line per citation (not per pair of provisions), <!--v:un.total-->186,755<!--
 
 | `reason` | count | meaning |
 |---|---:|---|
-| `law_undecided` | <!--v:un.reason.law_undecided-->53,237<!--/v--> | a bare `第N条` in an amending act's 附則 that the law it is printed in does not have; it can be the act's own article, which is not in the graph |
-| `provision_not_found` | <!--v:un.reason.provision_not_found-->78,892<!--/v--> | the law was found, but its current text has no such provision: deleted or renumbered since, or the citation was read wrongly |
-| `antecedent_not_found` | <!--v:un.reason.antecedent_not_found-->22,749<!--/v--> | what a relative or bare reference counts from was not found: in a table, an annex or quoted words, or in a 附則 printed without the articles around it |
-| `law_not_found` | <!--v:un.reason.law_not_found-->21,817<!--/v--> | the law is not among the current laws of the graph (repealed laws, treaties, 告示), or its name was not recognised |
+| `law_undecided` | <!--v:un.reason.law_undecided-->53,211<!--/v--> | a bare `第N条` in an amending act's 附則 that the law it is printed in does not have; it can be the act's own article, which is not in the graph |
+| `provision_not_found` | <!--v:un.reason.provision_not_found-->78,893<!--/v--> | the law was found, but its current text has no such provision: deleted or renumbered since, or the citation was read wrongly |
+| `antecedent_not_found` | <!--v:un.reason.antecedent_not_found-->22,747<!--/v--> | what a relative or bare reference counts from was not found: in a table, an annex or quoted words, or in a 附則 printed without the articles around it |
+| `law_not_found` | <!--v:un.reason.law_not_found-->21,818<!--/v--> | the law is not among the current laws of the graph (repealed laws, treaties, 告示), or its name was not recognised |
 | `follows_outside` | <!--v:un.reason.follows_outside-->6,067<!--/v--> | `第N項` or `第N号` listed after a citation of 旧法 or of an amending act |
 | `follows_unresolved` | <!--v:un.reason.follows_unresolved-->3,993<!--/v--> | refers back to, or is listed after, a citation that is itself unresolved |
 
@@ -141,9 +141,9 @@ One line per citation (not per pair of provisions), <!--v:un.total-->186,755<!--
 
   | | resolved / extracted | rate |
   |---|---:|---:|
-  | same-law citations | <!--v:res.internal.k-->348,329<!--/v--> / <!--v:res.internal.n-->357,149<!--/v--> | <!--v:res.internal-->97.5%<!--/v--> |
-  | cross-law citations | <!--v:res.external.k-->960,036<!--/v--> / <!--v:res.external.n-->1,024,198<!--/v--> | <!--v:res.external-->93.7%<!--/v--> |
-  | relative references | <!--v:res.referential.k-->555,182<!--/v--> / <!--v:res.referential.n-->581,989<!--/v--> | <!--v:res.referential-->95.4%<!--/v--> |
+  | same-law citations | <!--v:res.internal.k-->348,595<!--/v--> / <!--v:res.internal.n-->357,419<!--/v--> | <!--v:res.internal-->97.5%<!--/v--> |
+  | cross-law citations | <!--v:res.external.k-->962,635<!--/v--> / <!--v:res.external.n-->1,026,900<!--/v--> | <!--v:res.external-->93.7%<!--/v--> |
+  | relative references | <!--v:res.referential.k-->556,106<!--/v--> / <!--v:res.referential.n-->582,913<!--/v--> | <!--v:res.referential-->95.4%<!--/v--> |
 
 - **Precision:** 99.0% (297 of 300 random edges with confidence ≥ 0.7, 95% interval 97.1–99.7). Those
   edges are 97.7% of CITES. Below that confidence: `LEFTOVER` 91% (182 of 200, 86–94; those with 0.4: 37 of 45), `amend_suppl` 63% (19 of 30, 46–78), `QUOTED_REF/as_quoted`

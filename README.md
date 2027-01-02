@@ -35,13 +35,13 @@ We tried it on 32 public documents (2,099 citations that name the law). It repor
 So read a report as a place to look, not as a verdict. The page does not judge whether a citation fits what the text says, and it skips
 附則, local ordinances, notices and case law. It is not legal advice.
 
-## At a glance (e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v-->)
+## At a glance (e-Gov snapshot <!--v:snapshot-->2027-01-01<!--/v-->)
 
 | | |
 |---|---|
-| **Laws** | <!--v:laws-->9,004<!--/v-->, each at the version in force on <!--v:as_of-->2026-12-30<!--/v-->, plus **<!--v:pending-->1,464<!--/v--> upcoming amendments** (施行日 + amending law) |
-| **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->2.02M<!--/v--> citation edges · <!--v:delegates-->68,309<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->64,232<!--/v--> 別表/様式 references |
-| **Law → law network** | <!--v:pairs-->82,640<!--/v--> distinct pairs · <!--v:article_links-->611,181<!--/v--> distinct article-level links between laws |
+| **Laws** | <!--v:laws-->9,006<!--/v-->, each at the version in force on <!--v:as_of-->2027-01-02<!--/v-->, plus **<!--v:pending-->1,375<!--/v--> upcoming amendments** (施行日 + amending law) |
+| **Graph** | <!--v:nodes_m-->1.90M<!--/v--> nodes (条・項・号・附則・別表) · <!--v:cites_m-->2.02M<!--/v--> citation edges · <!--v:delegates-->68,335<!--/v--> delegation edges (政令で定める) · <!--v:attachment_refs-->64,259<!--/v--> 別表/様式 references |
+| **Law → law network** | <!--v:pairs-->82,700<!--/v--> distinct pairs · <!--v:article_links-->612,110<!--/v--> distinct article-level links between laws |
 | **Citation resolution** | same-law <!--v:res.internal-->97.5%<!--/v--> · cross-law <!--v:res.external-->93.7%<!--/v--> · relative refs (前条/同項/…) <!--v:res.referential-->95.4%<!--/v--> |
 | **Precision** | 99.0% (95% CI 97.1–99.7; 297 of 300 random edges with confidence ≥ 0.7, 97.7% of all citation edges), read blind by three AI models, **not by human experts** (see below) |
 | **Recall** | 97.9% (95% CI 96.2–99.3): of 537 citations in random text whose target is in the graph, 524 link to the right provision (same readers) |
@@ -55,7 +55,7 @@ So read a report as a place to look, not as a verdict. The page does not judge w
 |---|---|
 | a **legal-NLP researcher** | add citation neighbours to statute retrieval / RAG (the benchmark below shows the gain), or reuse the deterministic resolver on your own corpus |
 | a **legal-tech developer** | answer "what cites X?" (amending 個人情報保護法 touches **<!--v:cited_by:個人情報の保護に関する法律-->140<!--/v-->** laws) and "what changes when?" (`pending_versions.csv`) |
-| a **network / comparative-law researcher** | study hubs (地方自治法 is cited by <!--v:cited_by:地方自治法-->1,292<!--/v--> laws), delegation chains and dependency clusters |
+| a **network / comparative-law researcher** | study hubs (地方自治法 is cited by <!--v:cited_by:地方自治法-->1,293<!--/v--> laws), delegation chains and dependency clusters |
 | building an **LLM legal assistant** | ground citations deterministically via the MCP server: `会社法第737条` → the exact article text |
 
 ## Quick start
@@ -104,7 +104,7 @@ Every command takes `--json`. The same functions are available in Python (`jlawc
 | `cites_law_to_law.csv` | aggregated `src_law → tgt_law` counts (v1 columns) |
 | `cites_edges.jsonl.gz` ¹ | every resolved citation of a named law: v1 fields (`src_article`, `tgt_article`, `via`, `confidence`) + `src_node`, `tgt_node`, `fallback_level` |
 | `cites_all_edges.jsonl.gz` ¹ | **every** edge of the graph: CITES (incl. same-law and 前条/同項), DELEGATES_TO, REFERS_TO_ATTACHMENT, AMENDS, each with `extracted_from` and `confidence` |
-| `unresolved_citations.jsonl.gz` ¹ | the <!--v:un.total-->186,755<!--/v--> citations the graph leaves without an edge: the words, the text around them, and why ([fields](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)) |
+| `unresolved_citations.jsonl.gz` ¹ | the <!--v:un.total-->186,729<!--/v--> citations the graph leaves without an edge: the words, the text around them, and why ([fields](DATA_CARD.md#unresolved_citationsjsonlgz--citations-without-an-edge)) |
 | `unresolved_stats.json` | its counts |
 | `pending_versions.csv` | upcoming amendments: 施行日, 施行日備考, amending law, e-Gov URL |
 | `pending_breaks.csv` | current citations whose target becomes 削除 or disappears when an upcoming amendment takes effect, with the date ([below](#citations-about-to-break-and-errata-in-the-source)) |
@@ -128,8 +128,8 @@ hubs = edges.groupby("tgt_law")["src_law_id"].nunique().sort_values(ascending=Fa
 **Upcoming breaks.** `jlawcite pending-breaks` lists current citations whose target becomes 削除 or
 disappears when an upcoming amendment takes effect, with the date. A citation that the citing law's
 own pending amendment fixes on or before that date is left out. On the e-Gov bundle of
-<!--v:pb.snapshot-->2026-12-29<!--/v--> it finds **<!--v:pb.open-->1,150<!--/v--> citations** in <!--v:pb.citing_laws-->254<!--/v--> laws pointing into <!--v:pb.target_laws-->71<!--/v--> amended laws,
-after leaving out <!--v:pb.amended-->1,303<!--/v--> that the citing law already fixes. In a random sample of 20, all 20 were
+<!--v:pb.snapshot-->2027-01-01<!--/v--> it finds **<!--v:pb.open-->1,144<!--/v--> citations** in <!--v:pb.citing_laws-->252<!--/v--> laws pointing into <!--v:pb.target_laws-->68<!--/v--> amended laws,
+after leaving out <!--v:pb.amended-->1,235<!--/v--> that the citing law already fixes. In a random sample of 20, all 20 were
 genuine according to the published data (one reader, not blind). It is a watch list, not an error
 list: an ordinance may still be amended before the date. It needs a local build (Quick start) and
 the e-Gov XML it was built from.
@@ -157,10 +157,10 @@ specific articles. The question is the query, and hits are counted at the articl
 
 | method | R@1 | R@5 | R@10 | R@20 | R@50 | MRR@50 | s/query |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.102<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.170<!--/v--> | <!--v:ret.bm25.s-->0.14<!--/v--> |
-| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.278<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.506<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.558<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.350<!--/v-->** | <!--v:ret.bm25+graph.s-->0.33<!--/v--> |
+| BM25 (character-trigram OR) | <!--v:ret.bm25.recall@1-->0.101<!--/v--> | <!--v:ret.bm25.recall@5-->0.234<!--/v--> | <!--v:ret.bm25.recall@10-->0.311<!--/v--> | <!--v:ret.bm25.recall@20-->0.390<!--/v--> | <!--v:ret.bm25.recall@50-->0.502<!--/v--> | <!--v:ret.bm25.mrr@50-->0.169<!--/v--> | <!--v:ret.bm25.s-->0.09<!--/v--> |
+| BM25 + 1-hop citation graph | **<!--v:ret.bm25+graph.recall@1-->0.279<!--/v-->** | **<!--v:ret.bm25+graph.recall@5-->0.433<!--/v-->** | **<!--v:ret.bm25+graph.recall@10-->0.505<!--/v-->** | **<!--v:ret.bm25+graph.recall@20-->0.559<!--/v-->** | **<!--v:ret.bm25+graph.recall@50-->0.611<!--/v-->** | **<!--v:ret.bm25+graph.mrr@50-->0.351<!--/v-->** | <!--v:ret.bm25+graph.s-->0.21<!--/v--> |
 
-<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2026-12-29<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
+<sub><!--v:queries-->1,186<!--/v--> queries (NTA collected 2026-09-29) · e-Gov snapshot <!--v:snapshot-->2027-01-01<!--/v--> · `eval/v2/nta_retrieval_results.json`</sub>
 
 The one-hop expansion adds the articles that the top hits cite. A retrieved 施行令 paragraph pulls
 up the parent-act article it implements. The second row is what `jlawcite search --nl` and the MCP tool
@@ -209,8 +209,8 @@ python -m pytest                       # the test suite CI runs
 |---|---|---|
 | Unit | law → law (article strings) | article / paragraph / item nodes, incl. 附則 and attachments |
 | Edges | cross-law citations | + same-law citations, 前条/同項/前号, delegation, 別表 references |
-| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->611,181<!--/v-->** |
-| Law → law pairs | 55,651 | **<!--v:pairs-->82,640<!--/v-->** |
+| Distinct article-level cross-law links | 173,844 | **<!--v:article_links-->612,110<!--/v-->** |
+| Law → law pairs | 55,651 | **<!--v:pairs-->82,700<!--/v-->** |
 | Versions | latest file per law | version in force on a date + upcoming amendments |
 | Search | – | `jlawcite` CLI (lookup, BM25, graph walk) + retrieval benchmark |
 | Precision | 0 errors / 400 (LLM-proposed labels) | 99.0% in a blind check by AI readers, recall 97.9%; every round is reported with intervals |
@@ -238,7 +238,7 @@ See [DATA_LICENSE.md](https://github.com/yabooung/jp-law-citation-graph/blob/mai
   title   = {JLaw-CiteGraph: An open citation graph of Japanese statutory law},
   version = {2.14.0},
   year    = {2026},
-  note    = {e-Gov 2026-12-29 snapshot},
+  note    = {e-Gov 2027-01-01 snapshot},
   url     = {https://github.com/yabooung/jp-law-citation-graph}
 }
 ```

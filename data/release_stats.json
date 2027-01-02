@@ -1,48 +1,48 @@
 {
-  "egov_snapshot": "2026-12-29",
-  "as_of": "20261230",
-  "laws": 9004,
-  "external_edges": 853155,
-  "external_cross_law_edges": 730868,
-  "external_self_edges": 122287,
-  "law_to_law_pairs": 82640,
-  "article_links": 611181,
-  "pre_amendment_edges": 25096,
+  "egov_snapshot": "2027-01-01",
+  "as_of": "20270102",
+  "laws": 9006,
+  "external_edges": 854997,
+  "external_cross_law_edges": 732507,
+  "external_self_edges": 122490,
+  "law_to_law_pairs": 82700,
+  "article_links": 612110,
+  "pre_amendment_edges": 25110,
   "edges_by_rel": {
-    "CITES": 2017809,
-    "DELEGATES_TO": 68309,
-    "REFERS_TO_ATTACHMENT": 64232,
+    "CITES": 2021189,
+    "DELEGATES_TO": 68335,
+    "REFERS_TO_ATTACHMENT": 64259,
     "AMENDS": 126
   },
   "external_by_via": {
-    "defined_abbrev": 327235,
-    "canonical": 164686,
-    "enum_carryover": 135792,
-    "same_as_last": 84006,
-    "promulgation": 68384,
-    "amending_suppl": 27668,
-    "as_quoted": 9447,
-    "第N条": 6792,
+    "defined_abbrev": 327832,
+    "canonical": 165313,
+    "enum_carryover": 136022,
+    "same_as_last": 84211,
+    "promulgation": 68469,
+    "amending_suppl": 27675,
+    "as_quoted": 9477,
+    "第N条": 6811,
     "co_amended": 5808,
     "old_name": 3521,
-    "quoted_law": 2527,
+    "quoted_law": 2563,
     "amended_words": 2142,
-    "alias": 1905,
+    "alias": 1912,
     "row_law": 1631,
     "anaphora_family": 1545,
-    "carry_fallback": 1233,
-    "paren_name": 1079,
+    "carry_fallback": 1234,
+    "paren_name": 1082,
     "table_words": 1063,
     "division_carry": 795,
     "shared": 702,
     "amended_self": 602,
     "enabling_act": 564,
-    "quoted_article": 500,
+    "quoted_article": 499,
     "paren_carry": 465,
     "name_paren": 397,
     "name_before": 395,
-    "prefix_stripped": 386,
     "rule_title": 385,
+    "prefix_stripped": 382,
     "annex_row": 308,
     "row_label": 287,
     "law_number": 192,
@@ -59,46 +59,46 @@
     "family_def": 6,
     "part": 6
   },
-  "pending_versions": 1464,
-  "egov_law_versions": 10470,
+  "pending_versions": 1375,
+  "egov_law_versions": 10382,
   "nodes": {
-    "laws": 9004,
-    "hierarchy": 26758,
-    "articles": 244167,
-    "paragraphs": 506493,
-    "items": 518466,
-    "suppl_articles": 241621,
-    "suppl_paragraphs": 328466,
-    "attachments": 24159
+    "laws": 9006,
+    "hierarchy": 26765,
+    "articles": 244232,
+    "paragraphs": 506796,
+    "items": 518712,
+    "suppl_articles": 241693,
+    "suppl_paragraphs": 328603,
+    "attachments": 24160
   },
   "resolution": {
     "internal": [
-      348329,
-      357149
+      348595,
+      357419
     ],
     "external": [
-      960036,
-      1024198
+      962635,
+      1026900
     ],
     "referential": [
-      555182,
-      581989
+      556106,
+      582913
     ],
     "bare_locator": [
-      341644,
-      370928
+      342453,
+      371780
     ]
   },
   "resolution_excluded": {
-    "pre_amendment": 39448,
-    "amending_law": 135287,
-    "amend_suppl": 186467,
-    "self": 129812
+    "pre_amendment": 39482,
+    "amending_law": 135323,
+    "amend_suppl": 186552,
+    "self": 129910
   },
   "top_cited_laws": [
     [
       "地方自治法",
-      1292
+      1293
     ],
     [
       "会社法",

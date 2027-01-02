@@ -1,20 +1,20 @@
 {
-  "total": 186755,
-  "laws": 5005,
+  "total": 186729,
+  "laws": 5008,
   "by_kind": {
-    "external": 60803,
-    "internal": 65098,
-    "referential": 25780,
-    "bare_locator": 26568,
+    "external": 60806,
+    "internal": 65074,
+    "referential": 25777,
+    "bare_locator": 26566,
     "annex": 8506
   },
   "by_reason": {
-    "law_not_found": 21817,
-    "provision_not_found": 78892,
-    "law_undecided": 53237,
+    "law_not_found": 21818,
+    "provision_not_found": 78893,
+    "law_undecided": 53211,
     "follows_unresolved": 3993,
     "follows_outside": 6067,
-    "antecedent_not_found": 22749
+    "antecedent_not_found": 22747
   },
-  "in_amending_suppl": 140134
+  "in_amending_suppl": 140092
 }

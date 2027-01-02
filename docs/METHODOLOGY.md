@@ -204,10 +204,10 @@ Deterministic: no LLM, no randomness. Same snapshot + same as-of date + same cod
 
 ### Resolution rates
 The numerators and denominators are in `jp_cites_stats.json`. Excluded from the denominators:
-- 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->39,448<!--/v-->
-- 改正法 references (likewise; from v2.10.0 with the amending law's own articles cited bare in its 附則): <!--v:excl.amending_law-->135,287<!--/v-->
-- citations inside amending-law 附則: <!--v:excl.amend_suppl-->186,467<!--/v-->
-- self and modifier tokens (本条, 各号): <!--v:excl.self-->129,812<!--/v-->
+- 旧法 / 改正前 references, and from v2.5.1 the `同条`/`同項` that follow them: <!--v:excl.pre_amendment-->39,482<!--/v-->
+- 改正法 references (likewise; from v2.10.0 with the amending law's own articles cited bare in its 附則): <!--v:excl.amending_law-->135,323<!--/v-->
+- citations inside amending-law 附則: <!--v:excl.amend_suppl-->186,552<!--/v-->
+- self and modifier tokens (本条, 各号): <!--v:excl.self-->129,910<!--/v-->
 
 The rates are counted before the last stage (`LEFTOVER`), so the links it adds are not in them.
 
@@ -368,7 +368,7 @@ authors' own check, not an independent measurement:
 | `INTERNAL_PAT/law_number` | 142 | 20/20 ³ | 100% (84–100) |
 | `INTERNAL_PAT/amend_suppl` | 106,323 | 4/10 | 40% (17–69) — excluded from KPIs, confidence 0.4 |
 
-¹ Right law in all 20; 3 (canonical) and 5 (prefix_stripped) cite the pre-amendment text (「旧○○法」「改正前の○○法」). Those <!--v:pre_amendment_edges-->25,096<!--/v--> edges carry `version: "pre_amendment"` and confidence 0.7 because only the current version is in the graph.
+¹ Right law in all 20; 3 (canonical) and 5 (prefix_stripped) cite the pre-amendment text (「旧○○法」「改正前の○○法」). Those <!--v:pre_amendment_edges-->25,110<!--/v--> edges carry `version: "pre_amendment"` and confidence 0.7 because only the current version is in the graph.
 
 ² Drawn from the 2026-12-10 bundle (v2.6.0). The wrong edge was a carry cut short by a parenthetical
 holding eight citations (地方税法 「法人税法第六十八条（…）、第六十九条、第六十九条の二」), fixed before release.
